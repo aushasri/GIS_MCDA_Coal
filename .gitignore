@@ -1,0 +1,15 @@
+# ArcGIS Pro working files
+*.gdb/
+*.lock
+.backups/
+Index/
+ImportLog/
+GpMessages/
+.ipynb_checkpoints/
+# Duplicate rasters
+*_1.tif
+*_1.tif.*
+*_1.tfw
+# Python build output
+build/
+__pycache__/
