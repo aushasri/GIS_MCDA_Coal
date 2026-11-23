@@ -1,0 +1,97 @@
+"""Build the NCL mines Agri-PV suitability dashboard.
+
+Usage (from the repository folder):
+
+    python build_dashboard.py                         # finds the data automatically
+    python build_dashboard.py path/to/Mines.zip       # a data ZIP
+    python build_dashboard.py path/to/data_folder     # an unzipped data folder
+
+The data must contain the NCL_Mines shapefile and the 12 criterion rasters
+(see README.md). Output: docs/index.html, a single self-contained dashboard file
+that opens in any web browser.
+"""
+import glob
+import os
+import runpy
+import shutil
+import sys
+import zipfile
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = os.path.join(ROOT, "scripts")
+BUILD = os.path.join(ROOT, "build")
+OUT = os.path.join(ROOT, "docs", "index.html")
+
+
+def has_mines(folder):
+    return os.path.isfile(os.path.join(folder, "NCL_Mines.shp"))
+
+
+def zip_has_mines(z):
+    try:
+        with zipfile.ZipFile(z) as f:
+            return any(n.endswith("NCL_Mines.shp") for n in f.namelist())
+    except zipfile.BadZipFile:
+        return False
+
+
+def from_zip(z):
+    """Extract a data ZIP into build/data and return the folder holding NCL_Mines.shp."""
+    dest = os.path.join(BUILD, "data")
+    shutil.rmtree(dest, ignore_errors=True)
+    with zipfile.ZipFile(z) as f:
+        f.extractall(dest)
+    for d, _, files in os.walk(dest):
+        if "NCL_Mines.shp" in files:
+            return d
+    sys.exit(f"No NCL_Mines.shp found inside {z}")
+
+
+def find_data(arg):
+    if arg:
+        p = os.path.abspath(arg)
+        if os.path.isdir(p):
+            for d, _, files in os.walk(p):
+                if "NCL_Mines.shp" in files:
+                    return d
+            sys.exit(f"No NCL_Mines.shp found in {p}")
+        if p.lower().endswith(".zip") and os.path.isfile(p):
+            return from_zip(p)
+        sys.exit(f"Not a folder or .zip file: {p}")
+    # automatic: a data/ folder first, then the newest ZIP in the repository that holds the data
+    if has_mines(os.path.join(ROOT, "data")):
+        return os.path.join(ROOT, "data")
+    for d, _, files in os.walk(os.path.join(ROOT, "data")):
+        if "NCL_Mines.shp" in files:
+            return d
+    zips = [z for z in glob.glob(os.path.join(ROOT, "**", "*.zip"), recursive=True)
+            if BUILD not in z and zip_has_mines(z)]
+    if zips:
+        newest = max(zips, key=os.path.getmtime)
+        print("Using data ZIP:", os.path.relpath(newest, ROOT))
+        return from_zip(newest)
+    sys.exit("Could not find the data. Put it in a data/ folder or pass a .zip or folder path.")
+
+
+def main():
+    data_dir = find_data(sys.argv[1] if len(sys.argv) > 1 else None)
+    print("Data folder:", data_dir)
+    os.environ["NCL_DATA_DIR"] = data_dir
+    sys.path.insert(0, SCRIPTS)
+    for step in ("step1_build_grid.py", "step2_make_data.py"):
+        print(f"\n--- {step} ---")
+        runpy.run_path(os.path.join(SCRIPTS, step), run_name="__main__")
+
+    html = open(os.path.join(ROOT, "dashboard", "index.html"), encoding="utf-8").read()
+    data = open(os.path.join(ROOT, "dashboard", "data.json"), encoding="utf-8").read().replace("</", "<\\/")
+    marker = "<script>\n'use strict';"
+    if marker not in html:
+        sys.exit("dashboard/index.html is missing its main <script> block")
+    out = html.replace(marker, '<script id="data" type="application/json">' + data + "</script>\n" + marker, 1)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    open(OUT, "w", encoding="utf-8").write(out)
+    print(f"\nDashboard written to {os.path.relpath(OUT, ROOT)} ({len(out) / 1e6:.1f} MB)")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,58 @@
+"""Step 3 (check): recompute the default scenario in Python, independently of the dashboard JS.
+
+Equal weights, supplied scoring rules, 0.42 MW/ha. Prints per-mine and union areas so they
+can be compared with the dashboard's Site suitability table.
+"""
+import json
+import numpy as np
+from gisio import BUILD_DIR
+
+N = np.load(f"{BUILD_DIR}/grid.npz")
+M = json.load(open(f"{BUILD_DIR}/grid_meta.json"))
+r = {k[4:]: N[k] for k in N.files if k.startswith("raw_")}
+n = len(r["ghi"])
+
+
+def num(x, f):
+    s = np.zeros(n, int)
+    ok = ~np.isnan(x)
+    s[ok] = f(x[ok])
+    return s
+
+
+def cat(x, mapping, unknown=0):
+    s = np.full(n, unknown)
+    for code, v in mapping.items():
+        s[x == code] = v
+    return s
+
+
+S = {
+    "ghi": num(r["ghi"], lambda x: np.where((x >= 0) & (x <= 7), np.where(x < 3, 1, np.where(x < 4, 2, 3)), 0)),
+    "reservoir": num(r["reservoir"], lambda x: np.where(x < 30, 1, np.where(x <= 1000, 3, 2))),
+    "rain": num(r["rain"], lambda x: np.where(x < 800, 1, np.where(x <= 1250, 3, 2))),
+    "slope": num(r["slope"], lambda x: np.where(x <= 10, 3, np.where(x <= 15, 2, 1))),
+    "aspect": num(r["aspect"], lambda x: np.where((x == -1) | ((x >= 113) & (x <= 248)), 3, 1)),
+    "substation": num(r["substation"], lambda x: np.where(x <= 3200, 3, 1)),
+    "soil": cat(r["soil"], {5: 1, 6: 3, 16: 1, 18: 3, 20: 3, 24: 1, 29: 3}),
+    "texture": cat(r["texture"], {3785: 2, 3791: 2}),
+    "rock": cat(r["rock"], {1: 3, 2: 1, 3: 1, 4: 1, 5: 1}),
+    "lulc": cat(r["lulc"], {1: 4, 2: 4, 4: 4, 5: 3, 7: 2, 8: 3, 9: 1, 10: 2, 11: 3}),  # Esri codes; 4 = unsuitable
+    "depth": cat(r["depth"], {4: 3, 1: 2, 5: 1}),
+    "yield": cat(r["yield"], {1: 1, 2: 1, 4: 3}),   # 1 Upto 3%, 2 Upto 2%, 3 no label (unclassified), 4 Upto 8%
+}
+A = np.stack(list(S.values()), 1)
+unsuitable = S["lulc"] == 4
+unclassified = ~unsuitable & (A == 0).any(1)
+score = A.sum(1) / A.shape[1]
+kind = np.full(n, 3)                      # 0 low, 1 medium, 2 high, 3 unclassified, 4 unsuitable
+kind[unsuitable] = 4
+v = ~unsuitable & ~unclassified
+kind[v] = np.where(score[v] >= 2.5, 2, np.where(score[v] >= 2, 1, 0))
+
+print(f"{'Mine':17s} {'Total':>9s} {'Eval':>9s} {'Low':>7s} {'Medium':>9s} {'High':>9s} "
+      f"{'Unsuit.':>8s} {'Unclass.':>8s} {'MedMW':>7s} {'HighMW':>7s}")
+for name, ids in list(zip(M["names"], M["mine_cells"])) + [("UNION", list(range(n)))]:
+    c = np.bincount(kind[np.array(ids)], minlength=5) * 0.09
+    print(f"{name:17s} {len(ids) * .09:9.2f} {c[:3].sum():9.2f} {c[0]:7.2f} {c[1]:9.2f} {c[2]:9.2f} "
+          f"{c[4]:8.2f} {c[3]:8.2f} {c[1] * .42:7.1f} {c[2] * .42:7.1f}")
