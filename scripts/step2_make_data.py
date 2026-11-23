@@ -13,7 +13,7 @@ from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
 
 N = np.load(f"{BUILD_DIR}/grid.npz")
-M = json.load(open(f"{BUILD_DIR}/grid_meta.json"))
+M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
 R, C = N["R"], N["C"]
 X0, Y0 = 40354.267312270065, 2690034.922256079   # slope grid origin (UTM 45N)
 GW, GH = 1498, 821                                 # slope grid size
@@ -117,5 +117,5 @@ D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="Mines_11_1
          disp=dict(w=w, h=h, x0=float(x0), y1=float(y1), p=P, ids=pack(ids)),
          center=[float(lonc), float(latc)])
 out = f"{ROOT}/dashboard/data.json"
-open(out, "w").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
+open(out, "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
 print("wrote", out)
