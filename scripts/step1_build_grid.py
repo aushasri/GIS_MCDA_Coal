@@ -63,7 +63,7 @@ for key, fn in FILES:
 np.savez(f"{BUILD_DIR}/grid.npz", R=R, C=C, XC=XC, YC=YC, **{"raw_" + k: v for k, v in raw.items()})
 json.dump(dict(names=names, mine_cells=[m.tolist() for m in mine_cells], info=info,
                polyHa=[-sum(ring_area(r) for r in s) / 1e4 for s in shapes]),
-          open(f"{BUILD_DIR}/grid_meta.json", "w"))
+          open(f"{BUILD_DIR}/grid_meta.json", "w", encoding="utf-8"))
 print("cells in union:", len(R))
 for n_, m in zip(names, mine_cells):
     print(f"  {n_:17s} {len(m):6d} cells = {len(m) * 0.09:9.2f} ha")
