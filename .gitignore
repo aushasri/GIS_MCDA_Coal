@@ -13,3 +13,7 @@ GpMessages/
 # Python build output
 build/
 __pycache__/
+# Dashboard build output (recreated by build_dashboard.py)
+dashboard/data.json
+# Python virtual environment
+.venv/
