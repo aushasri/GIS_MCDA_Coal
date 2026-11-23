@@ -8,7 +8,7 @@ import numpy as np
 from gisio import BUILD_DIR
 
 N = np.load(f"{BUILD_DIR}/grid.npz")
-M = json.load(open(f"{BUILD_DIR}/grid_meta.json"))
+M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
 r = {k[4:]: N[k] for k in N.files if k.startswith("raw_")}
 n = len(r["ghi"])
 

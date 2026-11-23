@@ -18,7 +18,7 @@ tag = '<script id="data" type="application/json">'
 a = s.find(tag) + len(tag)
 D = json.loads(s[a:s.find("</script>", a)])
 N = np.load(f"{BUILD_DIR}/grid.npz")
-M = json.load(open(f"{BUILD_DIR}/grid_meta.json"))
+M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
 
 # match previous cells to new cells through their slope-grid row/column
 orow = unpack(D["rows"], np.uint16).astype(int)
