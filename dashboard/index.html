@@ -133,7 +133,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <h2>Capacity assumption</h2>
   <label class="wc"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
   <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
-  <h2>Indicative installed capacity. </h2>
+  <h2>Indicative installed capacity.</h2>
   <hr>
   <h2>Final Suitability Scores</h2>
   <p class="small"><span class="sw" style="background:var(--low)"></span>Low: 1 ≤ score &lt; 2<br><span class="sw" style="background:var(--medium)"></span>Medium: 2 ≤ score &lt; 2.5<br><span class="sw" style="background:var(--high)"></span>High: 2.5 ≤ score ≤ 3</p>
@@ -171,7 +171,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 
    <div class="panel" style="margin-top:16px">
     <div class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></div>
-    <p class="small">High, medium, and low suitability classes. /p>
+    <p class="small">High, medium, and low suitability classes. </p>
     <div class="cm-grid" id="cm-grid"></div>
    </div>
    <div class="panel" style="margin-top:16px">
@@ -181,19 +181,19 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <th data-k="low">Low ha</th><th data-k="lowP">Low %</th><th data-k="medium">Medium ha</th><th data-k="mediumP">Medium %</th>
      <th data-k="high">High ha</th><th data-k="highP">High %</th><th data-k="excluded">Unsuitable ha</th><th data-k="unknown">Unclassified ha</th>
      <th data-k="mwM">Medium MW</th><th data-k="mwH">High MW</th></tr></thead><tbody id="cmp-rows"></tbody><tfoot id="cmp-foot"></tfoot></table></div>
-    <p class="small">Percentages are class ha ÷ total ha (total includes unsuitable and unclassified cells). Click a column header to sort. Overlapping cells count in each mine's row but once in the union row, so the rows sum to more than the union.</p>
+    <p class="small">Percentages are class ha ÷ total ha (total includes unsuitable and unclassified cells). </p>
    </div>
   </section>
 
   <!-- RECLASSIFICATION -->
   <section id="view-reclassification" hidden>
    <div class="panel">
-    <div class="sec" style="margin-top:0"><h2>Criterion reclassification</h2><button id="reset-r">Reset to supplied scoring rules</button></div>
+    <div class="sec" style="margin-top:0"><h2>Criteria reclassification</h2><button id="reset-r">Reset to supplied scoring rules</button></div>
     <p class="small">In Multi-Criteria Decision Analysis (MCDA), the criteria must be standardized into a common score system. In this analysis, the criteria are reclassified into low (1), medium (2) and high (3) scores where low is less desirable and high is most desirable for any given criteria. Here, you can change the standardization of criteria to determine the low, medium and high scores for each spatial variable. The results will update to display how site suitability changes based on criteria standardization.</p>
         <h3>Numeric criteria</h3>
     <div class="rules" id="num-rules"></div>
     <h3>Categorical criteria</h3>
-    <p class="small">Only categories present inside the mine boundaries are listed. “Unclassified” makes the cell unclassified when the criterion has weight; LULC “Unsuitable” always wins, whatever the other scores.</p>
+    <p class="small"> “Unclassified” occurs if a raster cell has blank data for any of the criteria.</p>
     <div class="rules" id="cat-rules"></div>
    </div>
   </section>
@@ -218,8 +218,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <tr><th>Quantity</th><th>Equation</th></tr>
    <tr><td>Cell score</td><td>Σ(wⱼ × rᵢⱼ) ÷ Σwⱼ over criteria with wⱼ &gt; 0</td></tr>
    <tr><td>Class</td><td>Low 1 ≤ s &lt; 2 · Medium 2 ≤ s &lt; 2.5 · High 2.5 ≤ s ≤ 3 (unrounded scores)</td></tr>
-   <tr><td>Unsuitable</td><td>LULC category scored “Unsuitable” (water, trees and flooded vegetation by default). These cells receive no score and this area is excluded from suitability. </td></tr>
-   <tr><td>Unclassified</td><td>Any area where a criteria or data point is NA or blank. </td></tr>
+   <tr><td>Unsuitable</td><td>LULC category scored “Unsuitable” for water, trees and flooded vegetation. These cells receive no score and this area is excluded from suitability. </td></tr>
+   <tr><td>Unclassified</td><td>Any area where a criteria or data point is not applicable or blank. </td></tr>
    <tr><td>Area</td><td>number of cells × 0.09 ha; class % = class ha ÷ total ha × 100</td></tr>
    <tr><td>Capacity</td><td>class ha × MW/ha (default 0.42), for medium and high separately</td></tr>
   </table></div>
