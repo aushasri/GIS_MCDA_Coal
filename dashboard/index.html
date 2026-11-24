@@ -170,8 +170,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     </div>
     <p class="small" id="basemap-status">Loading topographic background…</p>
     <p class="small">Projected coordinate system: WGS 1984 UTM Zone 45N (EPSG:32645).</p>
-    <p class="small touch-hint">On a phone: scroll the page with one finger; use two fingers to move and zoom the map, or the + and − buttons. Tap a cell to inspect it.</p>
-    <div class="inspect" id="inspect">Click a raster cell to inspect it.</div>
    </div>
 
 
@@ -445,11 +443,12 @@ function endPtr(e,tap){ptrs.delete(e.pointerId);canvas.style.cursor='grab';
 canvas.onpointerup=e=>endPtr(e,true);canvas.onpointercancel=e=>endPtr(e,false);
 function pxLonLat([gx,gy]){const mx=D.disp.x0+(gx+.5)*D.disp.p,my=D.disp.y1-(gy+.5)*D.disp.p;return[mx/6378137*180/Math.PI,(2*Math.atan(Math.exp(my/6378137))-Math.PI/2)*180/Math.PI]}
 function inspect(i){inspected=i;const g=D.grid,x=g.X0+(g.c0+cols[i]+.5)*30,y=g.Y0-(g.r0+rows[i]+.5)*30;
+ const el=$('inspect');if(!el)return;
  const ll=inspPx?pxLonLat(inspPx):null;
  const ms=D.mines.map((m,k)=>mineMask[k][i]?m.name:null).filter(Boolean).join(', ');
  const rv=D.criteria.map((c,j)=>{const v=raw[j][i];let t;if(!Number.isFinite(v))t='NoData';else if(c.type==='category'){const cat=c.categories.find(x=>x.code===v);t=cat?cat.name:'code '+v}else t=fmt(v,c.key==='ghi'?3:c.key==='slope'?2:1)+' '+c.unit;
   const s=S[i*K+j];return `<tr><td>${esc(c.label)}</td><td style="text-align:left">${esc(t)}</td><td>${s===0?'unscored':s===4?'unsuitable':s}</td><td>${weights[j]?'':'<small>weight 0</small>'}</td></tr>`}).join('');
- $('inspect').innerHTML=`<b>Cell at UTM 45N ${fmt(x,0)} E, ${fmt(y,0)} N${ll?` (${ll[1].toFixed(4)}°N, ${ll[0].toFixed(4)}°E)`:''}</b> · ${esc(ms)} · <b>${CLSNAME[kind[i]]}</b>${kind[i]<3?' · score '+score[i].toFixed(3):''}<div class="scroll"><table style="max-width:720px"><tr><th>Criterion</th><th style="text-align:left">Raw value</th><th>Score</th><th></th></tr>${rv}</table></div>`;}
+ el.innerHTML=`<b>Cell at UTM 45N ${fmt(x,0)} E, ${fmt(y,0)} N${ll?` (${ll[1].toFixed(4)}°N, ${ll[0].toFixed(4)}°E)`:''}</b> · ${esc(ms)} · <b>${CLSNAME[kind[i]]}</b>${kind[i]<3?' · score '+score[i].toFixed(3):''}<div class="scroll"><table style="max-width:720px"><tr><th>Criterion</th><th style="text-align:left">Raw value</th><th>Score</th><th></th></tr>${rv}</table></div>`;}
 function selectMine(i){selected=i;$('mine-sel').value=i;needPixels=true;cmNeed=true;drawClassMaps();updateSummary();renderTable();renderReclassStatus();fit()}
 $('mine-sel').onchange=e=>selectMine(+e.target.value);
 $('layer-sel').onchange=()=>{needPixels=true;draw()};
