@@ -8,7 +8,7 @@ Singrauli coalfield for agri-PV potential, using a multi-criteria decision analy
 criteria on a 30 m grid.
 
 **To view the dashboard**, open `docs/index.html` in any web browser. No ArcGIS or Python is
-needed, and it works offline except for the topographic background.
+needed, and it works offline.
 
 ## Rebuilding the dashboard with new data
 
@@ -62,7 +62,6 @@ The text for each tab is in a `<section id="view-…">` block: `view-introductio
 - `reclass()`: turns raw values into scores 1–3. The default thresholds are in `DEF_LIM`.
 - `calculate()`: weighted mean, unsuitable/unclassified rules, and class breaks at 2 and 2.5.
 - `summ()`: area per class (cells × 0.09 ha).
-- `drawTiles()`: the topographic background (Esri World Topographic Map, loaded online).
 
 ## Repository layout
 

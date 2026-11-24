@@ -53,7 +53,6 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .tools label{font-size:11px;min-width:150px;flex:1}
 .tools select{display:block;width:100%;margin-top:3px;font-size:12px}
 .mapwrap{position:relative}
-.opl{flex:1;min-width:200px}.opl input{flex:1;min-width:80px}
 canvas#map{display:block;width:100%;height:540px;background:#e9eee6;border:1px solid #dbe4dc;border-radius:7px;margin-top:10px;touch-action:pan-x pan-y;cursor:grab}
 .mapopts{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0;font-size:12px}
 .mapopts label{display:flex;align-items:center;gap:6px}
@@ -100,7 +99,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
  .sec{margin:16px 0 8px}.tools{width:100%}.tools label{min-width:0;flex:1 1 45%}.tools button{flex:1 1 auto}
  canvas#map{height:300px}.cm canvas{height:200px}
  input,select{font-size:16px!important}
- .mapopts{gap:8px 14px}.opl{min-width:100%}
+ .mapopts{gap:8px 14px}
  .rules{grid-template-columns:1fr}.band{grid-template-columns:96px 1fr}
  table{font-size:11px}th,td{padding:6px 7px}
  .touch-hint{display:block}
@@ -162,9 +161,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     </div>
     <div class="mapwrap"><canvas id="map" aria-label="Suitability map of the mine boundaries"></canvas></div>
     <div class="mapopts">
-     <label><input type="checkbox" id="show-topo" checked> Topographic background</label><label><input type="checkbox" id="show-outlines" checked> Mine outlines</label>
+     <label><input type="checkbox" id="show-outlines" checked> Mine outlines</label>
      <label><input type="checkbox" id="show-names" checked> Mine names</label>
-     <label class="opl">Raster opacity <input type="range" id="opacity" min="10" max="100" value="75"><output id="opacity-out">75%</output></label>
      <div class="legend" id="legend"></div>
     </div>
     <p class="small">Projected coordinate system: WGS 1984 UTM Zone 45N (EPSG:32645).</p>
@@ -345,40 +343,6 @@ $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules
 $('density').oninput=()=>{updateSummary();renderTable();drawClassMaps()};
 $('search').oninput=renderTable;
 
-/* ---------- basemap tiles ---------- */
-const CIRC=40075016.685578488,HALF=CIRC/2;
-const PROVIDERS=[
- {name:'Esri World Topographic Map',url:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/${z}/${y}/${x}`,max:18,
-  attr:'Basemap: Esri World Topographic Map. Sources: Esri, HERE, Garmin, Intermap, increment P Corp., GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), © OpenStreetMap contributors, and the GIS User Community.'},
- {name:'OpenTopoMap',url:(z,x,y)=>`https://${'abc'[(x+y)%3]}.tile.opentopomap.org/${z}/${x}/${y}.png`,max:17,
-  attr:'Basemap: © OpenStreetMap contributors, SRTM · map style © OpenTopoMap (CC-BY-SA).'}];
-let prov=0,tiles=new Map(),tileOK=0,tileFail=0,redrawReq=false;
-function redrawAll(){if(redrawReq)return;redrawReq=true;requestAnimationFrame(()=>{redrawReq=false;render();drawClassMaps(true)})}
-function getTile(z,x,y){const key=prov+'/'+z+'/'+x+'/'+y;let t=tiles.get(key);if(t)return t;
- t={img:new Image(),ok:false};
- t.img.onload=()=>{t.ok=true;tileOK++;basemapStatus();redrawAll()};
- t.img.onerror=()=>{tileFail++;if(!tileOK&&tileFail>=6&&prov<PROVIDERS.length-1){prov++;tileFail=0;redrawAll()}basemapStatus()};
- t.img.src=PROVIDERS[prov].url(z,x,y);tiles.set(key,t);return t;}
-function peekTile(z,x,y){const t=tiles.get(prov+'/'+z+'/'+x+'/'+y);return t&&t.ok?t:null}
-function basemapStatus(){const el=$('basemap-status');if(!el)return;
- if(!$('show-topo').checked){el.textContent='Topographic background off.';return}
- if(tileOK)el.textContent=PROVIDERS[prov].attr;
- else if(prov===PROVIDERS.length-1&&tileFail>=6)el.textContent='Topographic background unavailable: this page is offline or blocks external map tiles. Results are unaffected.';
- else el.textContent='Loading topographic background…';}
-// draw tiles under a view where screenX = tx + dispX*s
-function drawTiles(g,W,H,tx,ty,s,maxTiles=90){const P=D.disp.p,x0=D.disp.x0,y1=D.disp.y1,k=s/P;
- let z=Math.round(Math.log2(CIRC*k/256*(devicePixelRatio>1?1.4:1)));z=Math.max(1,Math.min(PROVIDERS[prov].max,z));
- const T=CIRC/2**z,n=2**z,mxL=x0+(0-tx)/s*P,mxR=x0+(W-tx)/s*P,myT=y1+(ty)/s*P,myB=y1-(H-ty)/s*P;
- const xa=Math.floor((mxL+HALF)/T),xb=Math.floor((mxR+HALF)/T),ya=Math.max(0,Math.floor((HALF-myT)/T)),yb=Math.min(n-1,Math.floor((HALF-myB)/T));
- if((xb-xa+1)*(yb-ya+1)>maxTiles)return;
- g.imageSmoothingEnabled=true;
- for(let yi=ya;yi<=yb;yi++)for(let xi=xa;xi<=xb;xi++){const xw=((xi%n)+n)%n;
-  const X=tx+(-HALF+xi*T-x0)/P*s,Y=ty+(y1-(HALF-yi*T))/P*s,Sz=T/P*s;
-  const t=getTile(z,xw,yi);if(t.ok){g.drawImage(t.img,X,Y,Sz+.5,Sz+.5);continue}
-  for(let up=1;up<=4&&z-up>=0;up++){const f=2**up,pt=peekTile(z-up,Math.floor(xw/f),Math.floor(yi/f));
-   if(pt){const sx=(xw%f)*256/f,sy=(yi%f)*256/f;g.drawImage(pt.img,sx,sy,256/f,256/f,X,Y,Sz+.5,Sz+.5);break}}}
- g.imageSmoothingEnabled=false;}
-
 /* ---------- map ---------- */
 const canvas=$('map'),ctx=canvas.getContext('2d');let off,offCtx,img,needPixels=true,view={s:1,tx:0,ty:0},drawReq=false,dispIds,pixK,pixI,inspPx=null;
 function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canvas');off.width=w;off.height=h;offCtx=off.getContext('2d');img=offCtx.createImageData(w,h);
@@ -407,8 +371,7 @@ function render(){if(!ready)return;const dpr=devicePixelRatio||1,W=canvas.client
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
  if(needPixels)paint();
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#e9eee6';ctx.fillRect(0,0,W,H);
- if($('show-topo').checked)drawTiles(ctx,W,H,view.tx,view.ty,view.s);
- ctx.globalAlpha=+$('opacity').value/100;ctx.imageSmoothingEnabled=false;ctx.drawImage(off,view.tx,view.ty,D.disp.w*view.s,D.disp.h*view.s);ctx.globalAlpha=1;
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(off,view.tx,view.ty,D.disp.w*view.s,D.disp.h*view.s);
  if($('show-outlines').checked)outlines(ctx,view.tx,view.ty,view.s,1.4);
  if($('show-names').checked){const fs=W<560?Math.max(8,Math.min(12,view.s*5)):12;D.mines.forEach(m=>tagLabel(ctx,m.name,view.tx+m.dlabel[0]*view.s,view.ty+m.dlabel[1]*view.s,fs))}
  if(inspPx){const x=view.tx+inspPx[0]*view.s,y=view.ty+inspPx[1]*view.s,z=Math.max(view.s,6);ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.strokeRect(x-(z-view.s)/2,y-(z-view.s)/2,z,z)}
@@ -452,8 +415,6 @@ function selectMine(i){selected=i;$('mine-sel').value=i;needPixels=true;cmNeed=t
 $('mine-sel').onchange=e=>selectMine(+e.target.value);
 $('layer-sel').onchange=()=>{needPixels=true;draw()};
 ['show-outlines','show-names'].forEach(id=>$(id).onchange=()=>{draw();drawClassMaps()});
-$('show-topo').onchange=()=>{basemapStatus();draw();drawClassMaps(true)};
-$('opacity').oninput=()=>{$('opacity-out').textContent=$('opacity').value+'%';draw()};
 $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1/1.4);
 new ResizeObserver(()=>draw()).observe(canvas);
 
@@ -470,14 +431,13 @@ function paintClassMaps(){const dim=selected>=0;
    d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=out?(hit?70:25):(hit?245:120)}
   c.putImageData(im,0,0)});cmNeed=false;}
 function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMaps();
- const t=selected<0?union:results[selected],areas=[t.excluded,t.low,t.medium,t.high],[x0,y0,x1,y1]=boundsOf(selected),dpr=devicePixelRatio||1,topo=$('show-topo').checked;
+ const t=selected<0?union:results[selected],areas=[t.excluded,t.low,t.medium,t.high],[x0,y0,x1,y1]=boundsOf(selected),dpr=devicePixelRatio||1;
  $('cm-sel').textContent=selected<0?'Results Total: 11 Mines':D.mines[selected].name;
  CM.forEach(([k,n],q)=>{const cv=$('cm-'+q),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
   $('cm-a-'+q).textContent=fmt(areas[q])+' ha';$('cm-p-'+q).textContent=fmt(pct(areas[q],t.total),1)+'% of total area'+(q>=2?' · '+fmt(areas[q]*dens(),1)+' MW':'');
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#e9eee6';g.fillRect(0,0,W,H);
   const sc=Math.min(W/(x1-x0),H/(y1-y0)),tx=(W-(x1-x0)*sc)/2-x0*sc,ty=(H-(y1-y0)*sc)/2-y0*sc;
-  if(topo)drawTiles(g,W,H,tx,ty,sc,40);
   g.imageSmoothingEnabled=false;g.drawImage(cmOff[q],tx,ty,D.disp.w*sc,D.disp.h*sc);outlines(g,tx,ty,sc,.9);
   if($('show-names').checked)D.mines.forEach(m=>{if(selected>=0&&m!==D.mines[selected])return;tagLabel(g,m.name,tx+m.dlabel[0]*sc,ty+m.dlabel[1]*sc,W<560?8:10)});
   if(areas[q]===0){g.font='600 12px system-ui,sans-serif';g.textAlign='center';const msg='No '+n.toLowerCase().replace(' (land cover)','')+' cells under current settings';
@@ -500,7 +460,7 @@ async function init(){try{
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(c=>c.defaultWeight);catScores=defaultCats();
- setupMap();buildClassMaps();buildWeights();buildRules();for(let j=0;j<K;j++)reclass(j);ready=true;route();calculate();fit();basemapStatus();
+ setupMap();buildClassMaps();buildWeights();buildRules();for(let j=0;j<K;j++)reclass(j);ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>
