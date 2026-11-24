@@ -126,7 +126,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 <div class="layout" id="workspace">
  <aside class="panel">
   <h2>Criteria weights</h2>
-  <p class="small">Criteria weights. </p>
+  <p class="small">Adjust the relative weights for criteria based on importance. </p>
   <button id="reset-w">Reset equal weights</button>
   <div id="weights"></div>
   <hr>
@@ -148,14 +148,14 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <div class="stat low"><small>Low suitability · 1–&lt;2</small><strong id="low-a">—</strong><span id="low-p">—</span></div>
      <div class="stat medium"><small>Medium suitability · 2–&lt;2.5</small><strong id="med-a">—</strong><span id="med-p">—</span><span id="med-mw">—</span></div>
      <div class="stat high"><small>High suitability · 2.5–3</small><strong id="high-a">—</strong><span id="high-p">—</span><span id="high-mw">—</span></div>
-     <div class="stat"><small>Unsuitable / unclassified</small><strong id="oth-a">—</strong><span id="oth-d">—</span></div>
+     <div class="stat"><small>Unsuitable / Unclassified</small><strong id="oth-a">—</strong><span id="oth-d">—</span></div>
     </div>
     
     <div class="sec">
      <h2>Map</h2>
      <div class="tools">
       <label>Mine<select id="mine-sel"><option value="-1">Results Total: 11 Mines</option></select></label>
-      <label>Layer<select id="layer-sel"><option value="final">Final suitability class (combined)</option><option value="only4">Only unsuitable</option><option value="only0">Only low suitability</option><option value="only1">Only medium suitability</option><option value="only2">Only high suitability</option><option value="score">Weighted score (continuous)</option></select></label>
+      <label>Layer<select id="layer-sel"><option value="final">Final suitability class </option><option value="only4">Only unsuitable</option><option value="only0">Only low suitability</option><option value="only1">Only medium suitability</option><option value="only2">Only high suitability</option><option value="score">Weighted score (continuous)</option></select></label>
       <button id="fit">Fit selection</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
      </div>
     </div>
@@ -171,7 +171,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 
    <div class="panel" style="margin-top:16px">
     <div class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></div>
-    <p class="small">Each map shows only one class in color. Other cells inside the boundaries are light grey for context. The maps follow the mine selection and update with the weights and scoring rules. Click a map to open that class in the main map.</p>
+    <p class="small">High, medium, and low suitability classes. /p>
     <div class="cm-grid" id="cm-grid"></div>
    </div>
    <div class="panel" style="margin-top:16px">
@@ -189,7 +189,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <section id="view-reclassification" hidden>
    <div class="panel">
     <div class="sec" style="margin-top:0"><h2>Criterion reclassification</h2><button id="reset-r">Reset to supplied scoring rules</button></div>
-    <p class="small">Change how raw values become scores 1 (low), 2 (medium) or 3 (high). Final class breaks stay at 2 and 2.5. Results on the other tabs update live.</p>
+    <p class="small">In Multi-Criteria Decision Analysis (MCDA), the criteria must be standardized into a common score system. In this analysis, the criteria are reclassified into low (1), medium (2) and high (3) scores where low is less desirable and high is most desirable for any given criteria. Here, you can change the standardization of criteria to determine the low, medium and high scores for each spatial variable. The results will update to display how site suitability changes based on criteria standardization.</p>
         <h3>Numeric criteria</h3>
     <div class="rules" id="num-rules"></div>
     <h3>Categorical criteria</h3>
@@ -211,17 +211,16 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 <section id="view-methods" class="doc" hidden>
  <div class="panel">
   <h2>Methods</h2>
-  <p>This screening model scores 12 criteria from 1 (low) to 3 (high) suitability on a common 30 m grid. It takes a weighted mean and classifies the result. These are study assumptions, not a feasibility or engineering assessment.</p>
   <h3>Grid and boundaries</h3>
-  <p>The slope raster (EPSG:32645, 30 m) defines the grid. A cell is in a mine when its centre falls inside the polygon, and it counts as a full 0.09 ha. Soil class is offset 10 m north–south, LULC covers a smaller extent on the same alignment, and all layers are sampled at the cell centre (nearest neighbour). Nigahi Existing and Nigahi Expansion stay separate. No buffers or study-area clipping are applied.</p>
+  <p>The slope raster (EPSG:32645, 30 m) defines the grid.</p>
   <h3>Equations</h3>
   <div class="scroll"><table class="left">
    <tr><th>Quantity</th><th>Equation</th></tr>
    <tr><td>Cell score</td><td>Σ(wⱼ × rᵢⱼ) ÷ Σwⱼ over criteria with wⱼ &gt; 0</td></tr>
    <tr><td>Class</td><td>Low 1 ≤ s &lt; 2 · Medium 2 ≤ s &lt; 2.5 · High 2.5 ≤ s ≤ 3 (unrounded scores)</td></tr>
-   <tr><td>Unsuitable</td><td>LULC category scored “Unsuitable” (water, trees and flooded vegetation by default). These cells are ruled out at any weight and get no score</td></tr>
-   <tr><td>Unclassified</td><td>Any weighted criterion is missing or unscored (for example the blank aquifer-depth label or the unlabelled yield code), or LULC is unscored</td></tr>
-   <tr><td>Area</td><td>cells × 0.09 ha; class % = class ha ÷ total ha × 100</td></tr>
+   <tr><td>Unsuitable</td><td>LULC category scored “Unsuitable” (water, trees and flooded vegetation by default). These cells receive no score and this area is excluded from suitability. </td></tr>
+   <tr><td>Unclassified</td><td>Any area where a criteria or data point is NA or blank. </td></tr>
+   <tr><td>Area</td><td>number of cells × 0.09 ha; class % = class ha ÷ total ha × 100</td></tr>
    <tr><td>Capacity</td><td>class ha × MW/ha (default 0.42), for medium and high separately</td></tr>
   </table></div>
   <h3>Active scoring rules</h3>
@@ -418,7 +417,7 @@ $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1
 new ResizeObserver(()=>draw()).observe(canvas);
 
 /* ---------- class maps ---------- */
-const CM=[[4,'Unsuitable (land cover)','Water, trees or flooded vegetation'],[0,'Low suitability','Score 1 to below 2'],[1,'Medium suitability','Score 2 to below 2.5'],[2,'High suitability','Score 2.5 to 3']];
+const CM=[[4,'Unsuitable'],[0,'Low suitability','Score 1 to below 2'],[1,'Medium suitability','Score 2 to below 2.5'],[2,'High suitability','Score 2.5 to 3']];
 let cmOff=[],cmNeed=true;
 function buildClassMaps(){$('cm-grid').innerHTML=CM.map(([k,n,d],q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${CLS[k]})"></span>${n}</h3><strong id="cm-a-${q}">—</strong></div><small>${d} · <span id="cm-p-${q}">—</span></small><canvas id="cm-${q}" aria-label="${n} map"></canvas></div>`).join('');
  CM.forEach(([k],q)=>{const o=document.createElement('canvas');o.width=D.disp.w;o.height=D.disp.h;cmOff.push(o);
