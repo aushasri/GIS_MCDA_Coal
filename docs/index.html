@@ -27,7 +27,7 @@ h3{font-size:15px;margin:20px 0 8px}
 small,.small{font-size:12px;color:var(--muted)}
 [hidden]{display:none!important}
 .status{max-width:1580px;margin:0 auto 8px;padding:0 22px;color:var(--muted);font-size:12px}
-.layout{max-width:1580px;margin:auto;padding:0 22px 30px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
+.layout{max-width:1580px;margin:auto;padding:0 22px 30px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:18px}
 aside{align-self:start;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
 aside h2{font-size:15px}
@@ -53,6 +53,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .tools{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
 .tools label{font-size:11px;min-width:150px;flex:1}
 .tools select{display:block;width:100%;margin-top:3px;font-size:12px}
+.title-sel{font:inherit;color:inherit;max-width:100%;padding:4px 30px 4px 8px}
+.wc.assume{max-width:320px}
 .mapwrap{position:relative}
 .mine-pop{position:absolute;z-index:5;background:#fff;border:1px solid #9aaba2;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:10px 12px;min-width:210px;max-width:280px;font-size:12.5px;pointer-events:auto}
 .mine-pop h4{margin:0 22px 6px 0;font-size:14px}
@@ -130,21 +132,12 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 <div class="status" id="status">Loading the 30 m raster data…</div>
 
 <div class="layout" id="workspace">
- <aside class="panel">
-  <h2>Capacity assumption</h2>
-  <label class="wc"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
-  <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
-  <h2>Indicative installed capacity.</h2>
-  <hr>
-  <h2>Final Suitability Scores</h2>
-  <p class="small"><span class="sw" style="background:var(--low)"></span>Low: 1 ≤ score &lt; 2<br><span class="sw" style="background:var(--medium)"></span>Medium: 2 ≤ score &lt; 2.5<br><span class="sw" style="background:var(--high)"></span>High: 2.5 ≤ score ≤ 3</p>
- </aside>
 
  <main>
   <!-- SUITABILITY -->
   <section id="view-suitability">
    <div class="panel">
-    <div class="sec" style="margin-top:0"><h2 id="sel-title">Results Total: 11 Mines</h2><button id="copy-csv">Copy summary as CSV</button></div>
+    <div class="sec" style="margin-top:0"><h2 id="sel-title"><select id="mine-sel" class="title-sel" aria-label="Mine"><option value="-1">Results Total: 11 Mines</option></select></h2><button id="copy-csv">Copy summary as CSV</button></div>
     <div class="stats">
      <div class="stat suit"><small>Suitable</small><strong id="suit-a">—</strong><strong id="suit-mw">—</strong></div>
      <div class="stat unsuit"><small>Unsuitable</small><strong id="uns-a">—</strong></div>
@@ -152,11 +145,14 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="sec"><h2>Criteria weights</h2><button id="reset-w">Reset equal weights</button></div>
     <p class="small">Adjust the relative weights for criteria based on importance. </p>
     <div id="weights"></div>
+    <div class="sec"><h2>Assumptions</h2></div>
+    <h3>Capacity assumption</h3>
+    <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
+    <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
     
     <div class="sec">
      <h2>Map</h2>
      <div class="tools">
-      <label>Mine<select id="mine-sel"><option value="-1">Results Total: 11 Mines</option></select></label>
       <label>Layer<select id="layer-sel"><option value="final">Final suitability class </option><option value="only4">Only unsuitable</option><option value="only0">Only low suitability</option><option value="only1">Only medium suitability</option><option value="only2">Only high suitability</option><option value="score">Weighted score (continuous)</option></select></label>
       <button id="fit">Fit selection</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
      </div>
@@ -167,6 +163,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <label><input type="checkbox" id="show-names" checked> Mine names</label>
      <div class="legend" id="legend"></div>
     </div>
+    <h3>Final Suitability Scores</h3>
+  <p class="small"><span class="sw" style="background:var(--low)"></span>Low: 1 ≤ score &lt; 2<br><span class="sw" style="background:var(--medium)"></span>Medium: 2 ≤ score &lt; 2.5<br><span class="sw" style="background:var(--high)"></span>High: 2.5 ≤ score ≤ 3</p>
     <p class="small">Projected coordinate system: WGS 1984 UTM Zone 45N (EPSG:32645).</p>
    </div>
 
@@ -277,7 +275,6 @@ function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;
  $('status').hidden=true;}
 
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
- $('sel-title').textContent=name;
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  $('suit-a').textContent=fmt(suit)+' ha';$('suit-mw').textContent=fmt(suit*d,1)+' MW';
  $('uns-a').textContent=fmt(uns)+' ha';
