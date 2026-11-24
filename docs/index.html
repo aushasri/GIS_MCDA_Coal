@@ -164,11 +164,9 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="mapopts">
      <label><input type="checkbox" id="show-topo" checked> Topographic background</label><label><input type="checkbox" id="show-outlines" checked> Mine outlines</label>
      <label><input type="checkbox" id="show-names" checked> Mine names</label>
-     <label><input type="checkbox" id="dim-others" checked> Dim cells outside selected mine</label>
      <label class="opl">Raster opacity <input type="range" id="opacity" min="10" max="100" value="75"><output id="opacity-out">75%</output></label>
      <div class="legend" id="legend"></div>
     </div>
-    <p class="small" id="basemap-status">Loading topographic background…</p>
     <p class="small">Projected coordinate system: WGS 1984 UTM Zone 45N (EPSG:32645).</p>
    </div>
 
@@ -389,7 +387,7 @@ function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canv
  $('layer-sel').insertAdjacentHTML('beforeend',D.criteria.map((c,j)=>`<option value="${j}">${esc(c.label)} · criterion score</option>`).join(''));
  D.mines.forEach((m,i)=>$('mine-sel').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(m.name)}</option>`));}
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
-function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=$('dim-others').checked&&selected>=0,only=L.startsWith('only')?+L[4]:-1;
+function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L.startsWith('only')?+L[4]:-1;
  for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;
   if(L==='final')c=CLS[kind[i]];else if(only>=0){if(kind[i]===only)c=CLS[only];else{c=BG;a=110}}else if(L==='score')c=kind[i]<3?scoreColor(score[i]):CLS[kind[i]];
   else{const s=S[i*K+(+L)];c=s===0?COL.unc:s===4?COL.exc:CLS[s-1]}
@@ -453,7 +451,7 @@ function inspect(i){inspected=i;const g=D.grid,x=g.X0+(g.c0+cols[i]+.5)*30,y=g.Y
 function selectMine(i){selected=i;$('mine-sel').value=i;needPixels=true;cmNeed=true;drawClassMaps();updateSummary();renderTable();renderReclassStatus();fit()}
 $('mine-sel').onchange=e=>selectMine(+e.target.value);
 $('layer-sel').onchange=()=>{needPixels=true;draw()};
-['show-outlines','show-names'].forEach(id=>$(id).onchange=()=>{draw();drawClassMaps()});$('dim-others').onchange=()=>{needPixels=true;draw()};
+['show-outlines','show-names'].forEach(id=>$(id).onchange=()=>{draw();drawClassMaps()});
 $('show-topo').onchange=()=>{basemapStatus();draw();drawClassMaps(true)};
 $('opacity').oninput=()=>{$('opacity-out').textContent=$('opacity').value+'%';draw()};
 $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1/1.4);

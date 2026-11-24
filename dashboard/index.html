@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NCL mines · Agri-PV suitability</title>
 <style>
-:root{--ink:#193c34;--green:#236b51;--muted:#586b63;--line:#d9e3dd;--paper:#f3f5f1;--card:#fff;--low:#b5502c;--medium:#d4a017;--high:#237d58;--unc:#bec6d0;--exc:#6f7b75;--ok:#1f7a55;--warn:#a5650b}
+:root{--ink:#193c34;--green:#3e5f53;--muted:#586b63;--line:#d9e3dd;--paper:#f3f5f1;--card:#fff;--low:#b5502c;--medium:#d4a017;--high:#237d58;--unc:#f3f6f9;--exc:#6f7b75;--ok:#1f7a55;--warn:#a5650b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 header{padding:24px 32px;background:#193d34;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
@@ -126,17 +126,17 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 
 <div class="layout" id="workspace">
  <aside class="panel">
-  <h2>Criterion weights</h2>
-  <p class="small">Relative weights; the percentages normalize to 100%. Zero removes a criterion. Unsuitable land cover (water, trees, flooded vegetation) always applies.</p>
+  <h2>Criteria weights</h2>
+  <p class="small">Criteria weights. </p>
   <button id="reset-w">Reset equal weights</button>
   <div id="weights"></div>
   <hr>
   <h2>Capacity assumption</h2>
-  <label class="wc"><span class="wl"><span>MW per suitable ha</span><output id="dens-out">0.42</output></span>
+  <label class="wc"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
   <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
-  <p class="small">Gross indicative installed capacity on medium and high cells. Not annual generation.</p>
+  <h2>Indicative installed capacity. </h2>
   <hr>
-  <h2>Final classes</h2>
+  <h2>Final Suitability Scores</h2>
   <p class="small"><span class="sw" style="background:var(--low)"></span>Low: 1 ≤ score &lt; 2<br><span class="sw" style="background:var(--medium)"></span>Medium: 2 ≤ score &lt; 2.5<br><span class="sw" style="background:var(--high)"></span>High: 2.5 ≤ score ≤ 3</p>
  </aside>
 
@@ -164,11 +164,9 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="mapopts">
      <label><input type="checkbox" id="show-topo" checked> Topographic background</label><label><input type="checkbox" id="show-outlines" checked> Mine outlines</label>
      <label><input type="checkbox" id="show-names" checked> Mine names</label>
-     <label><input type="checkbox" id="dim-others" checked> Dim cells outside selected mine</label>
      <label class="opl">Raster opacity <input type="range" id="opacity" min="10" max="100" value="75"><output id="opacity-out">75%</output></label>
      <div class="legend" id="legend"></div>
     </div>
-    <p class="small" id="basemap-status">Loading topographic background…</p>
     <p class="small">Projected coordinate system: WGS 1984 UTM Zone 45N (EPSG:32645).</p>
    </div>
 
@@ -388,7 +386,7 @@ function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canv
  $('layer-sel').insertAdjacentHTML('beforeend',D.criteria.map((c,j)=>`<option value="${j}">${esc(c.label)} · criterion score</option>`).join(''));
  D.mines.forEach((m,i)=>$('mine-sel').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(m.name)}</option>`));}
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
-function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=$('dim-others').checked&&selected>=0,only=L.startsWith('only')?+L[4]:-1;
+function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L.startsWith('only')?+L[4]:-1;
  for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;
   if(L==='final')c=CLS[kind[i]];else if(only>=0){if(kind[i]===only)c=CLS[only];else{c=BG;a=110}}else if(L==='score')c=kind[i]<3?scoreColor(score[i]):CLS[kind[i]];
   else{const s=S[i*K+(+L)];c=s===0?COL.unc:s===4?COL.exc:CLS[s-1]}
@@ -452,7 +450,7 @@ function inspect(i){inspected=i;const g=D.grid,x=g.X0+(g.c0+cols[i]+.5)*30,y=g.Y
 function selectMine(i){selected=i;$('mine-sel').value=i;needPixels=true;cmNeed=true;drawClassMaps();updateSummary();renderTable();renderReclassStatus();fit()}
 $('mine-sel').onchange=e=>selectMine(+e.target.value);
 $('layer-sel').onchange=()=>{needPixels=true;draw()};
-['show-outlines','show-names'].forEach(id=>$(id).onchange=()=>{draw();drawClassMaps()});$('dim-others').onchange=()=>{needPixels=true;draw()};
+['show-outlines','show-names'].forEach(id=>$(id).onchange=()=>{draw();drawClassMaps()});
 $('show-topo').onchange=()=>{basemapStatus();draw();drawClassMaps(true)};
 $('opacity').oninput=()=>{$('opacity-out').textContent=$('opacity').value+'%';draw()};
 $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1/1.4);
