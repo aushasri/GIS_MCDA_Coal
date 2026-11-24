@@ -145,8 +145,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <div class="panel">
     <div class="sec" style="margin-top:0"><h2 id="sel-title">Results Total: 11 Mines</h2><button id="copy-csv">Copy summary as CSV</button></div>
     <div class="stats">
-     <div class="stat suit"><small>Suitable</small><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><span id="suit-p">—</span></div>
-     <div class="stat unsuit"><small>Unsuitable</small><strong id="uns-a">—</strong><span id="uns-p">—</span></div>
+     <div class="stat suit"><small>Suitable</small><strong id="suit-a">—</strong><strong id="suit-mw">—</strong></div>
+     <div class="stat unsuit"><small>Unsuitable</small><strong id="uns-a">—</strong></div>
     </div>
     </div>
     
@@ -170,7 +170,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 
    <div class="panel" style="margin-top:16px">
     <div class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></div>
-    <p class="small">High, medium, and low suitability classes. </p>
+    <p class="small">Suitable and Unsuitable Areas for Agri-PV</p>
     <div class="cm-grid" id="cm-grid"></div>
    </div>
    <div class="panel" style="margin-top:16px">
@@ -285,8 +285,8 @@ function updateAll(){cmNeed=true;drawClassMaps();updateSummary();renderTable();r
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  $('sel-title').textContent=name;
  const suit=t.medium+t.high,uns=t.excluded+t.low;
- $('suit-a').textContent=fmt(suit)+' ha';$('suit-mw').textContent=fmt(suit*d,1)+' MW';$('suit-p').textContent=fmt(pct(suit,t.total),1)+'% of total area';
- $('uns-a').textContent=fmt(uns)+' ha';$('uns-p').textContent=fmt(pct(uns,t.total),1)+'% of total area';
+ $('suit-a').textContent=fmt(suit)+' ha';$('suit-mw').textContent=fmt(suit*d,1)+' MW';
+ $('uns-a').textContent=fmt(uns)+' ha';
 
  $('dens-out').textContent=d.toFixed(2);}
 
