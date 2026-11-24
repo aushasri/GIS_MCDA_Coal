@@ -53,6 +53,12 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .tools label{font-size:11px;min-width:150px;flex:1}
 .tools select{display:block;width:100%;margin-top:3px;font-size:12px}
 .mapwrap{position:relative}
+.mine-pop{position:absolute;z-index:5;background:#fff;border:1px solid #9aaba2;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:10px 12px;min-width:210px;max-width:280px;font-size:12.5px;pointer-events:auto}
+.mine-pop h4{margin:0 22px 6px 0;font-size:14px}
+.mine-pop .pop-mine+.pop-mine{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.mine-pop dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0}
+.mine-pop dt{color:var(--muted)}.mine-pop dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.mine-pop .pop-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:18px;line-height:1;padding:2px 4px;color:var(--muted)}
 canvas#map{display:block;width:100%;height:540px;background:#e9eee6;border:1px solid #dbe4dc;border-radius:7px;margin-top:10px;touch-action:pan-x pan-y;cursor:grab}
 .mapopts{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0;font-size:12px}
 .mapopts label{display:flex;align-items:center;gap:6px}
@@ -148,7 +154,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <div class="stat suit"><small>Suitable</small><strong id="suit-a">—</strong><strong id="suit-mw">—</strong></div>
      <div class="stat unsuit"><small>Unsuitable</small><strong id="uns-a">—</strong></div>
     </div>
-    </div>
     
     <div class="sec">
      <h2>Map</h2>
@@ -158,7 +163,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
       <button id="fit">Fit selection</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
      </div>
     </div>
-    <div class="mapwrap"><canvas id="map" aria-label="Suitability map of the mine boundaries"></canvas></div>
+    <div class="mapwrap"><canvas id="map" aria-label="Suitability map of the mine boundaries"></canvas><div class="mine-pop" id="mine-pop" hidden role="dialog" aria-label="Mine results"></div></div>
     <div class="mapopts">
      <label><input type="checkbox" id="show-outlines" checked> Mine outlines</label>
      <label><input type="checkbox" id="show-names" checked> Mine names</label>
@@ -172,15 +177,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></div>
     <p class="small">Suitable and Unsuitable Areas for Agri-PV</p>
     <div class="cm-grid" id="cm-grid"></div>
-   </div>
-   <div class="panel" style="margin-top:16px">
-    <div class="sec" style="margin-top:0"><h2>Mine comparison</h2><input type="search" id="search" placeholder="Filter mines" aria-label="Filter mines"></div>
-    <div class="scroll"><table id="cmp"><thead><tr>
-     <th data-k="name">Mine</th><th data-k="total">Total ha</th><th data-k="valid">Evaluated ha</th>
-     <th data-k="low">Low ha</th><th data-k="lowP">Low %</th><th data-k="medium">Medium ha</th><th data-k="mediumP">Medium %</th>
-     <th data-k="high">High ha</th><th data-k="highP">High %</th><th data-k="excluded">Unsuitable ha</th><th data-k="unknown">Unclassified ha</th>
-     <th data-k="mwM">Medium MW</th><th data-k="mwH">High MW</th></tr></thead><tbody id="cmp-rows"></tbody><tfoot id="cmp-foot"></tfoot></table></div>
-    <p class="small">Percentages are class ha ÷ total ha (total includes unsuitable and unclassified cells). </p>
    </div>
   </section>
 
@@ -279,12 +275,12 @@ function summ(ids){const c=[0,0,0,0,0];
 const pct=(a,t)=>t?100*a/t:0;
 const dens=()=>+$('density').value;
 
-function updateAll(){cmNeed=true;drawClassMaps();updateSummary();renderTable();renderRulesTable();renderReclassStatus();needPixels=true;draw();if(inspected>=0)inspect(inspected);
+function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;drawClassMaps();updateSummary();renderTable();renderRulesTable();renderReclassStatus();needPixels=true;draw();if(inspected>=0)inspect(inspected);
  $('status').hidden=true;}
 
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  $('sel-title').textContent=name;
- const suit=t.medium+t.high,uns=t.excluded+t.low;
+ const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  $('suit-a').textContent=fmt(suit)+' ha';$('suit-mw').textContent=fmt(suit*d,1)+' MW';
  $('uns-a').textContent=fmt(uns)+' ha';
 
@@ -292,14 +288,7 @@ function updateSummary(){const t=selected<0?union:results[selected],name=selecte
 
 function rowObj(t,name,i){const d=dens();return{i,name,total:t.total,valid:t.valid,low:t.low,lowP:pct(t.low,t.total),medium:t.medium,mediumP:pct(t.medium,t.total),high:t.high,highP:pct(t.high,t.total),excluded:t.excluded,unknown:t.unknown,mwM:t.medium*d,mwH:t.high*d};}
 function rowHtml(r,isUnion){return `<td>${isUnion?'<b>Union (overlaps once)</b>':`<button data-m="${r.i}">${esc(r.name)}</button>`}</td><td>${fmt(r.total)}</td><td>${fmt(r.valid)}</td><td>${fmt(r.low)}</td><td>${fmt(r.lowP,1)}%</td><td>${fmt(r.medium)}</td><td>${fmt(r.mediumP,1)}%</td><td>${fmt(r.high)}</td><td>${fmt(r.highP,1)}%</td><td>${fmt(r.excluded)}</td><td>${fmt(r.unknown)}</td><td>${fmt(r.mwM,1)}</td><td>${fmt(r.mwH,1)}</td>`;}
-function renderTable(){const q=$('search').value.toLowerCase();
- let rs=D.mines.map((m,i)=>rowObj(results[i],m.name,i)).filter(r=>r.name.toLowerCase().includes(q));
- if(sortKey)rs.sort((a,b)=>(a[sortKey]>b[sortKey]?1:a[sortKey]<b[sortKey]?-1:0)*sortDir);
- $('cmp-rows').innerHTML=rs.map(r=>`<tr class="${r.i===selected?'sel':''}">${rowHtml(r)}</tr>`).join('');
- $('cmp-foot').innerHTML=`<tr style="background:#f4f7f2">${rowHtml(rowObj(union,'Union',-1),true)}</tr>`;
- $('cmp-rows').querySelectorAll('button').forEach(b=>b.onclick=()=>selectMine(+b.dataset.m));
- document.querySelectorAll('#cmp th').forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,'');if(th.dataset.k===sortKey)th.textContent+=sortDir>0?' ▲':' ▼'});}
-document.querySelectorAll('#cmp th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortDir=-sortDir;else{sortKey=k;sortDir=k==='name'?1:-1}renderTable()});
+function renderTable(){}
 
 function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %','Medium ha','Medium %','High ha','High %','Unsuitable ha','Unclassified ha','Medium MW','High MW'];
  const line=r=>[r.name,r.total,r.valid,r.low,r.lowP,r.medium,r.mediumP,r.high,r.highP,r.excluded,r.unknown,r.mwM,r.mwH].map((v,k)=>k?(+v).toFixed(4):'"'+v+'"').join(',');
@@ -337,8 +326,7 @@ function renderRulesTable(){$('rules-table').innerHTML='<tr><th>Criterion</th><t
 function renderReclassStatus(){}
 $('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
-$('density').oninput=()=>{updateSummary();renderTable();drawClassMaps()};
-$('search').oninput=renderTable;
+$('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop()};
 
 /* ---------- map ---------- */
 const canvas=$('map'),ctx=canvas.getContext('2d');let off,offCtx,img,needPixels=true,view={s:1,tx:0,ty:0},drawReq=false,dispIds,pixK,pixI,inspPx=null;
@@ -362,14 +350,14 @@ function draw(){if(drawReq)return;drawReq=true;requestAnimationFrame(()=>{drawRe
 function tagLabel(g,text,x,y,fs){g.save();g.font=`600 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
  const w=g.measureText(text).width+fs*.9,h=fs*1.55,r=h/2;g.beginPath();g.moveTo(x-w/2+r,y-h/2);g.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);g.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);g.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);g.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);g.closePath();
  g.fillStyle='rgba(255,255,255,.9)';g.fill();g.lineWidth=1;g.strokeStyle='#193c34';g.stroke();g.fillStyle='#193c34';g.fillText(text,x,y+fs*.04);g.restore();}
-function outlines(g,tx,ty,s,lw){D.mines.forEach((m,i)=>{g.beginPath();for(const r of m.drings){r.forEach(([x,y],k)=>{const X=tx+x*s,Y=ty+y*s;k?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()}
-  g.lineWidth=i===selected?lw*2.2:lw;g.strokeStyle=i===selected?'#0d2a22':'rgba(25,60,52,.8)';g.stroke()});}
+function outlines(g,tx,ty,s,lw,hl){D.mines.forEach((m,i)=>{g.beginPath();for(const r of m.drings){r.forEach(([x,y],k)=>{const X=tx+x*s,Y=ty+y*s;k?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()}
+  const on=i===selected||(hl&&hl.includes(i));g.lineWidth=on?lw*2.2:lw;g.strokeStyle=on?'#0d2a22':'rgba(25,60,52,.8)';g.stroke()});}
 function render(){if(!ready)return;const dpr=devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight;if(!W)return;
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
  if(needPixels)paint();
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#e9eee6';ctx.fillRect(0,0,W,H);
  ctx.imageSmoothingEnabled=false;ctx.drawImage(off,view.tx,view.ty,D.disp.w*view.s,D.disp.h*view.s);
- if($('show-outlines').checked)outlines(ctx,view.tx,view.ty,view.s,1.4);
+ if($('show-outlines').checked||popMines)outlines(ctx,view.tx,view.ty,view.s,1.4,popMines);
  if($('show-names').checked){const fs=W<560?Math.max(8,Math.min(12,view.s*5)):12;D.mines.forEach(m=>tagLabel(ctx,m.name,view.tx+m.dlabel[0]*view.s,view.ty+m.dlabel[1]*view.s,fs))}
  if(inspPx){const x=view.tx+inspPx[0]*view.s,y=view.ty+inspPx[1]*view.s,z=Math.max(view.s,6);ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.strokeRect(x-(z-view.s)/2,y-(z-view.s)/2,z,z)}
  scaleBar(ctx,W,H);}
@@ -379,13 +367,23 @@ function scaleBar(g,W,H){const lat=D.center[1]*Math.PI/180,mPerPx=D.disp.p/view.
  g.textAlign='left';g.font='700 12px system-ui,sans-serif';g.fillText('N ↑',W-40,22);}
 function boundsOf(sel){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ms=sel>=0?[D.mines[sel]]:D.mines;
  for(const m of ms)for(const r of m.drings)for(const[x,y]of r){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const p=sel>=0?8:12;return[x0-p,y0-p,x1+p,y1+p];}
-let fitted=false;function fit(){const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;fitted=true;const[x0,y0,x1,y1]=boundsOf(selected);
+let fitted=false;function fit(){if(typeof hidePop==='function')hidePop();const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;fitted=true;const[x0,y0,x1,y1]=boundsOf(selected);
  const s=Math.min(W/(x1-x0),H/(y1-y0));view={s,tx:(W-(x1-x0)*s)/2-x0*s,ty:(H-(y1-y0)*s)/2-y0*s};draw();}
-function zoom(f,cx=canvas.clientWidth/2,cy=canvas.clientHeight/2){view.tx=cx-(cx-view.tx)*f;view.ty=cy-(cy-view.ty)*f;view.s*=f;draw()}
+function hidePop(){if(popMines){popMines=null;$('mine-pop').hidden=true}}
+function zoom(f,cx=canvas.clientWidth/2,cy=canvas.clientHeight/2){hidePop();view.tx=cx-(cx-view.tx)*f;view.ty=cy-(cy-view.ty)*f;view.s*=f;draw()}
 canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const ptrs=new Map();let drag=null,pinch=null;
-function inspectAt(cx,cy){const r=canvas.getBoundingClientRect();const gx=Math.floor((cx-r.left-view.tx)/view.s),gy=Math.floor((cy-r.top-view.ty)/view.s);
- if(gx>=0&&gy>=0&&gx<D.disp.w&&gy<D.disp.h){const i=dispIds[gy*D.disp.w+gx];if(i>=0){inspPx=[gx,gy];inspect(i);draw()}}}
+let popMines=null,popAt=null;
+function minesAt(gx,gy){return D.mines.map((m,k)=>{let inside=false;for(const r of m.drings){for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>gy)!==(yb>gy)&&gx<(xb-xa)*(gy-ya)/(yb-ya)+xa)inside=!inside}}return inside?k:-1}).filter(k=>k>=0)}
+function renderPop(){const el=$('mine-pop');if(!popMines||!popMines.length){el.hidden=true;return}const d=dens();
+ el.innerHTML='<button class="pop-x" aria-label="Close">×</button>'+popMines.map(k=>{const t=results[k],suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
+  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd></dl></div>`}).join('');
+ el.hidden=false;el.querySelector('.pop-x').onclick=()=>{popMines=null;el.hidden=true;draw()};
+ const W=canvas.clientWidth,H=canvas.clientHeight,pw=el.offsetWidth,ph=el.offsetHeight,top=canvas.offsetTop;
+ let x=popAt[0]+14,y=popAt[1]+14;if(x+pw>W-8)x=popAt[0]-pw-14;if(x<8)x=8;if(y+ph>H-8)y=Math.max(8,H-ph-8);el.style.left=x+'px';el.style.top=(top+y)+'px';}
+function showMinePop(cx,cy){const r=canvas.getBoundingClientRect(),gx=(cx-r.left-view.tx)/view.s,gy=(cy-r.top-view.ty)/view.s;
+ const ks=minesAt(gx,gy);if(!ks.length){popMines=null;$('mine-pop').hidden=true;draw();return}popMines=ks;popAt=[cx-r.left,cy-r.top];renderPop();draw();}
+function inspectAt(cx,cy){showMinePop(cx,cy)}
 function pinchState(){const[a,b]=[...ptrs.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}}
 canvas.onpointerdown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(ptrs.size===2){const st=pinchState();pinch={...st,s:view.s,tx:view.tx,ty:view.ty};drag=null;return}
@@ -393,9 +391,9 @@ canvas.onpointerdown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(!drag.touch){canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'}};
 canvas.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){e.preventDefault();const st=pinchState(),r=canvas.getBoundingClientRect(),f=st.d/pinch.d,cx=pinch.mx-r.left,cy=pinch.my-r.top;
-  view.s=pinch.s*f;view.tx=cx-(cx-pinch.tx)*f+(st.mx-pinch.mx);view.ty=cy-(cy-pinch.ty)*f+(st.my-pinch.my);draw();return}
+  hidePop();view.s=pinch.s*f;view.tx=cx-(cx-pinch.tx)*f+(st.mx-pinch.mx);view.ty=cy-(cy-pinch.ty)*f+(st.my-pinch.my);draw();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>(drag.touch?10:3))drag.moved=true;
- if(!drag.touch){view.tx=drag.tx+dx;view.ty=drag.ty+dy;draw()}};
+ if(!drag.touch&&drag.moved){hidePop();view.tx=drag.tx+dx;view.ty=drag.ty+dy;draw()}};
 function endPtr(e,tap){ptrs.delete(e.pointerId);canvas.style.cursor='grab';
  if(pinch){if(ptrs.size<2)pinch=null;drag=null;return}
  if(tap&&drag&&!drag.moved)inspectAt(e.clientX,e.clientY);drag=null}
@@ -416,7 +414,7 @@ $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1
 new ResizeObserver(()=>draw()).observe(canvas);
 
 /* ---------- class maps ---------- */
-const CM=[{name:'Suitable',kinds:[1,2],col:COL.high},{name:'Unsuitable',kinds:[4,0],col:COL.low}];
+const CM=[{name:'Suitable',kinds:[1,2],col:COL.high},{name:'Unsuitable',kinds:[4,0,3],col:COL.low}];
 let cmOff=[],cmNeed=true;
 function buildClassMaps(){$('cm-grid').innerHTML=CM.map((m,q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${m.col})"></span>${m.name}</h3><strong id="cm-a-${q}">—</strong></div><canvas id="cm-${q}" aria-label="${m.name} map"></canvas></div>`).join('');
  CM.forEach((m,q)=>{const o=document.createElement('canvas');o.width=D.disp.w;o.height=D.disp.h;cmOff.push(o);
@@ -427,7 +425,7 @@ function paintClassMaps(){const dim=selected>=0;
    d[p]=col[0];d[p+1]=col[1];d[p+2]=col[2];d[p+3]=out?(hit?70:25):(hit?245:120)}
   c.putImageData(im,0,0)});cmNeed=false;}
 function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMaps();
- const t=selected<0?union:results[selected],areas=[t.medium+t.high,t.excluded+t.low],[x0,y0,x1,y1]=boundsOf(selected),dpr=devicePixelRatio||1;
+ const t=selected<0?union:results[selected],areas=[t.medium+t.high,t.excluded+t.low+t.unknown],[x0,y0,x1,y1]=boundsOf(selected),dpr=devicePixelRatio||1;
  $('cm-sel').textContent=selected<0?'Results Total: 11 Mines':D.mines[selected].name;
  CM.forEach((m,q)=>{const n=m.name,cv=$('cm-'+q),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
   $('cm-a-'+q).textContent=fmt(areas[q])+' ha';
