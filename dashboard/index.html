@@ -417,7 +417,7 @@ $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1
 new ResizeObserver(()=>draw()).observe(canvas);
 
 /* ---------- class maps ---------- */
-const CM=[[4,'Unsuitable'],[0,'Low suitability','Score 1 to below 2'],[1,'Medium suitability','Score 2 to below 2.5'],[2,'High suitability','Score 2.5 to 3']];
+const CM=[[4,'Unsuitable','Not suitable for Agri-PV due to exclusionary criteria'],[0,'Low suitability','Score 1 to below 2'],[1,'Medium suitability','Score 2 to below 2.5'],[2,'High suitability','Score 2.5 to 3']];
 let cmOff=[],cmNeed=true;
 function buildClassMaps(){$('cm-grid').innerHTML=CM.map(([k,n,d],q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${CLS[k]})"></span>${n}</h3><strong id="cm-a-${q}">—</strong></div><small>${d} · <span id="cm-p-${q}">—</span></small><canvas id="cm-${q}" aria-label="${n} map"></canvas></div>`).join('');
  CM.forEach(([k],q)=>{const o=document.createElement('canvas');o.width=D.disp.w;o.height=D.disp.h;cmOff.push(o);
