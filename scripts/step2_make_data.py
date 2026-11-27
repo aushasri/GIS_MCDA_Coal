@@ -117,7 +117,7 @@ D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="data/",
          count=int(len(R)), cellHa=0.09, epsg=32645,
          grid=dict(w=int(C.max() - c0 + 1), h=int(R.max() - r0 + 1), r0=r0, c0=c0, X0=X0, Y0=Y0, cell=30),
          rows=pack((R - r0).astype(np.uint16)), cols=pack((C - c0).astype(np.uint16)),
-         raw=raw, criteria=crit, mines=mines,
+         raw=raw, active=pack(N["active"].astype(np.uint8)), criteria=crit, mines=mines,
          disp=dict(w=w, h=h, x0=float(x0), y1=float(y1), p=P, ids=pack(ids)),
          center=[float(lonc), float(latc)])
 out = f"{ROOT}/dashboard/data.json"
