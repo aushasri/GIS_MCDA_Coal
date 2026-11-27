@@ -1,0 +1,15 @@
+<PAMDataset>
+  <Metadata domain="Esri">
+    <MDI key="PyramidResamplingType">AVERAGE_BIT2GRAYSCALE</MDI>
+  </Metadata>
+  <PAMRasterBand band="1">
+    <Description>ActiveMining</Description>
+    <NoDataValue>1.00000000000000E+00</NoDataValue>
+    <Metadata>
+      <MDI key="RepresentationType">THEMATIC</MDI>
+    </Metadata>
+    <Metadata domain="IMAGE_STRUCTURE">
+      <MDI key="NBITS">1</MDI>
+    </Metadata>
+  </PAMRasterBand>
+</PAMDataset>
