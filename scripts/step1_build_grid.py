@@ -7,6 +7,7 @@ soil raster's 10 m offset, the smaller LULC extent and the ~31 x 33 m yield grid
 Output: build/grid.npz (cell rows/cols/centres + raw values) and build/grid_meta.json
 """
 import json
+import os
 import numpy as np
 from matplotlib.path import Path
 from gisio import read_dbf, read_shp, read_tif, ring_area, path, BUILD_DIR
@@ -46,6 +47,21 @@ union = np.any(masks, axis=0)
 R, C, XC, YC = rr[union], cc[union], xc[union], yc[union]
 mine_cells = [np.nonzero(m[union])[0] for m in masks]
 
+# Active mining polygons (exclusionary): a cell is excluded when its centre lies in any polygon.
+# Polygons are combined with OR, so overlapping or duplicated polygons count once.
+ACTIVE_SHP = "ActiveMiningShapeFiles.shp"
+active = np.zeros(len(R), bool)
+if os.path.isfile(path(ACTIVE_SHP)):
+    cpts = np.c_[XC, YC]
+    for s in read_shp(path(ACTIVE_SHP)):
+        inside = np.zeros(len(R), bool)
+        for ring in s:
+            inside ^= Path(ring).contains_points(cpts)
+        active |= inside
+    print(f"active mining: {active.sum()} cells = {active.sum() * 0.09:.2f} ha inside the mine boundaries")
+else:
+    print("active mining: no", ACTIVE_SHP, "in the data folder; no cells excluded")
+
 raw, info = {}, {}
 for key, fn in FILES:
     a, g, nod = read_tif(fn)
@@ -60,7 +76,7 @@ for key, fn in FILES:
     info[key] = dict(file=fn, shape=list(a.shape), gt=list(g), nodata=nod, dtype=str(a.dtype),
                      missing=int(np.isnan(v).sum()), outside=int((~ok).sum()))
 
-np.savez(f"{BUILD_DIR}/grid.npz", R=R, C=C, XC=XC, YC=YC, **{"raw_" + k: v for k, v in raw.items()})
+np.savez(f"{BUILD_DIR}/grid.npz", R=R, C=C, XC=XC, YC=YC, active=active, **{"raw_" + k: v for k, v in raw.items()})
 json.dump(dict(grid=dict(x0=float(X0), y0=float(Y0), w=int(slope.shape[1]), h=int(slope.shape[0])),
                names=names, mine_cells=[m.tolist() for m in mine_cells], info=info,
                polyHa=[-sum(ring_area(r) for r in s) / 1e4 for s in shapes]),
