@@ -36,6 +36,7 @@ select,input[type=number],input[type=search]{font:inherit;color:var(--ink);borde
 input[type=number]{width:90px}
 hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .wc{display:block;margin:10px 0}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0}
 #weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px}
 .wl{display:flex;justify-content:space-between;gap:8px;font-size:12px}
 .wl output{font-variant-numeric:tabular-nums;font-weight:700}
@@ -149,6 +150,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>Capacity assumption</h3>
     <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
     <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
+    <h3>Active mining</h3>
+    <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
     
     <div class="sec">
      <h2>Map</h2>
@@ -186,6 +189,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>Categorical criteria</h3>
     <p class="small"> “Unclassified” occurs if a raster cell has blank data for any of the criteria.</p>
     <div class="rules" id="cat-rules"></div>
+    <template id="active-card"><div class="rule"><h3>Active mining</h3><p class="small" style="margin:0">Active mining regions were identified using Google Earth Engine imagery. These areas are exclusionary criteria in the results</p></div></template>
    </div>
   </section>
  </main>
@@ -231,7 +235,7 @@ const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
 const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
-let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,ready=false,sortKey=null,sortDir=1,inspected=-1;
+let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
  const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));return new T(await new Response(ds).arrayBuffer());}
@@ -255,7 +259,7 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
 
 function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
  for(let i=0;i<n;i++){const o=i*K,l=S[o+lulcJ];
-  if(l===4||(active&&active[i])){kind[i]=4;score[i]=NaN;continue}
+  if(l===4||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
   if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
@@ -313,6 +317,7 @@ function buildRules(){
   limits[k]=v;buildRules();const key=NUM.find(sp=>JSON.stringify(sp.bands).includes('{'+k+'}')).key;reclass(D.criteria.findIndex(c=>c.key===key));calculate()});
  $('cat-rules').innerHTML=D.criteria.filter(c=>c.type==='category').map(c=>`<div class="rule"><h3>${esc(c.label)}</h3>`+
   c.categories.map(x=>`<div class="band"><span>${esc(x.name)}</span><select data-c="${c.key}" data-code="${x.code}" aria-label="${esc(c.label+' '+x.name)}">${[0,1,2,3,...(c.key==='lulc'?[4]:[])].map(n=>`<option value="${n}" ${catScores[c.key][x.code]===n?'selected':''}>${['Unclassified','1 · Low','2 · Medium','3 · High','Unsuitable'][n]}</option>`).join('')}</select></div>`).join('')+'</div>').join('');
+ $('cat-rules').append($('active-card').content.cloneNode(true));
  $('cat-rules').querySelectorAll('select').forEach(s=>s.onchange=e=>{const k=e.target.dataset.c;catScores[k][+e.target.dataset.code]=+e.target.value;reclass(D.criteria.findIndex(c=>c.key===k));calculate()});}
 function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name} → ${['unclassified','1','2','3','unsuitable'][catScores[c.key][x.code]]}`).join('; ');
  const sp=NUM.find(s=>s.key===c.key);return sp.bands.map(([n,t])=>n.split(' ')[0]+': '+t.replace(/\{(\w+)\}/g,(_,k)=>limits[k])).join('; ');}
@@ -320,6 +325,7 @@ function renderRulesTable(){$('rules-table').innerHTML='<tr><th>Criterion</th><t
 function renderReclassStatus(){}
 $('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
+$('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
 $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop()};
 
 /* ---------- map ---------- */
