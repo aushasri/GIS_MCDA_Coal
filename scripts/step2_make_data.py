@@ -15,27 +15,31 @@ from labels import label_points
 N = np.load(f"{BUILD_DIR}/grid.npz")
 M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
 R, C = N["R"], N["C"]
-X0, Y0 = 40354.267312270065, 2690034.922256079   # slope grid origin (UTM 45N)
-GW, GH = 1498, 821                                 # slope grid size
+X0, Y0 = M["grid"]["x0"], M["grid"]["y0"]          # slope grid origin (UTM 45N), from step 1
+GW, GH = M["grid"]["w"], M["grid"]["h"]            # slope grid size
 r0, c0 = int(R.min()), int(C.min())
 
 # ---- category labels and default scores (0 = unclassified, 4 = unsuitable) ----
-# LULCFINAL.tif uses the standard Esri / Impact Observatory 9-class codes (its attribute table lists
-# 1, 2, 4, 5, 7, 8, 11). Scores follow the criteria table: built area = 2; crops, rangeland, bare ground = 3;
+# IndiaSentinel2_Proj_Resam.tif (Esri Sentinel-2 land cover) numbers its classes 1-9 in this order:
+# 1 Water, 2 Trees, 3 Flooded vegetation, 4 Crops, 5 Built area, 6 Bare ground, 7 Snow/ice, 8 Clouds,
+# 9 Rangeland (0 = no data). Checked cell by cell against the earlier LULCFINAL.tif (Esri codes).
+# Scores follow the criteria table: built area = 2; crops, rangeland, bare ground = 3;
 # snow/ice = 1, clouds = 2 (not present); water, trees and flooded vegetation = unsuitable (4).
-LULC = {1: "Water", 2: "Trees", 4: "Flooded vegetation", 5: "Crops", 7: "Built area", 8: "Bare ground",
-        9: "Snow/ice", 10: "Clouds", 11: "Rangeland"}
-LULC_SCORE = {1: 4, 2: 4, 4: 4, 5: 3, 7: 2, 8: 3, 9: 1, 10: 2, 11: 3}
+LULC = {1: "Water", 2: "Trees", 3: "Flooded vegetation", 4: "Crops", 5: "Built area", 6: "Bare ground",
+        7: "Snow/ice", 8: "Clouds", 9: "Rangeland"}
+LULC_SCORE = {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}
 SOIL = {5: ("Calcisols", 1), 6: ("Cambisols", 3), 11: ("Fluvisols", 0), 16: ("Leptosols", 1),
         18: ("Luvisols", 3), 20: ("Phaeozems", 3), 24: ("Regosols", 1), 29: ("Vertisols", 3)}
 TEX = {3785: ("Sandy loam topsoil (Lixisols, map unit 3785)", 2),
        3791: ("Sandy loam topsoil (Lixisols, map unit 3791)", 2)}
-ROCK = {1: ("Sandstone", 3), 2: ("Basement Gneissic Complex", 1), 3: ("Intrusive", 1),
-        4: ("Schist", 1), 5: ("Shale", 1)}
-DEPTH = {1: ("5–20 m below ground", 2), 2: ("Blank depth label", 0), 3: ("“10 - 20” m (separate code)", 1),
-         4: ("5–10 m below ground", 3), 5: ("10–20 m below ground", 1)}
+# Codes below follow the attribute tables (.tif.vat.dbf) of the current rasters.
+ROCK = {1: ("Sandstone", 3), 2: ("Basement Gneissic Complex", 1), 3: ("Gneiss", 1), 4: ("Intrusive", 1),
+        5: ("Schist", 1), 6: ("Shale", 1)}
+DEPTH = {1: ("5–20 m below ground", 2), 2: ("5–10 m below ground", 3), 3: ("Blank depth label", 0),
+         4: ("“10 - 20” m (separate code)", 1), 5: ("10–20 m below ground", 1)}
 # yield.tif classes from its attribute table (yield.tif.vat.dbf, field yield_gw)
-YIELD = {1: ("Up to 3%", 1), 2: ("Up to 2%", 1), 3: ("No label in attribute table", 0), 4: ("Up to 8%", 3)}
+YIELD = {1: ("Up to 3%", 1), 2: ("Up to 2%", 1), 3: ("Up to 1.5%", 1), 5: ("No label in attribute table", 0),
+         6: ("Up to 8%", 3)}
 
 crit = [
     dict(key="ghi", label="GHI", unit="kWh/m²/day", type="numeric"),
@@ -109,7 +113,7 @@ for m, lp in zip(mines, label_points([[np.array(r) for r in m["drings"]] for m i
     m["dlabel"] = lp
 
 lonc, latc = merc_inv((x0 + x1) / 2, (y0 + y1) / 2)
-D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="Mines_11_17_4_30.zip",
+D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="data/",
          count=int(len(R)), cellHa=0.09, epsg=32645,
          grid=dict(w=int(C.max() - c0 + 1), h=int(R.max() - r0 + 1), r0=r0, c0=c0, X0=X0, Y0=Y0, cell=30),
          rows=pack((R - r0).astype(np.uint16)), cols=pack((C - c0).astype(np.uint16)),
