@@ -12,10 +12,10 @@ from matplotlib.path import Path
 from gisio import read_dbf, read_shp, read_tif, ring_area, path, BUILD_DIR
 
 FILES = [("ghi", "GHI_Projected_Resample.tif"), ("reservoir", "Distanc_Reservoir.tif"),
-         ("rain", "Precip_ProjectPreci_Resample1.tif"), ("slope", "Slope_Resample.tif"),
-         ("aspect", "Aspect_Resample.tif"), ("soil", "Soils_ProjectednewS_Resample.tif"),
-         ("texture", "Soil_Texture_Projec_Resample1.tif"), ("substation", "Distanc_Poly4.tif"),
-         ("rock", "aquifer_type.tif"), ("lulc", "LULCFINAL.tif"), ("depth", "avgmbgl.tif"),
+         ("rain", "Precip_ProjectPreci_Resample2.tif"), ("slope", "Slope_Resample.tif"),
+         ("aspect", "Aspect_Resample.tif"), ("soil", "Soils_ProjectednewS_Resample1.tif"),
+         ("texture", "Soil_Texture_Projec_Resample2.tif"), ("substation", "Distanc_Poly4.tif"),
+         ("rock", "aquifer_type.tif"), ("lulc", "IndiaSentinel2_Proj_Resam.tif"), ("depth", "avgmbgl.tif"),
          ("yield", "yield.tif")]
 
 _, recs = read_dbf(path("NCL_Mines.dbf"))
@@ -61,7 +61,8 @@ for key, fn in FILES:
                      missing=int(np.isnan(v).sum()), outside=int((~ok).sum()))
 
 np.savez(f"{BUILD_DIR}/grid.npz", R=R, C=C, XC=XC, YC=YC, **{"raw_" + k: v for k, v in raw.items()})
-json.dump(dict(names=names, mine_cells=[m.tolist() for m in mine_cells], info=info,
+json.dump(dict(grid=dict(x0=float(X0), y0=float(Y0), w=int(slope.shape[1]), h=int(slope.shape[0])),
+               names=names, mine_cells=[m.tolist() for m in mine_cells], info=info,
                polyHa=[-sum(ring_area(r) for r in s) / 1e4 for s in shapes]),
           open(f"{BUILD_DIR}/grid_meta.json", "w", encoding="utf-8"))
 print("cells in union:", len(R))
