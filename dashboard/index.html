@@ -209,7 +209,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <tr><th>Quantity</th><th>Equation</th></tr>
    <tr><td>Cell score</td><td>Σ(wⱼ × rᵢⱼ) ÷ Σwⱼ over criteria with wⱼ &gt; 0</td></tr>
    <tr><td>Class</td><td>Low 1 ≤ s &lt; 2 · Medium 2 ≤ s &lt; 2.5 · High 2.5 ≤ s ≤ 3 (unrounded scores)</td></tr>
-   <tr><td>Unsuitable</td><td>LULC category scored “Unsuitable” for water, trees and flooded vegetation. These cells receive no score and this area is excluded from suitability. </td></tr>
+   <tr><td>Unsuitable</td><td>LULC category scored “Unsuitable” for water, trees and flooded vegetation, and areas of active mining. These cells receive no score and this area is excluded from suitability. </td></tr>
    <tr><td>Unclassified</td><td>Any area where a criteria or data point is not applicable or blank. </td></tr>
    <tr><td>Area</td><td>number of cells × 0.09 ha; class % = class ha ÷ total ha × 100</td></tr>
    <tr><td>Capacity</td><td>class ha × MW/ha (default 0.42), for medium and high separately</td></tr>
@@ -229,9 +229,9 @@ const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,max
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
-const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover)'];
+const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
 const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
-let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,ready=false,sortKey=null,sortDir=1,inspected=-1;
+let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
  const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));return new T(await new Response(ds).arrayBuffer());}
@@ -255,7 +255,7 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
 
 function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
  for(let i=0;i<n;i++){const o=i*K,l=S[o+lulcJ];
-  if(l===4){kind[i]=4;score[i]=NaN;continue}
+  if(l===4||(active&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
   if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
@@ -338,7 +338,7 @@ function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=sel
   const p=pixK[n]*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=a}
  offCtx.putImageData(img,0,0);needPixels=false;legend();}
 function legend(){const L=$('layer-sel').value;const sw=(c,t)=>`<span><span class="sw" style="background:rgb(${c})"></span>${t}</span>`;
- $('legend').innerHTML=L==='score'?sw(COL.low,'1.0')+sw(COL.medium,'2.0')+sw(COL.high,'3.0')+sw(COL.unc,'Unclassified')+sw(COL.exc,'Unsuitable (land cover)'):
+ $('legend').innerHTML=L==='score'?sw(COL.low,'1.0')+sw(COL.medium,'2.0')+sw(COL.high,'3.0')+sw(COL.unc,'Unclassified')+sw(COL.exc,'Unsuitable (land cover / active mining)'):
   L==='final'?CLS.map((c,k)=>sw(c,CLSNAME[k])).join(''):L.startsWith('only')?sw(CLS[+L[4]],CLSNAME[+L[4]])+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
 function draw(){if(drawReq)return;drawReq=true;requestAnimationFrame(()=>{drawReq=false;render()})}
 function tagLabel(g,text,x,y,fs){g.save();g.font=`600 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
@@ -428,7 +428,7 @@ function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMap
   const sc=Math.min(W/(x1-x0),H/(y1-y0)),tx=(W-(x1-x0)*sc)/2-x0*sc,ty=(H-(y1-y0)*sc)/2-y0*sc;
   g.imageSmoothingEnabled=false;g.drawImage(cmOff[q],tx,ty,D.disp.w*sc,D.disp.h*sc);outlines(g,tx,ty,sc,.9);
   if($('show-names').checked)D.mines.forEach(m=>{if(selected>=0&&m!==D.mines[selected])return;tagLabel(g,m.name,tx+m.dlabel[0]*sc,ty+m.dlabel[1]*sc,W<560?8:10)});
-  if(areas[q]===0){g.font='600 12px system-ui,sans-serif';g.textAlign='center';const msg='No '+n.toLowerCase().replace(' (land cover)','')+' cells under current settings';
+  if(areas[q]===0){g.font='600 12px system-ui,sans-serif';g.textAlign='center';const msg='No '+n.toLowerCase().replace(' (land cover / active mining)','')+' cells under current settings';
    const w=g.measureText(msg).width+20;g.fillStyle='rgba(255,255,255,.95)';g.fillRect(W-w-10,H-40,w,30);g.strokeStyle='#193c34';g.lineWidth=1;g.strokeRect(W-w-10,H-40,w,30);g.fillStyle='#193c34';g.fillText(msg,W-w/2-10,H-20)}});}
 /* ---------- routing ---------- */
 const VIEWS=['introduction','methods','reclassification','suitability','limitations'];
@@ -442,7 +442,7 @@ async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
  D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc');
  [rows,cols]=await Promise.all([unpack(D.rows,Uint16Array),unpack(D.cols,Uint16Array)]);
- raw=await Promise.all(D.raw.map(v=>unpack(v,Float32Array)));
+ raw=await Promise.all(D.raw.map(v=>unpack(v,Float32Array)));active=D.active?await unpack(D.active,Uint8Array):null;
  mineIds=await Promise.all(D.mines.map(async m=>{const v=await unpack(m.indices,Int32Array);for(let i=1;i<v.length;i++)v[i]+=v[i-1];return v}));
  dispIds=await unpack(D.disp.ids,Int32Array);
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
