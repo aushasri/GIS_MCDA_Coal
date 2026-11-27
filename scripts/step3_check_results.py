@@ -4,8 +4,9 @@ Equal weights, supplied scoring rules, 0.42 MW/ha. Prints per-mine and union are
 can be compared with the dashboard's Site suitability table.
 """
 import json
+import os
 import numpy as np
-from gisio import BUILD_DIR
+from gisio import BUILD_DIR, DATA_DIR as DATA, read_shp
 
 N = np.load(f"{BUILD_DIR}/grid.npz")
 M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
@@ -42,7 +43,29 @@ S = {
     "yield": cat(r["yield"], {1: 1, 2: 1, 3: 1, 6: 3}),   # 1 Upto 3%, 2 Upto 2%, 3 Upto 1.5%, 5 no label (unclassified), 6 Upto 8%
 }
 A = np.stack(list(S.values()), 1)
-unsuitable = S["lulc"] == 4
+
+
+def in_ring(x, y, ring):
+    """Ray casting, written separately from step 1 (which uses matplotlib)."""
+    inside = np.zeros(len(x), bool)
+    xs, ys = ring[:, 0], ring[:, 1]
+    for k in range(len(ring) - 1):
+        x1, y1, x2, y2 = xs[k], ys[k], xs[k + 1], ys[k + 1]
+        if y1 == y2:
+            continue
+        hit = ((y1 > y) != (y2 > y)) & (x < x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+        inside ^= hit
+    return inside
+
+
+active = np.zeros(n, bool)
+if os.path.isfile(os.path.join(DATA, "ActiveMiningShapeFiles.shp")):
+    for shp in read_shp(os.path.join(DATA, "ActiveMiningShapeFiles.shp")):
+        a = np.zeros(n, bool)
+        for ring in shp:
+            a ^= in_ring(N["XC"], N["YC"], np.asarray(ring))
+        active |= a
+unsuitable = (S["lulc"] == 4) | active
 unclassified = ~unsuitable & (A == 0).any(1)
 score = A.sum(1) / A.shape[1]
 kind = np.full(n, 3)                      # 0 low, 1 medium, 2 high, 3 unclassified, 4 unsuitable

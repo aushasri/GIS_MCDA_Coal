@@ -43,6 +43,7 @@ needed, and it works offline.
 | `Distanc_Poly4.tif` | Distance to substation (m) |
 | `aquifer_type.tif` | Aquifer rock type |
 | `IndiaSentinel2_Proj_Resam.tif` | Land use / land cover (Esri Sentinel-2 classes numbered 1–9: 1 Water, 2 Trees, 3 Flooded vegetation, 4 Crops, 5 Built area, 6 Bare ground, 9 Rangeland) |
+| `ActiveMiningShapeFiles.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
 | `avgmbgl.tif` | Aquifer depth band |
 | `yield.tif` | Aquifer yield (codes from its `.vat.dbf`, field `yield_gw`) |
 
