@@ -36,10 +36,10 @@ S = {
     "substation": num(r["substation"], lambda x: np.where(x <= 3200, 3, 1)),
     "soil": cat(r["soil"], {5: 1, 6: 3, 16: 1, 18: 3, 20: 3, 24: 1, 29: 3}),
     "texture": cat(r["texture"], {3785: 2, 3791: 2}),
-    "rock": cat(r["rock"], {1: 3, 2: 1, 3: 1, 4: 1, 5: 1}),
-    "lulc": cat(r["lulc"], {1: 4, 2: 4, 4: 4, 5: 3, 7: 2, 8: 3, 9: 1, 10: 2, 11: 3}),  # Esri codes; 4 = unsuitable
-    "depth": cat(r["depth"], {4: 3, 1: 2, 5: 1}),
-    "yield": cat(r["yield"], {1: 1, 2: 1, 4: 3}),   # 1 Upto 3%, 2 Upto 2%, 3 no label (unclassified), 4 Upto 8%
+    "rock": cat(r["rock"], {1: 3, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1}),
+    "lulc": cat(r["lulc"], {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}),  # Sentinel-2 class order; 4 = unsuitable
+    "depth": cat(r["depth"], {2: 3, 1: 2, 4: 1, 5: 1}),
+    "yield": cat(r["yield"], {1: 1, 2: 1, 3: 1, 6: 3}),   # 1 Upto 3%, 2 Upto 2%, 3 Upto 1.5%, 5 no label (unclassified), 6 Upto 8%
 }
 A = np.stack(list(S.values()), 1)
 unsuitable = S["lulc"] == 4
