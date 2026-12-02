@@ -38,13 +38,13 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 | `GHI_Projected_Resample.tif` | Global horizontal irradiance (kWh/m²/day) |
 | `Distanc_Reservoir.tif` | Distance to reservoir (m) |
 | `Precip_ProjectPreci_Resample2.tif` | Annual precipitation (mm) |
-| `Slope_Resample.tif` | Slope (°). This raster also defines the 30 m analysis grid |
+| `Slope_Resample.tif` | Slope (°) |
 | `Aspect_Resample.tif` | Aspect (°, −1 = flat) |
 | `Soils_ProjectednewS_Resample1.tif` | Soil class (codes from its `.vat.dbf`) |
 | `Soil_Texture_Projec_Resample2.tif` | Soil texture (map-unit codes) |
 | `Distanc_Poly4.tif` | Distance to substation (m) |
 | `aquifer_type.tif` | Aquifer rock type |
-| `LULC.tif` | Land use / land cover (Esri Sentinel-2 classes numbered 1–9: 1 Water, 2 Trees, 3 Flooded vegetation, 4 Crops, 5 Built area, 6 Bare ground, 9 Rangeland) |
+| `LULC.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes numbered 1–9: 1 Water, 2 Trees, 3 Flooded vegetation, 4 Crops, 5 Built area, 6 Bare ground, 9 Rangeland) |
 | `ActiveMiningShapefile.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
 | `avgmbgl.tif` | Aquifer depth band |
 | `yield.tif` | Aquifer yield (codes from its `.vat.dbf`, field `yield_gw`) |

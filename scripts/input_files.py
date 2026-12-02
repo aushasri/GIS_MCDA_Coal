@@ -11,7 +11,7 @@ MINES_SHP = "MineBoundaries.shp"
 # Duplicated or overlapping polygons are counted once.
 ACTIVE_SHP = "ActiveMiningShapefile.shp"
 
-# The 12 criterion rasters (GeoTIFF, WGS 1984 UTM Zone 45N). Slope also defines the 30 m grid.
+# The 12 criterion rasters (GeoTIFF, WGS 1984 UTM Zone 45N).
 RASTERS = {
     "ghi": "GHI_Projected_Resample.tif",
     "reservoir": "Distanc_Reservoir.tif",
@@ -26,3 +26,6 @@ RASTERS = {
     "depth": "avgmbgl.tif",
     "yield": "yield.tif",
 }
+
+# Snap raster: its 30 m cells form the analysis grid (the same snap raster used in ArcGIS Pro)
+SNAP_RASTER = RASTERS["lulc"]
