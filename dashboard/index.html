@@ -98,6 +98,20 @@ td{font-variant-numeric:tabular-nums}
 .rule h3{margin:0 0 8px}
 .band{display:grid;grid-template-columns:150px 1fr;gap:8px;align-items:center;font-size:12px;padding:5px 0;border-top:1px dashed #e1e8e2}
 .band b{font-weight:600}
+.num-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.num-tbl th,.num-tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+.num-tbl tr:first-child th{font-size:12px;text-transform:none;background:#f3f6f3}
+.num-tbl th[scope=row]{font-weight:700}.num-tbl th small{font-weight:500;color:var(--muted)}
+.num-tbl td.s1{background:#fbefea}.num-tbl td.s2{background:#fdf6e3}.num-tbl td.s3{background:#eaf5ee}.num-tbl td.na{color:var(--muted)}
+.num-tbl input{width:66px;padding:3px 5px;font-size:12px;margin:0 3px}
+.cat-cols{columns:3 300px;column-gap:14px}
+.cat-cols .rule{break-inside:avoid;margin:0 0 14px;padding:10px 12px}
+.cat-cols .rule h3{font-size:14px;margin:0 0 6px}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-top:1px solid #eef2ee}
+.crow span{line-height:1.25}
+.crow select{flex:0 0 118px;padding:3px 6px;font-size:12px;border-radius:6px;border:1px solid var(--line)}
+@media(max-width:700px){.num-tbl tr:first-child{display:none}.num-tbl tr{display:block;border:1px solid var(--line);border-radius:8px;margin:0 0 10px;overflow:hidden}.num-tbl th[scope=row]{display:block;padding:7px 10px}.num-tbl td{display:flex;flex-wrap:wrap;align-items:center;gap:2px;white-space:normal;border-bottom:0;padding:5px 10px}.num-tbl td.na{display:none}.num-tbl td::before{content:attr(data-l);flex:0 0 74px;font-size:11px;font-weight:700;color:var(--muted)}.num-tbl input{width:58px;padding:2px 4px}}
+.crow select[data-s="1"]{background:#fbefea}.crow select[data-s="2"]{background:#fdf6e3}.crow select[data-s="3"]{background:#eaf5ee}.crow select[data-s="4"]{background:#e6e6e6}
 .tick{color:var(--ok);font-weight:700}.cross{color:#a8432a;font-weight:700}
 .cm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
 .cm{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fbfcfa}
@@ -255,10 +269,10 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <div class="sec" style="margin-top:22px"><h4>Criteria reclassification</h4><button id="reset-r">Reset to supplied scoring rules</button></div>
   <p class="small">Here, you can change the standardization of criteria to determine the low, medium and high scores for each spatial variable. The results will update to display how site suitability changes based on criteria standardization.</p>
   <h4>Numeric criteria</h4>
-  <div class="rules" id="num-rules"></div>
+  <div class="scroll"><table class="num-tbl" id="num-rules"></table></div>
   <h4>Categorical criteria</h4>
   <p class="small"> “Unclassified” occurs if a raster cell has blank data for any of the criteria.</p>
-  <div class="rules" id="cat-rules"></div>
+  <div class="cat-cols" id="cat-rules"></div>
   <template id="active-card"><div class="rule"><h3>Active mining</h3><p class="small" style="margin:0">Active mining regions were identified using Google Earth Engine imagery. These areas are exclusionary criteria in the results</p></div></template>
   <h3>Step 4: Criteria Weights</h3>
   <p>Adding weights to each criteria incorporates the relative importance of different spatial considerations. As a default, this model assigns equal weight to all criteria. Changing the criteria weight will change the site suitability results.</p>
@@ -357,16 +371,16 @@ const NUM=[
 const PAIRS=[['ghiLow','ghiHigh'],['resLow','resHigh'],['rainLow','rainHigh'],['slopeHigh','slopeMed'],['aspStart','aspEnd']];
 const UNITS={ghi:'kWh/m²/day',reservoir:'m',rain:'mm',slope:'°',substation:'m',aspect:'°'};
 function buildRules(){
- $('num-rules').innerHTML=NUM.map(sp=>{const c=D.criteria.find(c=>c.key===sp.key);
-  return `<div class="rule"><h3>${esc(c.label)} (${UNITS[sp.key]})</h3>`+
-  sp.bands.map(([n,t])=>`<div class="band"><b>${n}</b><span>${t.replace(/\{(\w+)\}/g,(_,k)=>`<input type="number" step="any" data-lim="${k}" value="${limits[k]}" aria-label="${k}">`)}</span></div>`).join('')+'</div>'}).join('');
+ $('num-rules').innerHTML='<tr><th>Criterion</th><th>Low · 1</th><th>Medium · 2</th><th>High · 3</th></tr>'+NUM.map(sp=>{const c=D.criteria.find(c=>c.key===sp.key);
+  const cell=lvl=>{const b=sp.bands.find(([n])=>n.startsWith(lvl));return b?`<td class="s${['Low','Medium','High'].indexOf(lvl)+1}" data-l="${b[0]}">${b[1].replace(/\{(\w+)\}/g,(_,k)=>`<input type="number" step="any" data-lim="${k}" value="${limits[k]}" aria-label="${esc(c.label)} ${k}">`)}</td>`:'<td class="na">—</td>'};
+  return `<tr><th scope="row">${esc(c.label)} <small>(${UNITS[sp.key]})</small></th>${cell('Low')}${cell('Medium')}${cell('High')}</tr>`}).join('');
  $('num-rules').querySelectorAll('input').forEach(inp=>inp.onchange=e=>{const k=e.target.dataset.lim;let v=+e.target.value;if(e.target.value===''||!isFinite(v)){buildRules();return}
   const p=PAIRS.find(p=>p.includes(k));if(p){v=k===p[0]?Math.min(v,limits[p[1]]):Math.max(v,limits[p[0]])}
   limits[k]=v;buildRules();const key=NUM.find(sp=>JSON.stringify(sp.bands).includes('{'+k+'}')).key;reclass(D.criteria.findIndex(c=>c.key===key));calculate()});
  $('cat-rules').innerHTML=D.criteria.filter(c=>c.type==='category').map(c=>`<div class="rule"><h3>${esc(c.label)}</h3>`+
-  c.categories.map(x=>`<div class="band"><span>${esc(x.name)}</span><select data-c="${c.key}" data-code="${x.code}" aria-label="${esc(c.label+' '+x.name)}">${[0,1,2,3,...(c.key==='lulc'?[4]:[])].map(n=>`<option value="${n}" ${catScores[c.key][x.code]===n?'selected':''}>${['Unclassified','1 · Low','2 · Medium','3 · High','Unsuitable'][n]}</option>`).join('')}</select></div>`).join('')+'</div>').join('');
+  c.categories.map(x=>`<div class="crow"><span>${esc(x.name)}</span><select data-c="${c.key}" data-code="${x.code}" data-s="${catScores[c.key][x.code]}" aria-label="${esc(c.label+' '+x.name)}">${[0,1,2,3,...(c.key==='lulc'?[4]:[])].map(n=>`<option value="${n}" ${catScores[c.key][x.code]===n?'selected':''}>${['Unclassified','1 · Low','2 · Medium','3 · High','Unsuitable'][n]}</option>`).join('')}</select></div>`).join('')+'</div>').join('');
  $('cat-rules').append($('active-card').content.cloneNode(true));
- $('cat-rules').querySelectorAll('select').forEach(s=>s.onchange=e=>{const k=e.target.dataset.c;catScores[k][+e.target.dataset.code]=+e.target.value;reclass(D.criteria.findIndex(c=>c.key===k));calculate()});}
+ $('cat-rules').querySelectorAll('select').forEach(s=>s.onchange=e=>{const k=e.target.dataset.c;catScores[k][+e.target.dataset.code]=+e.target.value;e.target.dataset.s=e.target.value;reclass(D.criteria.findIndex(c=>c.key===k));calculate()});}
 function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name} → ${['unclassified','1','2','3','unsuitable'][catScores[c.key][x.code]]}`).join('; ');
  const sp=NUM.find(s=>s.key===c.key);return sp.bands.map(([n,t])=>n.split(' ')[0]+': '+t.replace(/\{(\w+)\}/g,(_,k)=>limits[k])).join('; ');}
 function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHTML='<tr><th>Criterion</th><th>File</th><th>Weight</th><th>Rule</th></tr>'+D.criteria.map((c,j)=>{const sum=weights.reduce((a,b)=>a+b,0);return `<tr><td>${esc(c.label)}</td><td><small>${esc(c.file)}</small></td><td>${fmt(sum?100*weights[j]/sum:0,2)}%</td><td>${esc(ruleText(c))}</td></tr>`}).join('');}
