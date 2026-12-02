@@ -11,16 +11,12 @@ import os
 import numpy as np
 from matplotlib.path import Path
 from gisio import read_dbf, read_shp, read_tif, ring_area, path, BUILD_DIR
+from input_files import MINES_SHP, ACTIVE_SHP, RASTERS
 
-FILES = [("ghi", "GHI_Projected_Resample.tif"), ("reservoir", "Distanc_Reservoir.tif"),
-         ("rain", "Precip_ProjectPreci_Resample2.tif"), ("slope", "Slope_Resample.tif"),
-         ("aspect", "Aspect_Resample.tif"), ("soil", "Soils_ProjectednewS_Resample1.tif"),
-         ("texture", "Soil_Texture_Projec_Resample2.tif"), ("substation", "Distanc_Poly4.tif"),
-         ("rock", "aquifer_type.tif"), ("lulc", "IndiaSentinel2_Proj_Resam.tif"), ("depth", "avgmbgl.tif"),
-         ("yield", "yield.tif")]
+FILES = list(RASTERS.items())
 
-_, recs = read_dbf(path("NCL_Mines.dbf"))
-shapes = read_shp(path("NCL_Mines.shp"))
+_, recs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
+shapes = read_shp(path(MINES_SHP))
 names = [r["Name"] for r in recs]
 
 # The slope raster defines the analysis grid (EPSG:32645, 30 m)
@@ -49,7 +45,6 @@ mine_cells = [np.nonzero(m[union])[0] for m in masks]
 
 # Active mining polygons (exclusionary): a cell is excluded when its centre lies in any polygon.
 # Polygons are combined with OR, so overlapping or duplicated polygons count once.
-ACTIVE_SHP = "ActiveMiningShapeFiles.shp"
 active = np.zeros(len(R), bool)
 if os.path.isfile(path(ACTIVE_SHP)):
     cpts = np.c_[XC, YC]

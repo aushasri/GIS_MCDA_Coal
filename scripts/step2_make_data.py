@@ -9,6 +9,7 @@ import json
 from collections import Counter
 import numpy as np
 from gisio import read_shp, path, pack, BUILD_DIR, ROOT
+from input_files import MINES_SHP
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
 
@@ -20,7 +21,7 @@ GW, GH = M["grid"]["w"], M["grid"]["h"]            # slope grid size
 r0, c0 = int(R.min()), int(C.min())
 
 # ---- category labels and default scores (0 = unclassified, 4 = unsuitable) ----
-# IndiaSentinel2_Proj_Resam.tif (Esri Sentinel-2 land cover) numbers its classes 1-9 in this order:
+# The land cover raster (Esri Sentinel-2 land cover) numbers its classes 1-9 in this order:
 # 1 Water, 2 Trees, 3 Flooded vegetation, 4 Crops, 5 Built area, 6 Bare ground, 7 Snow/ice, 8 Clouds,
 # 9 Rangeland (0 = no data). Checked cell by cell against the earlier LULCFINAL.tif (Esri codes).
 # Scores follow the criteria table: built area = 2; crops, rangeland, bare ground = 3;
@@ -75,7 +76,7 @@ for c in crit:
             c["categories"].sort(key=lambda x: (x["score"] != 0, x["code"]))
 
 # ---- Web Mercator display grid (30 m pixels) for the map and basemap tiles ----
-shapes = read_shp(path("NCL_Mines.shp"))
+shapes = read_shp(path(MINES_SHP))
 P, pad = 30.0, 60
 mrings, allx, ally = [], [], []
 for s in shapes:

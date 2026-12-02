@@ -6,7 +6,7 @@ Usage (from the repository folder):
     python build_dashboard.py path/to/Mines.zip       # a data ZIP
     python build_dashboard.py path/to/data_folder     # an unzipped data folder
 
-The data must contain the NCL_Mines shapefile and the 12 criterion rasters
+The data must contain the mine boundary shapefile and the 12 criterion rasters
 (see README.md). Output: docs/index.html, a single self-contained dashboard file
 that opens in any web browser.
 """
@@ -17,6 +17,9 @@ import shutil
 import sys
 import zipfile
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
+from input_files import MINES_SHP  # noqa: E402  (file names live in scripts/input_files.py)
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(ROOT, "scripts")
 BUILD = os.path.join(ROOT, "build")
@@ -24,27 +27,27 @@ OUT = os.path.join(ROOT, "docs", "index.html")
 
 
 def has_mines(folder):
-    return os.path.isfile(os.path.join(folder, "NCL_Mines.shp"))
+    return os.path.isfile(os.path.join(folder, MINES_SHP))
 
 
 def zip_has_mines(z):
     try:
         with zipfile.ZipFile(z) as f:
-            return any(n.endswith("NCL_Mines.shp") for n in f.namelist())
+            return any(n.endswith(MINES_SHP) for n in f.namelist())
     except zipfile.BadZipFile:
         return False
 
 
 def from_zip(z):
-    """Extract a data ZIP into build/data and return the folder holding NCL_Mines.shp."""
+    """Extract a data ZIP into build/data and return the folder holding the mine shapefile."""
     dest = os.path.join(BUILD, "data")
     shutil.rmtree(dest, ignore_errors=True)
     with zipfile.ZipFile(z) as f:
         f.extractall(dest)
     for d, _, files in os.walk(dest):
-        if "NCL_Mines.shp" in files:
+        if MINES_SHP in files:
             return d
-    sys.exit(f"No NCL_Mines.shp found inside {z}")
+    sys.exit(f"No {MINES_SHP} found inside {z}")
 
 
 def find_data(arg):
@@ -52,9 +55,9 @@ def find_data(arg):
         p = os.path.abspath(arg)
         if os.path.isdir(p):
             for d, _, files in os.walk(p):
-                if "NCL_Mines.shp" in files:
+                if MINES_SHP in files:
                     return d
-            sys.exit(f"No NCL_Mines.shp found in {p}")
+            sys.exit(f"No {MINES_SHP} found in {p}")
         if p.lower().endswith(".zip") and os.path.isfile(p):
             return from_zip(p)
         sys.exit(f"Not a folder or .zip file: {p}")
@@ -62,7 +65,7 @@ def find_data(arg):
     if has_mines(os.path.join(ROOT, "data")):
         return os.path.join(ROOT, "data")
     for d, _, files in os.walk(os.path.join(ROOT, "data")):
-        if "NCL_Mines.shp" in files:
+        if MINES_SHP in files:
             return d
     zips = [z for z in glob.glob(os.path.join(ROOT, "**", "*.zip"), recursive=True)
             if BUILD not in z and zip_has_mines(z)]
