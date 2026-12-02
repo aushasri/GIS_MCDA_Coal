@@ -52,7 +52,11 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
 .stat.suit{border-top-color:var(--high)}.stat.unsuit{border-top-color:var(--low)}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
-.stat strong{font-size:22px;display:block;margin:6px 0 2px;letter-spacing:-.4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
+.stat strong{margin:10px 0 4px}
+.stat strong b{display:block;font-size:26px;font-weight:800;white-space:nowrap}
+.stat strong .u{display:block;font-style:normal;font-size:14px;font-weight:600;line-height:1.35;letter-spacing:0;color:var(--muted)}
+.stat strong{font-size:22px;display:block;margin:6px 0 2px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
 .stat span{display:block;font-size:11px;color:var(--muted)}
 .sumline{background:#e8f0e9;border-radius:6px;padding:9px 12px;font-size:12px;margin-top:10px}
 .sec{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:22px 0 10px}
@@ -111,7 +115,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
  header{padding:16px 16px}header h1{font-size:21px}
  nav{flex-wrap:nowrap;overflow-x:auto;padding:12px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:0 0 auto;padding:8px 12px}
  .layout{padding:0 10px 24px;gap:12px}.doc{padding:0 10px 24px}.panel{padding:14px;border-radius:10px}
- .stats{gap:8px}.stat{padding:10px}.stat strong{font-size:18px;white-space:normal}
+ .stats{gap:8px;grid-template-columns:1fr}.stat{padding:12px}.stat strong b{font-size:22px}
  .sec{margin:16px 0 8px}.tools{width:100%}.tools label{min-width:0;flex:1 1 45%}.tools button{flex:1 1 auto}
  canvas#map{height:300px}.cm canvas{height:200px}
  input,select{font-size:16px!important}
@@ -144,8 +148,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <div class="panel">
     <div class="sec" style="margin-top:0"><h2 id="sel-title"><select id="mine-sel" class="title-sel" aria-label="Mine"><option value="-1">Results Total: 11 Mines</option></select></h2><button id="copy-csv">Copy summary as CSV</button></div>
     <div class="stats">
-     <div class="stat suit"><small>Suitable</small><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
-     <div class="stat unsuit"><small>Unsuitable</small><strong id="uns-a">—</strong></div>
+     <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV</h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
+     <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV</h3><strong id="uns-a">—</strong></div>
     </div>
     <div class="sec"><h2>Assumptions</h2></div>
     <h3>Capacity assumption</h3>
@@ -322,8 +326,9 @@ function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;
 
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
- $('suit-a').textContent=fmt(suit)+' ha';$('suit-mw').textContent=fmt(suit*d,1)+' MW';$('suit-jobs').textContent=fmt(suit*d*jobsPMW(),1)+' job-years';
- $('uns-a').textContent=fmt(uns)+' ha';
+ const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
+ $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),1),'Job-Years from Ground-Mounted Solar (number of full-time jobs lasting one year)');
+ $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
 
  $('dens-out').textContent=d.toFixed(2);}
 
