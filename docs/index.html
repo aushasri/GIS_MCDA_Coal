@@ -61,7 +61,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .tools label{font-size:11px;min-width:150px;flex:1}
 .tools select{display:block;width:100%;margin-top:3px;font-size:12px}
 .title-sel{font:inherit;color:inherit;max-width:100%;padding:4px 30px 4px 8px}
-.wc.assume{max-width:320px}
+.wc.assume{max-width:460px}
 .mapwrap{position:relative}
 .mine-pop{position:absolute;z-index:5;background:#fff;border:1px solid #9aaba2;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:10px 12px;min-width:210px;max-width:280px;font-size:12.5px;pointer-events:auto}
 .mine-pop h4{margin:0 22px 6px 0;font-size:14px}
@@ -154,6 +154,9 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>Capacity assumption</h3>
     <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
     <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
+    <h3>Mine water</h3>
+    <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters)</span><output id="water-out">180</output></span>
+    <input id="mine-water" type="range" min="0" max="2000" step="1" value="180"></label>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
     
@@ -363,6 +366,7 @@ function renderReclassStatus(){}
 $('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
+$('mine-water').oninput=e=>{$('water-out').textContent=(+e.target.value).toLocaleString('en-IN')};
 $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop()};
 
 /* ---------- map ---------- */
