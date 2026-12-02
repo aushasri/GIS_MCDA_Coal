@@ -16,8 +16,8 @@ from labels import label_points
 N = np.load(f"{BUILD_DIR}/grid.npz")
 M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
 R, C = N["R"], N["C"]
-X0, Y0 = M["grid"]["x0"], M["grid"]["y0"]          # slope grid origin (UTM 45N), from step 1
-GW, GH = M["grid"]["w"], M["grid"]["h"]            # slope grid size
+X0, Y0 = M["grid"]["x0"], M["grid"]["y0"]          # analysis grid origin (UTM 45N, from the LULC snap raster)
+GW, GH = M["grid"]["w"], M["grid"]["h"]            # analysis grid size
 r0, c0 = int(R.min()), int(C.min())
 
 # ---- category labels and default scores (0 = unclassified, 4 = unsuitable) ----
