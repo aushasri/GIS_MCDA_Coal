@@ -157,6 +157,9 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>Mine water availability</h3>
     <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters)</span><output id="water-out">180</output></span>
     <input id="mine-water" type="range" min="0" max="2000" step="1" value="180"></label>
+    <h3>Employment</h3>
+    <label class="wc assume"><span class="wl"><span>Job-Years per Hectare</span><output id="jobs-out">3.45</output></span>
+    <input id="job-years" type="range" min="0" max="10" step="0.01" value="3.45"></label>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
     
@@ -365,6 +368,7 @@ function renderReclassStatus(){}
 $('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
+$('job-years').oninput=e=>{$('jobs-out').textContent=(+e.target.value).toFixed(2)};
 $('mine-water').oninput=e=>{$('water-out').textContent=(+e.target.value).toLocaleString('en-IN')};
 $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop()};
 
