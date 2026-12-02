@@ -40,6 +40,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .crit-groups h4{margin:0 0 8px;padding:10px 12px;background:#c9daf8;font-size:14px}
 .crit-groups p{margin:0 0 6px;padding:10px 12px;background:#eeeeee;font-size:13px}
 .crit-list li{margin:4px 0}
+.doc h4{margin:22px 0 10px;font-size:15px}
+.doc .sec h4{margin:0}
 .chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0}
 #weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px}
 .wl{display:flex;justify-content:space-between;gap:8px;font-size:12px}
@@ -130,7 +132,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 <nav aria-label="Dashboard sections">
  <a href="#introduction">Introduction</a>
  <a href="#methods">Methods</a>
- <a href="#reclassification">Site Suitability Criteria</a>
  <a href="#suitability">Results</a>
  <a href="#limitations">Discussion</a>
 </nav>
@@ -184,18 +185,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   </section>
 
   <!-- RECLASSIFICATION -->
-  <section id="view-reclassification" hidden>
-   <div class="panel">
-    <div class="sec" style="margin-top:0"><h2>Criteria reclassification</h2><button id="reset-r">Reset to supplied scoring rules</button></div>
-    <p class="small">In Multi-Criteria Decision Analysis (MCDA), the criteria must be standardized into a common score system. In this analysis, the criteria are reclassified into low (1), medium (2) and high (3) scores where low is less desirable and high is most desirable for any given criteria. Here, you can change the standardization of criteria to determine the low, medium and high scores for each spatial variable. The results will update to display how site suitability changes based on criteria standardization.</p>
-        <h3>Numeric criteria</h3>
-    <div class="rules" id="num-rules"></div>
-    <h3>Categorical criteria</h3>
-    <p class="small"> “Unclassified” occurs if a raster cell has blank data for any of the criteria.</p>
-    <div class="rules" id="cat-rules"></div>
-    <template id="active-card"><div class="rule"><h3>Active mining</h3><p class="small" style="margin:0">Active mining regions were identified using Google Earth Engine imagery. These areas are exclusionary criteria in the results</p></div></template>
-   </div>
-  </section>
  </main>
 </div>
 
@@ -257,6 +246,14 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <p>Active mining regions were manually drawn as polygons based on Google Earth Engine imagery. These areas indicate regions where mining is ongoing, and therefore this land cannot be closed or repurposed yet.</p>
   <h3>Step 3: Reclassify Criteria</h3>
   <p>In MCDA analysis, the criteria must be reclassified into a common scale for comparison. In this study, criteria were reclassified into a scale of 1 – 3, where 1 is low, 2 is medium, and 3 is high. Changing the reclassification assumptions will change the suitability results.</p>
+  <div class="sec" style="margin-top:22px"><h4>Criteria reclassification</h4><button id="reset-r">Reset to supplied scoring rules</button></div>
+  <p class="small">In Multi-Criteria Decision Analysis (MCDA), the criteria must be standardized into a common score system. In this analysis, the criteria are reclassified into low (1), medium (2) and high (3) scores where low is less desirable and high is most desirable for any given criteria. Here, you can change the standardization of criteria to determine the low, medium and high scores for each spatial variable. The results will update to display how site suitability changes based on criteria standardization.</p>
+  <h4>Numeric criteria</h4>
+  <div class="rules" id="num-rules"></div>
+  <h4>Categorical criteria</h4>
+  <p class="small"> “Unclassified” occurs if a raster cell has blank data for any of the criteria.</p>
+  <div class="rules" id="cat-rules"></div>
+  <template id="active-card"><div class="rule"><h3>Active mining</h3><p class="small" style="margin:0">Active mining regions were identified using Google Earth Engine imagery. These areas are exclusionary criteria in the results</p></div></template>
   <h3>Step 4: Criteria Weights</h3>
   <p>Adding weights to each criteria incorporates the relative importance of different spatial considerations. As a default, this model assigns equal weight to all criteria. Changing the criteria weight will change the site suitability results.</p>
   <h3>Step 5: Final Suitability Score</h3>
@@ -480,9 +477,9 @@ function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMap
   if(areas[q]===0){g.font='600 12px system-ui,sans-serif';g.textAlign='center';const msg='No '+n.toLowerCase().replace(' (land cover / active mining)','')+' cells under current settings';
    const w=g.measureText(msg).width+20;g.fillStyle='rgba(255,255,255,.95)';g.fillRect(W-w-10,H-40,w,30);g.strokeStyle='#193c34';g.lineWidth=1;g.strokeRect(W-w-10,H-40,w,30);g.fillStyle='#193c34';g.fillText(msg,W-w/2-10,H-20)}});}
 /* ---------- routing ---------- */
-const VIEWS=['introduction','methods','reclassification','suitability','limitations'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'introduction';
- VIEWS.forEach(n=>$('view-'+n).hidden=n!==v);$('workspace').hidden=!(v==='suitability'||v==='reclassification');$('workspace').classList.toggle('no-aside',v==='reclassification');
+const VIEWS=['introduction','methods','suitability','limitations'];
+function route(){const h=location.hash.slice(1)==='reclassification'?'methods':location.hash.slice(1),v=VIEWS.includes(h)?h:'introduction';
+ VIEWS.forEach(n=>$('view-'+n).hidden=n!==v);$('workspace').hidden=v!=='suitability';
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='suitability'&&ready)requestAnimationFrame(()=>{if(!fitted)fit();else draw();drawClassMaps()});}
 addEventListener('hashchange',route);
