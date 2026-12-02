@@ -7,6 +7,7 @@ import json
 import os
 import numpy as np
 from gisio import BUILD_DIR, DATA_DIR as DATA, read_shp
+from input_files import ACTIVE_SHP
 
 N = np.load(f"{BUILD_DIR}/grid.npz")
 M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
@@ -59,8 +60,8 @@ def in_ring(x, y, ring):
 
 
 active = np.zeros(n, bool)
-if os.path.isfile(os.path.join(DATA, "ActiveMiningShapeFiles.shp")):
-    for shp in read_shp(os.path.join(DATA, "ActiveMiningShapeFiles.shp")):
+if os.path.isfile(os.path.join(DATA, ACTIVE_SHP)):
+    for shp in read_shp(os.path.join(DATA, ACTIVE_SHP)):
         a = np.zeros(n, bool)
         for ring in shp:
             a ^= in_ring(N["XC"], N["YC"], np.asarray(ring))
