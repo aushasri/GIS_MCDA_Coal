@@ -87,6 +87,12 @@ th{font-weight:600;background:#f4f7f2}
 th:first-child,td:first-child{text-align:left}
 td{font-variant-numeric:tabular-nums}
 .left th,.left td{text-align:left}
+.src-tbl{font-size:13px;line-height:1.35}
+.src-tbl th,.src-tbl td{padding:6px 10px;vertical-align:top}
+.src-tbl th:first-child,.src-tbl td:first-child{width:22%;font-weight:600}
+.src-tbl td.src-tools{width:36%}
+@media(max-width:700px){.src-tbl tr:first-child{display:none}.src-tbl tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.src-tbl td{display:block;width:auto!important;padding:2px 4px;border:0}.src-tbl td:first-child{font-size:14px}}
+.src-tbl .tool{display:inline-block;background:#eef3ef;border:1px solid #dbe5dd;border-radius:4px;padding:0 6px;margin:1px 4px 1px 0;font-size:12px;white-space:nowrap}
 #cmp th{cursor:pointer;white-space:nowrap}
 #cmp tr.sel{background:#edf5ec}
 #cmp td button{padding:0;border:0;background:none;color:var(--green);font-weight:600;text-align:left}
@@ -247,20 +253,20 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <h3>Step 2: Data Processing</h3>
   <p>Each of the GIS layers were processed in ArcGIS Pro. Land Use / Land Cover (LULC) was produced using the Mosaic to Raster tool, combining four downloaded raster tiles from ESRI Sentinel-2 Land Cover Explorer. This layer was projected into the UTM 45 N system and resampled to a raster cell size of 30 m, with a processing extent covering only the Singrauli mines region. This processed LULC layer was used as a snap raster for the remaining data.</p>
   <p>Distance to reservoir and distance to substation were generated using the distance accumulation tool in ArcGIS Pro. Slope and Aspect were created using the surface parameters tools, with a digital elevation model as the input. Finally, aquifer data was extracted from a polygon dataset using the feature to polygon tool.</p>
-  <div class="scroll"><table class="left">
+  <div class="scroll"><table class="left src-tbl">
    <tr><th>GIS Criteria</th><th>Data Source</th><th>ArcGIS Pro Processing Tools</th></tr>
-   <tr><td>GHI</td><td>SOLARGIS / Global Solar Atlas </td><td>Project Raster<br>Resample</td></tr>
-   <tr><td>Distance to Reservoir</td><td>National Water Informatics Centre, Government of India </td><td>KML to Polygon<br>Distance Accumulation</td></tr>
-   <tr><td>Aquifer Average Yield</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td>Project<br>Feature to Raster</td></tr>
-   <tr><td>Aquifer Average Depth</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td>Project<br>Feature to Raster</td></tr>
-   <tr><td>Aquifer Rock Type</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td>Project<br>Feature to Raster</td></tr>
-   <tr><td>Average Annual Precipitation (1981 – 2010)</td><td>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL via ESRI</td><td>Project Raster<br>Resample</td></tr>
-   <tr><td>Soil Class</td><td>World Soils Group – World Reference Base from SoilsGrid, via ESRI</td><td>Project Raster<br>Resample</td></tr>
-   <tr><td>Soil Texture</td><td>World Soils Harmonized World Soil Database – Texture via ESRI</td><td>Project Raster<br>Resample</td></tr>
-   <tr><td>Slope</td><td>Copernicus Global Digital Elevation Model</td><td>Project<br>Slope</td></tr>
-   <tr><td>Aspect</td><td>Copernicus Global Digital Elevation Model</td><td>Project<br>Slope</td></tr>
-   <tr><td>Land Use / Land Cover</td><td>ESRI Sentinel-2 Land Cover Explorer.</td><td>Mosaic to New Raster<br>Project Raster<br>Resample</td></tr>
-   <tr><td>Distance to Substation</td><td>Open Street Map Infrastructure</td><td>Project<br>Merge<br>Distance Accumulation</td></tr>
+   <tr><td>GHI</td><td>SOLARGIS / Global Solar Atlas </td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
+   <tr><td>Distance to Reservoir</td><td>National Water Informatics Centre, Government of India </td><td class="src-tools"><span class="tool">KML to Polygon</span><span class="tool">Distance Accumulation</span></td></tr>
+   <tr><td>Aquifer Average Yield</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Feature to Raster</span></td></tr>
+   <tr><td>Aquifer Average Depth</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Feature to Raster</span></td></tr>
+   <tr><td>Aquifer Rock Type</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Feature to Raster</span></td></tr>
+   <tr><td>Average Annual Precipitation (1981 – 2010)</td><td>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
+   <tr><td>Soil Class</td><td>World Soils Group – World Reference Base from SoilsGrid, via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
+   <tr><td>Soil Texture</td><td>World Soils Harmonized World Soil Database – Texture via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
+   <tr><td>Slope</td><td>Copernicus Global Digital Elevation Model</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Slope</span></td></tr>
+   <tr><td>Aspect</td><td>Copernicus Global Digital Elevation Model</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Slope</span></td></tr>
+   <tr><td>Land Use / Land Cover</td><td>ESRI Sentinel-2 Land Cover Explorer.</td><td class="src-tools"><span class="tool">Mosaic to New Raster</span><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
+   <tr><td>Distance to Substation</td><td>Open Street Map Infrastructure</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Merge</span><span class="tool">Distance Accumulation</span></td></tr>
   </table></div>
   <p>Each spatial criteria layer was projected into the same projected coordinate system of UTM 45 N. Then, each layer was resampled to raster cell size of 30 m.</p>
   <p>Active mining regions were manually drawn as polygons based on Google Earth Engine imagery. These areas indicate regions where mining is ongoing, and therefore this land cannot be closed or repurposed yet.</p>
