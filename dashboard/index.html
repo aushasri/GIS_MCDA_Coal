@@ -157,8 +157,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>Mine water availability</h3>
     <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters)</span><output id="water-out">180</output></span>
     <input id="mine-water" type="range" min="0" max="2000" step="1" value="180"></label>
-    <h3>Job-Years Per Hectare (Ground-Mounted Solar)</h3>
-    <label class="wc assume"><span class="wl"><span>Job-Years per Hectare</span><output id="jobs-out">3.45</output></span>
+    <h3>Job-Years Per MW (Ground-Mounted Solar)</h3>
+    <label class="wc assume"><span class="wl"><span>Job-Years per MW</span><output id="jobs-out">3.45</output></span>
     <input id="job-years" type="range" min="0" max="10" step="0.01" value="3.45"></label>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
@@ -315,14 +315,14 @@ function summ(ids){const c=[0,0,0,0,0];
  return{N,c,total:t,valid:(c[0]+c[1]+c[2])*h,low:c[0]*h,medium:c[1]*h,high:c[2]*h,unknown:c[3]*h,excluded:c[4]*h};}
 const pct=(a,t)=>t?100*a/t:0;
 const dens=()=>+$('density').value;
-const jobsPH=()=>+$('job-years').value;
+const jobsPMW=()=>+$('job-years').value;
 
 function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;drawClassMaps();updateSummary();renderTable();renderRulesTable();renderReclassStatus();needPixels=true;draw();if(inspected>=0)inspect(inspected);
  $('status').hidden=true;}
 
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
- $('suit-a').textContent=fmt(suit)+' ha';$('suit-mw').textContent=fmt(suit*d,1)+' MW';$('suit-jobs').textContent=fmt(suit*jobsPH(),1)+' job-years';
+ $('suit-a').textContent=fmt(suit)+' ha';$('suit-mw').textContent=fmt(suit*d,1)+' MW';$('suit-jobs').textContent=fmt(suit*d*jobsPMW(),1)+' job-years';
  $('uns-a').textContent=fmt(uns)+' ha';
 
  $('dens-out').textContent=d.toFixed(2);}
@@ -332,9 +332,9 @@ function rowHtml(r,isUnion){return `<td>${isUnion?'<b>Union (overlaps once)</b>'
 function renderTable(){}
 
 function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %','Medium ha','Medium %','High ha','High %','Unsuitable ha','Unclassified ha','Medium MW','High MW','Job-years'];
- const line=r=>[r.name,r.total,r.valid,r.low,r.lowP,r.medium,r.mediumP,r.high,r.highP,r.excluded,r.unknown,r.mwM,r.mwH,(r.medium+r.high)*jobsPH()].map((v,k)=>k?(+v).toFixed(4):'"'+v+'"').join(',');
+ const line=r=>[r.name,r.total,r.valid,r.low,r.lowP,r.medium,r.mediumP,r.high,r.highP,r.excluded,r.unknown,r.mwM,r.mwH,(r.mwM+r.mwH)*jobsPMW()].map((v,k)=>k?(+v).toFixed(4):'"'+v+'"').join(',');
  return [head.join(','),...D.mines.map((m,i)=>line(rowObj(results[i],m.name,i))),line(rowObj(union,'Union (overlaps once)',-1)),
-  `"Weights: ${D.criteria.map((c,j)=>c.label+'='+weights[j]).join('; ')}; density=${dens()} MW/ha; job-years per ha=${jobsPH()}"`].join('\n');}
+  `"Weights: ${D.criteria.map((c,j)=>c.label+'='+weights[j]).join('; ')}; density=${dens()} MW/ha; job-years per MW=${jobsPMW()}"`].join('\n');}
 $('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipboard.writeText(csvText());b.textContent='Copied ✓'}catch(e){b.textContent='Copy blocked by browser'}setTimeout(()=>b.textContent='Copy summary as CSV',1800)};
 
 /* ---------- weights & rules UI ---------- */
@@ -422,7 +422,7 @@ let popMines=null,popAt=null;
 function minesAt(gx,gy){return D.mines.map((m,k)=>{let inside=false;for(const r of m.drings){for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>gy)!==(yb>gy)&&gx<(xb-xa)*(gy-ya)/(yb-ya)+xa)inside=!inside}}return inside?k:-1}).filter(k=>k>=0)}
 function renderPop(){const el=$('mine-pop');if(!popMines||!popMines.length){el.hidden=true;return}const d=dens();
  el.innerHTML='<button class="pop-x" aria-label="Close">×</button>'+popMines.map(k=>{const t=results[k],suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
-  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>Job-years</dt><dd>${fmt(suit*jobsPH(),1)}</dd></dl></div>`}).join('');
+  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>Job-years</dt><dd>${fmt(suit*d*jobsPMW(),1)}</dd></dl></div>`}).join('');
  el.hidden=false;el.querySelector('.pop-x').onclick=()=>{popMines=null;el.hidden=true;draw()};
  const W=canvas.clientWidth,H=canvas.clientHeight,pw=el.offsetWidth,ph=el.offsetHeight,top=canvas.offsetTop;
  let x=popAt[0]+14,y=popAt[1]+14;if(x+pw>W-8)x=popAt[0]-pw-14;if(x<8)x=8;if(y+ph>H-8)y=Math.max(8,H-ph-8);el.style.left=x+'px';el.style.top=(top+y)+'px';}
