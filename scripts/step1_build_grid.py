@@ -11,20 +11,17 @@ import os
 import numpy as np
 from matplotlib.path import Path
 from gisio import read_dbf, read_shp, read_tif, ring_area, path, BUILD_DIR
+from input_files import MINES_SHP, ACTIVE_SHP, RASTERS, SNAP_RASTER
 
-FILES = [("ghi", "GHI_Projected_Resample.tif"), ("reservoir", "Distanc_Reservoir.tif"),
-         ("rain", "Precip_ProjectPreci_Resample2.tif"), ("slope", "Slope_Resample.tif"),
-         ("aspect", "Aspect_Resample.tif"), ("soil", "Soils_ProjectednewS_Resample1.tif"),
-         ("texture", "Soil_Texture_Projec_Resample2.tif"), ("substation", "Distanc_Poly4.tif"),
-         ("rock", "aquifer_type.tif"), ("lulc", "IndiaSentinel2_Proj_Resam.tif"), ("depth", "avgmbgl.tif"),
-         ("yield", "yield.tif")]
+FILES = list(RASTERS.items())
 
-_, recs = read_dbf(path("NCL_Mines.dbf"))
-shapes = read_shp(path("NCL_Mines.shp"))
+_, recs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
+shapes = read_shp(path(MINES_SHP))
 names = [r["Name"] for r in recs]
 
-# The slope raster defines the analysis grid (EPSG:32645, 30 m)
-slope, (X0, DX, Y0, DY), _ = read_tif("Slope_Resample.tif")
+# The snap raster (LULC) defines the analysis grid (EPSG:32645, 30 m)
+snap, (X0, DX, Y0, DY), _ = read_tif(SNAP_RASTER)
+assert abs(DX - 30) < 1e-6 and abs(DY + 30) < 1e-6, f"{SNAP_RASTER} must have 30 m cells, found {DX} x {-DY} m"
 
 allpts = np.vstack([r for s in shapes for r in s])
 c0 = int(np.floor((allpts[:, 0].min() - X0) / DX)) - 1
@@ -49,7 +46,6 @@ mine_cells = [np.nonzero(m[union])[0] for m in masks]
 
 # Active mining polygons (exclusionary): a cell is excluded when its centre lies in any polygon.
 # Polygons are combined with OR, so overlapping or duplicated polygons count once.
-ACTIVE_SHP = "ActiveMiningShapeFiles.shp"
 active = np.zeros(len(R), bool)
 if os.path.isfile(path(ACTIVE_SHP)):
     cpts = np.c_[XC, YC]
@@ -77,7 +73,7 @@ for key, fn in FILES:
                      missing=int(np.isnan(v).sum()), outside=int((~ok).sum()))
 
 np.savez(f"{BUILD_DIR}/grid.npz", R=R, C=C, XC=XC, YC=YC, active=active, **{"raw_" + k: v for k, v in raw.items()})
-json.dump(dict(grid=dict(x0=float(X0), y0=float(Y0), w=int(slope.shape[1]), h=int(slope.shape[0])),
+json.dump(dict(grid=dict(x0=float(X0), y0=float(Y0), w=int(snap.shape[1]), h=int(snap.shape[0])),
                names=names, mine_cells=[m.tolist() for m in mine_cells], info=info,
                polyHa=[-sum(ring_area(r) for r in s) / 1e4 for s in shapes]),
           open(f"{BUILD_DIR}/grid_meta.json", "w", encoding="utf-8"))
