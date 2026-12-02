@@ -133,7 +133,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
  <a href="#introduction">Introduction</a>
  <a href="#methods">Methods</a>
  <a href="#suitability">Results</a>
- <a href="#limitations">Discussion</a>
 </nav>
 <div class="status" id="status">Loading the 30 m raster data…</div>
 
@@ -261,9 +260,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <p>LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis. Active mining is similarly used as an exclusionary criteria, where active mining regions identified through remote imagery are scored as unsuitable.</p>
   <p>Based on the final suitability scores, approximate areas of unsuitable (scores 1 – 2) and suitable (2 – 3) are calculated in hectares. This area estimate supports analysis on capacity generation opportunities and job potential from Agri-PV plans in each mine.</p>
  </div>
-</section>
-<section id="view-limitations" class="doc" hidden>
- <div class="panel"><h2>Discussion</h2><p class="small" id="limitations-body">This section has not been written yet.</p></div>
 </section>
 
 <script>
@@ -477,7 +473,7 @@ function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMap
   if(areas[q]===0){g.font='600 12px system-ui,sans-serif';g.textAlign='center';const msg='No '+n.toLowerCase().replace(' (land cover / active mining)','')+' cells under current settings';
    const w=g.measureText(msg).width+20;g.fillStyle='rgba(255,255,255,.95)';g.fillRect(W-w-10,H-40,w,30);g.strokeStyle='#193c34';g.lineWidth=1;g.strokeRect(W-w-10,H-40,w,30);g.fillStyle='#193c34';g.fillText(msg,W-w/2-10,H-20)}});}
 /* ---------- routing ---------- */
-const VIEWS=['introduction','methods','suitability','limitations'];
+const VIEWS=['introduction','methods','suitability'];
 function route(){const h=location.hash.slice(1)==='reclassification'?'methods':location.hash.slice(1),v=VIEWS.includes(h)?h:'introduction';
  VIEWS.forEach(n=>$('view-'+n).hidden=n!==v);$('workspace').hidden=v!=='suitability';
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
