@@ -178,7 +178,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>Mine water availability</h3>
     <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters)</span><output id="water-out">180</output></span>
     <input id="mine-water" type="range" min="0" max="2000" step="1" value="180"></label>
-    <h3>Jobs Per MW (Ground-Mounted Solar)</h3>
+    <h3>Jobs Per MW</h3>
     <label class="wc assume"><span class="wl"><span>Jobs per MW</span><output id="jobs-out">5.50</output></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
     <h3>Active mining</h3>
@@ -348,7 +348,7 @@ function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
- $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),1),'Jobs from Ground-Mounted Solar (number of full-time jobs lasting one year)');
+ $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),1),'Jobs');
  $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
 
  $('dens-out').textContent=d.toFixed(2);}
