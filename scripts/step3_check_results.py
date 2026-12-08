@@ -34,7 +34,7 @@ S = {
     "ghi": num(r["ghi"], lambda x: np.where((x >= 0) & (x <= 7), np.where(x < 3, 1, np.where(x < 4, 2, 3)), 0)),
     "reservoir": num(r["reservoir"], lambda x: np.where(x < 30, 1, np.where(x <= 1000, 3, 2))),
     "rain": num(r["rain"], lambda x: np.where(x < 800, 1, np.where(x <= 1250, 3, 2))),
-    "minewater": np.full(n, 1 if MINE_WATER < 50 else 2 if MINE_WATER <= 150 else 3),
+    "minewater": np.full(n, 1 if MINE_WATER < 700 else 2 if MINE_WATER <= 1400 else 3),
     "soil": cat(r["soil"], {5: 1, 6: 3, 16: 1, 18: 3, 20: 3, 24: 1, 29: 3}),
     "pm25": num(r["pm25"], lambda x: np.where(x <= 5, 3, np.where(x <= 15, 2, 1))),
     "slope": num(r["slope"], lambda x: np.where(x <= 10, 3, np.where(x <= 15, 2, 1))),

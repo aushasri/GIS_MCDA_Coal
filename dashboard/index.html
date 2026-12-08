@@ -177,7 +177,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
     <h3>Mine water availability</h3>
     <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters)</span><output id="water-out">180</output></span>
-    <input id="mine-water" type="range" min="0" max="2000" step="1" value="180"></label>
+    <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
     <h3>FTE Jobs/Years Per MW</h3>
     <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW</span><output id="jobs-out">5.50</output></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
@@ -233,7 +233,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <li>GHI: Global Horizontal Irradiance measures the total solar energy on a horizontal surface.</li>
    <li>Distance to reservoir: Access to reservoirs is useful when considering irrigation needs.</li>
    <li>Average Annual Precipitation: Precipitation can affect plant growth and influence crop choice for Agri-PV and other closure activities.</li>
-   <li>Mine Water Discharge: NCL mining operations have existing water systems which could be repurposed for reservoirs, irrigation, and farming per the new Mine Repurposing regulations.</li>
+   <li>Mine Water Availability: NCL mining operations have existing water systems which could be repurposed for reservoirs, irrigation, and farming per the new Mine Repurposing regulations.</li>
    <li>Soil Type: Reference soil groups describe organic and mineral soils, as well as climate conditions of soils. This may influence crop growth and suitability.</li>
    <li>PM 2.5: Particulate matter 2.5 is an air pollutant which can negatively affect plant and crop growth.</li>
    <li>Slope: The degree of steepness or land incline.</li>
@@ -248,7 +248,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <tr><th>GIS Criteria</th><th>Data Source</th><th>ArcGIS Pro Processing Tools</th></tr>
    <tr><td>GHI</td><td>SOLARGIS / Global Solar Atlas </td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
    <tr><td>Distance to Reservoir</td><td>National Water Informatics Centre, Government of India </td><td class="src-tools"><span class="tool">KML to Polygon</span><span class="tool">Distance Accumulation</span></td></tr>
-   <tr><td>Mine Water Discharge</td><td>NCL Mine Repurposing Guidelines</td><td class="src-tools"><span class="tool">Calculate Field in Attribute table</span></td></tr>
+   <tr><td>Mine Water Availability</td><td>NCL Mine Repurposing Guidelines</td><td class="src-tools"><span class="tool">Calculate Field in Attribute table</span></td></tr>
    <tr><td>Average Annual Precipitation (1981 – 2010)</td><td>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
    <tr><td>Soil Type</td><td>World Soils Group – World Reference Base from SoilsGrid, via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
    <tr><td>PM 2.5</td><td>NASA&#x27;s Global Annual PM2.5 Grids (V5.GL.04, 1998–2022) catalog</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
@@ -289,7 +289,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
-const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,mwLow:50,mwHigh:150,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
+const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
