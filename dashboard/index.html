@@ -289,7 +289,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
-const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,mwLow:50,mwHigh:150,pmHigh:45,pmLow:50,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
+const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,mwLow:50,mwHigh:150,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -308,7 +308,7 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
    case'reservoir':if(x>=0)s=x<q.resLow?1:x<=q.resHigh?3:2;break;
    case'rain':if(x>=0)s=x<q.rainLow?1:x<=q.rainHigh?3:2;break;
    case'minewater':if(x>=0)s=x<q.mwLow?1:x<=q.mwHigh?2:3;break;
-   case'pm25':if(x>=0)s=x<q.pmHigh?3:x<=q.pmLow?2:1;break;
+   case'pm25':if(x>=0)s=x<=q.pmHigh?3:x<=q.pmLow?2:1;break;
    case'slope':if(x>=0)s=x<=q.slopeHigh?3:x<=q.slopeMed?2:1;break;
    case'aspect':if(x===-1||(x>=0&&x<=360))s=(x===-1||(x>=q.aspStart&&x<=q.aspEnd))?3:1;break;
    case'substation':if(x>=0)s=x<=q.sub?3:1;break;}}
@@ -363,7 +363,7 @@ const NUM=[
  {key:'reservoir',bands:[['Low · 1','0 ≤ d < {resLow}'],['High · 3','{resLow} ≤ d ≤ {resHigh}'],['Medium · 2','d > {resHigh}']]},
  {key:'rain',bands:[['Low · 1','rain < {rainLow}'],['High · 3','{rainLow} ≤ rain ≤ {rainHigh}'],['Medium · 2','rain > {rainHigh}']]},
  {key:'minewater',bands:[['Low · 1','water < {mwLow}'],['Medium · 2','{mwLow} ≤ water ≤ {mwHigh}'],['High · 3','water > {mwHigh}']]},
- {key:'pm25',bands:[['High · 3','PM 2.5 < {pmHigh}'],['Medium · 2','{pmHigh} ≤ PM 2.5 ≤ {pmLow}'],['Low · 1','PM 2.5 > {pmLow}']]},
+ {key:'pm25',bands:[['High · 3','PM 2.5 ≤ {pmHigh}'],['Medium · 2','{pmHigh} < PM 2.5 ≤ {pmLow}'],['Low · 1','PM 2.5 > {pmLow}']]},
  {key:'slope',bands:[['High · 3','0 ≤ slope ≤ {slopeHigh}'],['Medium · 2','{slopeHigh} < slope ≤ {slopeMed}'],['Low · 1','slope > {slopeMed}']]},
  {key:'aspect',bands:[['High · 3','{aspStart}° to {aspEnd}° inclusive, or flat (−1)'],['Low · 1','all other directions']]},
  {key:'substation',bands:[['High · 3','0 ≤ d ≤ {sub}'],['Low · 1','d > {sub}']]}];

@@ -36,7 +36,7 @@ S = {
     "rain": num(r["rain"], lambda x: np.where(x < 800, 1, np.where(x <= 1250, 3, 2))),
     "minewater": np.full(n, 1 if MINE_WATER < 50 else 2 if MINE_WATER <= 150 else 3),
     "soil": cat(r["soil"], {5: 1, 6: 3, 16: 1, 18: 3, 20: 3, 24: 1, 29: 3}),
-    "pm25": num(r["pm25"], lambda x: np.where(x < 45, 3, np.where(x <= 50, 2, 1))),
+    "pm25": num(r["pm25"], lambda x: np.where(x <= 5, 3, np.where(x <= 15, 2, 1))),
     "slope": num(r["slope"], lambda x: np.where(x <= 10, 3, np.where(x <= 15, 2, 1))),
     "aspect": num(r["aspect"], lambda x: np.where((x == -1) | ((x >= 113) & (x <= 248)), 3, 1)),
     "lulc": cat(r["lulc"], {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}),  # Sentinel-2 class order; 4 = unsuitable
