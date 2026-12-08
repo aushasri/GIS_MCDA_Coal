@@ -11,20 +11,18 @@ MINES_SHP = "MineBoundaries.shp"
 # Duplicated or overlapping polygons are counted once.
 ACTIVE_SHP = "ActiveMiningShapefile.shp"
 
-# The 12 criterion rasters (GeoTIFF, WGS 1984 UTM Zone 45N).
+# The criterion rasters (GeoTIFF, WGS 1984 UTM Zone 45N).
+# Mine water discharge has no raster: it is a value set in the dashboard (Results > Assumptions).
 RASTERS = {
-    "ghi": "GHI_Projected_Resample.tif",
-    "reservoir": "Distanc_Reservoir.tif",
-    "rain": "Precip_ProjectPreci_Resample2.tif",
-    "slope": "Slope_Resample.tif",
-    "aspect": "Aspect_Resample.tif",
-    "soil": "Soils_ProjectednewS_Resample1.tif",
-    "texture": "Soil_Texture_Projec_Resample2.tif",
-    "substation": "Distanc_Poly4.tif",
-    "rock": "aquifer_type.tif",
+    "ghi": "GHI_Projected_Resample_2.tif",
+    "reservoir": "Distanc_Reservoir2.tif",
+    "rain": "Precip_ProjectPreci_Resample3.tif",
+    "soil": "Soils_ProjectedSoil_Resample1.tif",
+    "pm25": "GWRPM25_Resample.tif",
+    "slope": "Slope_Resample_2.tif",
+    "aspect": "Aspect_Resample_2.tif",
     "lulc": "LULC.tif",
-    "depth": "avgmbgl.tif",
-    "yield": "yield.tif",
+    "substation": "Distanc_Poly4_2.tif",
 }
 
 # Snap raster: its 30 m cells form the analysis grid (the same snap raster used in ArcGIS Pro)
