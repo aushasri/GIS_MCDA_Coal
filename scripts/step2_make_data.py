@@ -31,14 +31,14 @@ LULC = {1: "Water", 2: "Trees", 3: "Flooded vegetation", 4: "Crops", 5: "Built a
 LULC_SCORE = {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}
 SOIL = {5: ("Calcisols", 1), 6: ("Cambisols", 3), 11: ("Fluvisols", 0), 16: ("Leptosols", 1),
         18: ("Luvisols", 3), 20: ("Phaeozems", 3), 24: ("Regosols", 1), 29: ("Vertisols", 3)}
-# Order follows the Methods list. Mine water discharge has no raster: every cell gets the value
+# Order follows the Methods list. Mine water availability has no raster: every cell gets the value
 # set in the dashboard (Results > Assumptions, default 180 Lakh kL per year), scored with editable cut-offs.
 MINE_WATER_DEFAULT = 180.0
 crit = [
     dict(key="ghi", label="GHI", unit="kWh/m²/day", type="numeric"),
     dict(key="reservoir", label="Distance to reservoir", unit="m", type="numeric"),
     dict(key="rain", label="Annual precipitation", unit="mm", type="numeric"),
-    dict(key="minewater", label="Mine water discharge", unit="Lakh kL/yr", type="numeric"),
+    dict(key="minewater", label="Mine water availability", unit="Lakh kL/yr", type="numeric"),
     dict(key="soil", label="Soil type", unit="", type="category", map=SOIL),
     dict(key="pm25", label="PM 2.5 concentration", unit="µg/m³", type="numeric"),
     dict(key="slope", label="Slope", unit="°", type="numeric"),

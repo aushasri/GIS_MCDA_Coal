@@ -12,7 +12,7 @@ MINES_SHP = "MineBoundaries.shp"
 ACTIVE_SHP = "ActiveMiningShapefile.shp"
 
 # The criterion rasters (GeoTIFF, WGS 1984 UTM Zone 45N).
-# Mine water discharge has no raster: it is a value set in the dashboard (Results > Assumptions).
+# Mine water availability has no raster: it is a value set in the dashboard (Results > Assumptions).
 RASTERS = {
     "ghi": "GHI_Projected_Resample_2.tif",
     "reservoir": "Distanc_Reservoir2.tif",
