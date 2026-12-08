@@ -227,24 +227,15 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <h2>Methods</h2>
   <p>Multi-criteria decision analysis (MCDA) is a method to assess site suitability and compare options for energy transitions. Spatial MCDA is used in the literature for understanding site characteristics and limitations with renewable energy construction. This process has several steps.</p>
   <h3>Step 1: Select Criteria</h3>
-  <p>Renewable energy projects rely on a variety of factors depending on end-use technology. For Agri-PV, various MCDA studies incorporate the following five categories: 1) global horizontal irradiance (GHI), 2) water resources, 3) soil considerations, 4) land considerations, and 5) infrastructure. The specific variables within each category vary across studies due to data availability.</p>
-  <p>This study utilizes 12 different criteria based on data availability to capture these broad aspects of Agri-PV feasibility.</p>
-  <div class="crit-groups">
-   <div><h4>Solar Resources</h4><p>1. GHI</p></div>
-   <div><h4>Water/irrigation criteria</h4><p>2. Distance to reservoir</p><p>3. Aquifer Average Yield</p><p>4. Aquifer Average Depth Below Ground</p><p>5. Aquifer Rock Type</p><p>6. Average annual precipitation</p></div>
-   <div><h4>Soil Considerations</h4><p>7. Soil Class</p><p>8. Soil Texture</p></div>
-   <div><h4>Land Criteria</h4><p>9. Slope</p><p>10. Aspect</p><p>11. Land Use / Land Cover</p></div>
-   <div><h4>Infrastructure</h4><p>12. Distance to substation</p></div>
-  </div>
+  <p>Renewable energy projects rely on a variety of factors depending on end-use technology. For Agri-PV, various MCDA studies incorporate the following five categories: 1) global horizontal irradiance (GHI), 2) water resources, 3) soil and health considerations, 4) land considerations, and 5) infrastructure. The specific variables within each category vary across studies due to data availability.</p>
+  <p>This study utilizes 10 different criteria based on data availability to capture these broad aspects of Agri-PV feasibility.</p>
   <ol class="crit-list">
    <li>GHI: Global Horizontal Irradiance measures the total solar energy on a horizontal surface.</li>
    <li>Distance to reservoir: Access to reservoirs is useful when considering irrigation needs.</li>
-   <li>Aquifer Average Yield: Describes the percentage of aquifer water volume that can be released by gravity.</li>
-   <li>Aquifer Average Depth: Average meters below ground of the aquifer water access.</li>
-   <li>Aquifer Rock Type: Aquifer rock type is categorical data, which can support groundwater planning and water pump considerations.</li>
    <li>Average Annual Precipitation: Precipitation can affect plant growth and influence crop choice for Agri-PV and other closure activities.</li>
-   <li>Soil Class: Reference soil groups describe organic and mineral soils, as well as climate conditions of soils. This may influence crop growth and suitability.</li>
-   <li>Soil Texture: Describes the level of clay, silt and loam in a soil type, which can influence water retention and crop suitability.</li>
+   <li>Mine Water Discharge: NCL mining operations have existing water systems which could be repurposed for reservoirs, irrigation, and farming per the new Mine Repurposing regulations.</li>
+   <li>Soil Type: Reference soil groups describe organic and mineral soils, as well as climate conditions of soils. This may influence crop growth and suitability.</li>
+   <li>PM 2.5: Particulate matter 2.5 is an air pollutant which can negatively affect plant and crop growth.</li>
    <li>Slope: The degree of steepness or land incline.</li>
    <li>Aspect: The cardinal direction a slope is facing.</li>
    <li>Land Use Land Cover (LULC): Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>
@@ -257,18 +248,16 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <tr><th>GIS Criteria</th><th>Data Source</th><th>ArcGIS Pro Processing Tools</th></tr>
    <tr><td>GHI</td><td>SOLARGIS / Global Solar Atlas </td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
    <tr><td>Distance to Reservoir</td><td>National Water Informatics Centre, Government of India </td><td class="src-tools"><span class="tool">KML to Polygon</span><span class="tool">Distance Accumulation</span></td></tr>
-   <tr><td>Aquifer Average Yield</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Feature to Raster</span></td></tr>
-   <tr><td>Aquifer Average Depth</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Feature to Raster</span></td></tr>
-   <tr><td>Aquifer Rock Type</td><td>Central Ground Water Board (CGWB) of India, National Project on Aquifer Management (NAQUIM) via ESRI</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Feature to Raster</span></td></tr>
+   <tr><td>Mine Water Discharge</td><td>NCL Mine Repurposing Guidelines</td><td class="src-tools"><span class="tool">Calculate Field in Attribute table</span></td></tr>
    <tr><td>Average Annual Precipitation (1981 – 2010)</td><td>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
-   <tr><td>Soil Class</td><td>World Soils Group – World Reference Base from SoilsGrid, via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
-   <tr><td>Soil Texture</td><td>World Soils Harmonized World Soil Database – Texture via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
+   <tr><td>Soil Type</td><td>World Soils Group – World Reference Base from SoilsGrid, via ESRI</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
+   <tr><td>PM 2.5</td><td>NASA&#x27;s Global Annual PM2.5 Grids (V5.GL.04, 1998–2022) catalog</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
    <tr><td>Slope</td><td>Copernicus Global Digital Elevation Model</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Slope</span></td></tr>
    <tr><td>Aspect</td><td>Copernicus Global Digital Elevation Model</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Aspect</span></td></tr>
    <tr><td>Land Use / Land Cover</td><td>ESRI Sentinel-2 Land Cover Explorer.</td><td class="src-tools"><span class="tool">Mosaic to New Raster</span><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
    <tr><td>Distance to Substation</td><td>Open Street Map Infrastructure</td><td class="src-tools"><span class="tool">Project</span><span class="tool">Merge</span><span class="tool">Distance Accumulation</span></td></tr>
   </table></div>
-  <p>Each spatial criteria layer was projected into the same projected coordinate system of UTM 45 N. Then, each layer was resampled to raster cell size of 30 m.</p>
+  <p>Each spatial criteria layer was projected into UTM 45 N. Then, each layer was resampled to raster cell size of 30 m.</p>
   <p>Active mining regions were manually drawn as polygons based on Google Earth Engine imagery. These areas indicate regions where mining is ongoing, and therefore this land cannot be closed or repurposed yet.</p>
   <h3>Step 3: Reclassify Criteria</h3>
   <p>In MCDA analysis, the criteria must be reclassified into a common scale for comparison. In this study, criteria were reclassified into a scale of 1 – 3, where 1 is low, 2 is medium, and 3 is high. Changing the reclassification assumptions will change the suitability results.</p>
