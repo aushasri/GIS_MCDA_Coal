@@ -35,19 +35,18 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 | File | Criterion |
 |---|---|
 | `MineBoundaries.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field |
-| `GHI_Projected_Resample.tif` | Global horizontal irradiance (kWh/m²/day) |
-| `Distanc_Reservoir.tif` | Distance to reservoir (m) |
-| `Precip_ProjectPreci_Resample2.tif` | Annual precipitation (mm) |
-| `Slope_Resample.tif` | Slope (°) |
-| `Aspect_Resample.tif` | Aspect (°, −1 = flat) |
-| `Soils_ProjectednewS_Resample1.tif` | Soil class (codes from its `.vat.dbf`) |
-| `Soil_Texture_Projec_Resample2.tif` | Soil texture (map-unit codes) |
-| `Distanc_Poly4.tif` | Distance to substation (m) |
-| `aquifer_type.tif` | Aquifer rock type |
-| `LULC.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes numbered 1–9: 1 Water, 2 Trees, 3 Flooded vegetation, 4 Crops, 5 Built area, 6 Bare ground, 9 Rangeland) |
 | `ActiveMiningShapefile.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
-| `avgmbgl.tif` | Aquifer depth band |
-| `yield.tif` | Aquifer yield (codes from its `.vat.dbf`, field `yield_gw`) |
+| `LULC.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes 1–9) |
+| `GHI_Projected_Resample_2.tif` | Global horizontal irradiance (kWh/m²/day) |
+| `Distanc_Reservoir2.tif` | Distance to reservoir (m) |
+| `Precip_ProjectPreci_Resample3.tif` | Average annual precipitation (mm) |
+| `Soils_ProjectedSoil_Resample1.tif` (+ `.vat.dbf`) | Soil type (World Reference Base soil groups) |
+| `GWRPM25_Resample.tif` | PM 2.5 concentration (µg/m³) |
+| `Slope_Resample_2.tif` | Slope (°) |
+| `Aspect_Resample_2.tif` | Aspect (°; −1 = flat) |
+| `Distanc_Poly4_2.tif` | Distance to substation (m) |
+
+Mine water discharge has no file: it is the "Average mine water available per annum" value set in the dashboard (Results → Assumptions), applied to every mine.
 
 All rasters must be in WGS 1984 UTM Zone 45N (EPSG:32645). If you rename a file or change
 its codes, update the file list in `scripts/step1_build_grid.py` and the category labels and
