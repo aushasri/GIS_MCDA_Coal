@@ -29,19 +29,18 @@ def cat(x, mapping, unknown=0):
     return s
 
 
+MINE_WATER = 180.0   # dashboard default (Lakh kL per year), the same for every cell
 S = {
     "ghi": num(r["ghi"], lambda x: np.where((x >= 0) & (x <= 7), np.where(x < 3, 1, np.where(x < 4, 2, 3)), 0)),
     "reservoir": num(r["reservoir"], lambda x: np.where(x < 30, 1, np.where(x <= 1000, 3, 2))),
     "rain": num(r["rain"], lambda x: np.where(x < 800, 1, np.where(x <= 1250, 3, 2))),
+    "minewater": np.full(n, 1 if MINE_WATER < 50 else 2 if MINE_WATER <= 150 else 3),
+    "soil": cat(r["soil"], {5: 1, 6: 3, 16: 1, 18: 3, 20: 3, 24: 1, 29: 3}),
+    "pm25": num(r["pm25"], lambda x: np.where(x < 45, 3, np.where(x <= 50, 2, 1))),
     "slope": num(r["slope"], lambda x: np.where(x <= 10, 3, np.where(x <= 15, 2, 1))),
     "aspect": num(r["aspect"], lambda x: np.where((x == -1) | ((x >= 113) & (x <= 248)), 3, 1)),
-    "substation": num(r["substation"], lambda x: np.where(x <= 3200, 3, 1)),
-    "soil": cat(r["soil"], {5: 1, 6: 3, 16: 1, 18: 3, 20: 3, 24: 1, 29: 3}),
-    "texture": cat(r["texture"], {3785: 2, 3791: 2}),
-    "rock": cat(r["rock"], {1: 3, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1}),
     "lulc": cat(r["lulc"], {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}),  # Sentinel-2 class order; 4 = unsuitable
-    "depth": cat(r["depth"], {2: 3, 1: 2, 4: 1, 5: 1}),
-    "yield": cat(r["yield"], {1: 1, 2: 1, 3: 1, 6: 3}),   # 1 Upto 3%, 2 Upto 2%, 3 Upto 1.5%, 5 no label (unclassified), 6 Upto 8%
+    "substation": num(r["substation"], lambda x: np.where(x <= 3200, 3, 1)),
 }
 A = np.stack(list(S.values()), 1)
 
