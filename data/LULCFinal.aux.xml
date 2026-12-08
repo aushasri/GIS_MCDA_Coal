@@ -30,8 +30,5 @@
     <Metadata>
       <MDI key="RepresentationType">THEMATIC</MDI>
     </Metadata>
-    <Metadata domain="IMAGE_STRUCTURE">
-      <MDI key="NBITS">4</MDI>
-    </Metadata>
   </PAMRasterBand>
 </PAMDataset>
