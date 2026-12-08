@@ -46,7 +46,7 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 | `Aspect_Resample_2.tif` | Aspect (°; −1 = flat) |
 | `Distanc_Poly4_2.tif` | Distance to substation (m) |
 
-Mine water discharge has no file: it is the "Average mine water available per annum" value set in the dashboard (Results → Assumptions), applied to every mine.
+Mine water availability has no file: it is the "Average mine water available per annum" value set in the dashboard (Results → Assumptions), applied to every mine.
 
 All rasters must be in WGS 1984 UTM Zone 45N (EPSG:32645). If you rename a file or change
 its codes, update the file list in `scripts/step1_build_grid.py` and the category labels and
