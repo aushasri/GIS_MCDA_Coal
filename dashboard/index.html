@@ -243,7 +243,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   </ol>
   <h3>Step 2: Data Processing</h3>
   <p>Each of the GIS layers were processed in ArcGIS Pro. Land Use / Land Cover (LULC) was produced using the Mosaic to Raster tool, combining four downloaded raster tiles from ESRI Sentinel-2 Land Cover Explorer. This layer was projected into the UTM 45 N system and resampled to a raster cell size of 30 m, with a processing extent covering only the Singrauli mines region. This processed LULC layer was used as a snap raster for the remaining data.</p>
-  <p>Distance to reservoir and distance to substation were generated using the distance accumulation tool in ArcGIS Pro. Slope and Aspect were created using the surface parameters tools, with a digital elevation model as the input. Finally, aquifer data was extracted from a polygon dataset using the feature to polygon tool.</p>
+  <p>Distance to reservoir and distance to substation were generated using the distance accumulation tool in ArcGIS Pro. Slope and Aspect were created using the surface parameters tools, with a digital elevation model as the input.</p>
   <div class="scroll"><table class="left src-tbl">
    <tr><th>GIS Criteria</th><th>Data Source</th><th>ArcGIS Pro Processing Tools</th></tr>
    <tr><td>GHI</td><td>SOLARGIS / Global Solar Atlas </td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td></tr>
