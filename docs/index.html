@@ -324,7 +324,7 @@ const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
-const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
+const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -341,7 +341,7 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
   else if(Number.isFinite(x)){switch(c.key){
    case'ghi':if(x>=0&&x<=7)s=x<q.ghiLow?1:x<q.ghiHigh?2:3;break;
    case'reservoir':if(x>=0)s=x<q.resLow?1:x<=q.resHigh?3:2;break;
-   case'rain':if(x>=0)s=x<q.rainLow?1:x<=q.rainHigh?3:2;break;
+   case'rain':if(x>=0)s=x<q.rainLow?1:x<=q.rainHigh?2:3;break;
    case'minewater':if(x>=0)s=x<q.mwLow?1:x<=q.mwHigh?2:3;break;
    case'pm25':if(x>=0)s=x<=q.pmHigh?3:x<=q.pmLow?2:1;break;
    case'slope':if(x>=0)s=x<=q.slopeHigh?3:x<=q.slopeMed?2:1;break;
@@ -396,7 +396,7 @@ let timer;function schedule(f){clearTimeout(timer);timer=setTimeout(f,40)}
 const NUM=[
  {key:'ghi',bands:[['Low · 1','0 ≤ GHI < {ghiLow}'],['Medium · 2','{ghiLow} ≤ GHI < {ghiHigh}'],['High · 3','{ghiHigh} ≤ GHI ≤ 7']]},
  {key:'reservoir',bands:[['Low · 1','0 ≤ d < {resLow}'],['High · 3','{resLow} ≤ d ≤ {resHigh}'],['Medium · 2','d > {resHigh}']]},
- {key:'rain',bands:[['Low · 1','rain < {rainLow}'],['High · 3','{rainLow} ≤ rain ≤ {rainHigh}'],['Medium · 2','rain > {rainHigh}']]},
+ {key:'rain',bands:[['Low · 1','rain < {rainLow}'],['Medium · 2','{rainLow} ≤ rain ≤ {rainHigh}'],['High · 3','rain > {rainHigh}']]},
  {key:'minewater',bands:[['Low · 1','water < {mwLow}'],['Medium · 2','{mwLow} ≤ water ≤ {mwHigh}'],['High · 3','water > {mwHigh}']]},
  {key:'pm25',bands:[['High · 3','PM 2.5 ≤ {pmHigh}'],['Medium · 2','{pmHigh} < PM 2.5 ≤ {pmLow}'],['Low · 1','PM 2.5 > {pmLow}']]},
  {key:'slope',bands:[['High · 3','0 ≤ slope ≤ {slopeHigh}'],['Medium · 2','{slopeHigh} < slope ≤ {slopeMed}'],['Low · 1','slope > {slopeMed}']]},
