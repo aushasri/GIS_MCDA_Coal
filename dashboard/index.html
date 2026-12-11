@@ -323,7 +323,7 @@ const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
-const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
+const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
