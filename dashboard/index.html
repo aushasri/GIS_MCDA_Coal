@@ -192,7 +192,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="sec">
      <h2>Map</h2>
      <div class="tools">
-      <label>Layer<select id="layer-sel"><option value="final">Final suitability class </option><option value="only4">Only unsuitable</option><option value="only0">Only low suitability</option><option value="only1">Only medium suitability</option><option value="only2">Only high suitability</option><option value="score">Weighted score (continuous)</option></select></label>
+      <label>Layer<select id="layer-sel"><option value="final">Final suitability class </option><option value="onlyS">Only suitable</option><option value="onlyU">Only unsuitable</option></select></label>
       <button id="fit">Fit selection</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
      </div>
     </div>
@@ -325,6 +325,7 @@ const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,max
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
+const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
 const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:30,resHigh:1000,rainLow:800,rainHigh:1250,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3200};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
@@ -437,16 +438,15 @@ function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canv
  $('layer-sel').insertAdjacentHTML('beforeend',D.criteria.map((c,j)=>`<option value="${j}">${esc(c.label)} · criterion score</option>`).join(''));
  D.mines.forEach((m,i)=>$('mine-sel').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(m.name)}</option>`));}
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
-function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L.startsWith('only')?+L[4]:-1;
+function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L==='onlyS'?1:L==='onlyU'?0:-1;
  for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;
-  if(L==='final')c=CLS[kind[i]];else if(only>=0){if(kind[i]===only)c=CLS[only];else{c=BG;a=110}}else if(L==='score')c=kind[i]<3?scoreColor(score[i]):CLS[kind[i]];
+  if(L==='final')c=SU(kind[i])?COL.high:COL.low;else if(only>=0){if(+SU(kind[i])===only)c=only?COL.high:COL.low;else{c=BG;a=110}}
   else{const s=S[i*K+(+L)];c=s===0?COL.unc:s===4?COL.exc:CLS[s-1]}
   if(dim&&!mineMask[selected][i])a=Math.round(a*.25);
   const p=pixK[n]*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=a}
  offCtx.putImageData(img,0,0);needPixels=false;legend();}
 function legend(){const L=$('layer-sel').value;const sw=(c,t)=>`<span><span class="sw" style="background:rgb(${c})"></span>${t}</span>`;
- $('legend').innerHTML=L==='score'?sw(COL.low,'1.0')+sw(COL.medium,'2.0')+sw(COL.high,'3.0')+sw(COL.unc,'Unclassified')+sw(COL.exc,'Unsuitable (land cover / active mining)'):
-  L==='final'?CLS.map((c,k)=>sw(c,CLSNAME[k])).join(''):L.startsWith('only')?sw(CLS[+L[4]],CLSNAME[+L[4]])+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
+ $('legend').innerHTML=L==='final'?sw(COL.high,'Suitable')+sw(COL.low,'Unsuitable'):L==='onlyS'?sw(COL.high,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.low,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
 function draw(){if(drawReq)return;drawReq=true;requestAnimationFrame(()=>{drawReq=false;render()})}
 function tagLabel(g,text,x,y,fs){g.save();g.font=`600 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
  const w=g.measureText(text).width+fs*.9,h=fs*1.55,r=h/2;g.beginPath();g.moveTo(x-w/2+r,y-h/2);g.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);g.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);g.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);g.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);g.closePath();
