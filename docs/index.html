@@ -373,7 +373,7 @@ function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
- $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),1),'FTE Jobs/Years');
+ $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Jobs/Years');
  $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
 
  $('dens-out').textContent=d.toFixed(2);}
@@ -475,7 +475,7 @@ let popMines=null,popAt=null;
 function minesAt(gx,gy){return D.mines.map((m,k)=>{let inside=false;for(const r of m.drings){for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>gy)!==(yb>gy)&&gx<(xb-xa)*(gy-ya)/(yb-ya)+xa)inside=!inside}}return inside?k:-1}).filter(k=>k>=0)}
 function renderPop(){const el=$('mine-pop');if(!popMines||!popMines.length){el.hidden=true;return}const d=dens();
  el.innerHTML='<button class="pop-x" aria-label="Close">×</button>'+popMines.map(k=>{const t=results[k],suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
-  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Jobs/Years</dt><dd>${fmt(suit*d*jobsPMW(),1)}</dd></dl></div>`}).join('');
+  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Jobs/Years</dt><dd>${fmt(suit*d*jobsPMW(),0)}</dd></dl></div>`}).join('');
  el.hidden=false;el.querySelector('.pop-x').onclick=()=>{popMines=null;el.hidden=true;draw()};
  const W=canvas.clientWidth,H=canvas.clientHeight,pw=el.offsetWidth,ph=el.offsetHeight,top=canvas.offsetTop;
  let x=popAt[0]+14,y=popAt[1]+14;if(x+pw>W-8)x=popAt[0]-pw-14;if(x<8)x=8;if(y+ph>H-8)y=Math.max(8,H-ph-8);el.style.left=x+'px';el.style.top=(top+y)+'px';}
