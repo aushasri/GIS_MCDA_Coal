@@ -46,6 +46,7 @@ crit = [
     dict(key="lulc", label="Land use / land cover", unit="", type="category",
          map={k: (v, LULC_SCORE[k]) for k, v in LULC.items()}),
     dict(key="substation", label="Distance to substation", unit="m", type="numeric"),
+    dict(key="wind", label="Wind speed", unit="m/s", type="numeric"),
 ]
 
 raw = []
