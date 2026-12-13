@@ -323,7 +323,7 @@ const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
-const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000};
+const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000,windHigh:20,windLow:40};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -342,6 +342,7 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
    case'reservoir':if(x>=0)s=x<q.resLow?3:x<=q.resHigh?2:1;break;
    case'rain':if(x>=0)s=x<q.rainLow?1:x<=q.rainHigh?2:3;break;
    case'minewater':if(x>=0)s=x<q.mwLow?1:x<=q.mwHigh?2:3;break;
+   case'wind':if(x>=0)s=x<q.windHigh?3:x<=q.windLow?2:1;break;
    case'pm25':if(x>=0)s=x<=q.pmHigh?3:x<=q.pmLow?2:1;break;
    case'slope':if(x>=0)s=x<=q.slopeHigh?3:x<=q.slopeMed?2:1;break;
    case'aspect':if(x===-1||(x>=0&&x<=360))s=(x===-1||(x>=q.aspStart&&x<=q.aspEnd))?3:1;break;
@@ -400,9 +401,10 @@ const NUM=[
  {key:'pm25',bands:[['High · 3','PM 2.5 ≤ {pmHigh}'],['Medium · 2','{pmHigh} < PM 2.5 ≤ {pmLow}'],['Low · 1','PM 2.5 > {pmLow}']]},
  {key:'slope',bands:[['High · 3','0 ≤ slope ≤ {slopeHigh}'],['Medium · 2','{slopeHigh} < slope ≤ {slopeMed}'],['Low · 1','slope > {slopeMed}']]},
  {key:'aspect',bands:[['High · 3','{aspStart}° to {aspEnd}° inclusive, or flat (−1)'],['Low · 1','all other directions']]},
+ {key:'wind',bands:[['High · 3','wind < {windHigh}'],['Medium · 2','{windHigh} ≤ wind ≤ {windLow}'],['Low · 1','wind > {windLow}']]},
  {key:'substation',bands:[['High · 3','0 ≤ d ≤ {sub}'],['Low · 1','d > {sub}']]}];
-const PAIRS=[['ghiLow','ghiHigh'],['resLow','resHigh'],['rainLow','rainHigh'],['mwLow','mwHigh'],['pmHigh','pmLow'],['slopeHigh','slopeMed'],['aspStart','aspEnd']];
-const UNITS={ghi:'kWh/m²/day',reservoir:'meters',rain:'millimeters',minewater:'Lakh kilo liters/yr',pm25:'µg/m³',slope:'degrees',substation:'meters',aspect:'degrees'};
+const PAIRS=[['ghiLow','ghiHigh'],['resLow','resHigh'],['rainLow','rainHigh'],['mwLow','mwHigh'],['pmHigh','pmLow'],['slopeHigh','slopeMed'],['aspStart','aspEnd'],['windHigh','windLow']];
+const UNITS={ghi:'kWh/m²/day',reservoir:'meters',rain:'millimeters',minewater:'Lakh kilo liters/yr',pm25:'µg/m³',slope:'degrees',substation:'meters',aspect:'degrees',wind:'meters/second'};
 function buildRules(){
  $('num-rules').innerHTML='<tr><th>Criteria</th><th>Low · 1</th><th>Medium · 2</th><th>High · 3</th></tr>'+NUM.slice().sort((a,b)=>D.criteria.findIndex(c=>c.key===a.key)-D.criteria.findIndex(c=>c.key===b.key)).map(sp=>{const c=D.criteria.find(c=>c.key===sp.key);
   const cell=lvl=>{const b=sp.bands.find(([n])=>n.startsWith(lvl));return b?`<td class="s${['Low','Medium','High'].indexOf(lvl)+1}" data-l="${b[0]}">${b[1].replace(/\{(\w+)\}/g,(_,k)=>`<input type="number" step="any" data-lim="${k}" value="${limits[k]}" aria-label="${esc(c.label)} ${k}">`)}</td>`:'<td class="na">—</td>'};

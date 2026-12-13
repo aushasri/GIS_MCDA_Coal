@@ -41,6 +41,7 @@ S = {
     "aspect": num(r["aspect"], lambda x: np.where((x == -1) | ((x >= 113) & (x <= 248)), 3, 1)),
     "lulc": cat(r["lulc"], {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}),  # Sentinel-2 class order; 4 = unsuitable
     "substation": num(r["substation"], lambda x: np.where(x <= 3000, 3, 1)),
+    "wind": num(r["wind"], lambda x: np.where(x < 20, 3, np.where(x <= 40, 2, 1))),
 }
 A = np.stack(list(S.values()), 1)
 
