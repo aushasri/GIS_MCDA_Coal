@@ -23,6 +23,7 @@ RASTERS = {
     "aspect": "Aspect_Resample_3.tif",
     "lulc": "LULC.tif",
     "substation": "Distanc_Poly4_3.tif",
+    "wind": "IND_windspeed__Proj_Resample.tif",
 }
 
 # Snap raster: its 30 m cells form the analysis grid (the same snap raster used in ArcGIS Pro)

@@ -45,6 +45,7 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 | `Slope_Resample_3.tif` | Slope (°) |
 | `Aspect_Resample_3.tif` | Aspect (°; −1 = flat) |
 | `Distanc_Poly4_3.tif` | Distance to substation (m) |
+| `IND_windspeed__Proj_Resample.tif` | Wind speed (m/s) |
 
 Mine water availability has no file: it is the "Average mine water available per annum" value set in the dashboard (Results → Assumptions), applied to every mine.
 
