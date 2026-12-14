@@ -99,6 +99,7 @@ td{font-variant-numeric:tabular-nums}
 .crit-group .crit-list li::marker{font-weight:700}
 .src-tbl .src-unit{font-weight:600;color:var(--muted);white-space:nowrap}
 .src-tbl td.src-cite{overflow-wrap:anywhere}
+.assume .cite{color:var(--muted);font-size:.9em;white-space:nowrap}
 .page-refs{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
 .page-refs h4{margin:0 0 8px;font-size:13px}
 .page-refs .refs li{font-size:12px;line-height:1.5;margin-bottom:6px;color:var(--muted)}
@@ -185,13 +186,13 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     </div>
     <div class="sec"><h2>Assumptions</h2></div>
     <h3>Capacity assumption</h3>
-    <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
+    <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><output id="dens-out">0.42</output></span>
     <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
     <h3>Mine water availability</h3>
-    <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters)</span><output id="water-out">180</output></span>
+    <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><output id="water-out">180</output></span>
     <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
     <h3>FTE Jobs/Years Per MW</h3>
-    <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW</span><output id="jobs-out">5.50</output></span>
+    <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW <span class="cite">(Scherfler et al., 2025)</span></span><output id="jobs-out">5.50</output></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
