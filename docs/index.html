@@ -186,7 +186,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV</h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
      <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV</h3><strong id="uns-a">—</strong></div>
     </div>
-    <div class="sec"><h2>Assumptions</h2></div>
+    <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
     <h3>Capacity assumption</h3>
     <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><output id="dens-out">0.42</output></span>
     <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
@@ -476,6 +476,8 @@ function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name
  const sp=NUM.find(s=>s.key===c.key);return sp.bands.map(([n,t])=>n.split(' ')[0]+': '+t.replace(/\{(\w+)\}/g,(_,k)=>limits[k])).join('; ');}
 function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHTML='<tr><th>Criterion</th><th>File</th><th>Weight</th><th>Rule</th></tr>'+D.criteria.map((c,j)=>{const sum=weights.reduce((a,b)=>a+b,0);return `<tr><td>${esc(c.label)}</td><td><small>${esc(c.file)}</small></td><td>${fmt(sum?100*weights[j]/sum:0,2)}%</td><td>${esc(ruleText(c))}</td></tr>`}).join('');}
 function renderReclassStatus(){}
+$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
+ const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
