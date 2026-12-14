@@ -459,7 +459,7 @@ const NUM=[
  {key:'wind',bands:[['High · 3','wind < {windHigh}'],['Medium · 2','{windHigh} ≤ wind ≤ {windLow}'],['Low · 1','wind > {windLow}']]},
  {key:'substation',bands:[['High · 3','0 ≤ d ≤ {sub}'],['Low · 1','d > {sub}']]}];
 const PAIRS=[['ghiLow','ghiHigh'],['resLow','resHigh'],['rainLow','rainHigh'],['mwLow','mwHigh'],['pmHigh','pmLow'],['slopeHigh','slopeMed'],['aspStart','aspEnd'],['windHigh','windLow']];
-const UNITS={ghi:'kWh/m²/day',reservoir:'meters',rain:'millimeters',minewater:'Lakh kilo liters/yr',pm25:'µg/m³',slope:'degrees',substation:'meters',aspect:'degrees',wind:'meters/second'};
+const UNITS={ghi:'kWh/m²/day',reservoir:'meters',rain:'millimeters/yr',minewater:'Lakh kilo liters/yr',pm25:'µg/m³',slope:'degrees',substation:'meters',aspect:'degrees',wind:'meters/second'};
 function buildRules(){
  $('num-rules').innerHTML='<tr><th>Criteria</th><th>Low · 1</th><th>Medium · 2</th><th>High · 3</th></tr>'+NUM.slice().sort((a,b)=>D.criteria.findIndex(c=>c.key===a.key)-D.criteria.findIndex(c=>c.key===b.key)).map(sp=>{const c=D.criteria.find(c=>c.key===sp.key);
   const cell=lvl=>{const b=sp.bands.find(([n])=>n.startsWith(lvl));return b?`<td class="s${['Low','Medium','High'].indexOf(lvl)+1}" data-l="${b[0]}">${b[1].replace(/\{(\w+)\}/g,(_,k)=>`<input type="number" step="any" data-lim="${k}" value="${limits[k]}" aria-label="${esc(c.label)} ${k}">`)}</td>`:'<td class="na">—</td>'};
