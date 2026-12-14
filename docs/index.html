@@ -50,7 +50,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
-.stat.suit{border-top-color:#0072B2}.stat.unsuit{border-top-color:#EE7733}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
+.stat.suit{border-top-color:#0077BB}.stat.unsuit{border-top-color:#EE7733}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
 .stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
 .stat strong{margin:10px 0 4px}
@@ -375,7 +375,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,114,178],unsuit:[238,119,51]};
+const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,119,187],unsuit:[238,119,51]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
