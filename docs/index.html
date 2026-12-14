@@ -50,7 +50,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
-.stat.suit{border-top-color:#0072B2}.stat.unsuit{border-top-color:#F0E442}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
+.stat.suit{border-top-color:#0072B2}.stat.unsuit{border-top-color:#EE7733}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
 .stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
 .stat strong{margin:10px 0 4px}
@@ -73,7 +73,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .mine-pop dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0}
 .mine-pop dt{color:var(--muted)}.mine-pop dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .mine-pop .pop-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:18px;line-height:1;padding:2px 4px;color:var(--muted)}
-canvas#map{display:block;width:100%;height:540px;background:#e9eee6;border:1px solid #dbe4dc;border-radius:7px;margin-top:10px;touch-action:pan-x pan-y;cursor:grab}
+canvas#map{display:block;width:100%;height:540px;background:#fff;border:1px solid #dbe4dc;border-radius:7px;margin-top:10px;touch-action:pan-x pan-y;cursor:grab}
 .mapopts{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0;font-size:12px}
 .mapopts label{display:flex;align-items:center;gap:6px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px}
@@ -139,7 +139,7 @@ td{font-variant-numeric:tabular-nums}
 .cm-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cm-head h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px}
 .cm-head strong{font-variant-numeric:tabular-nums;font-size:15px}
-.cm canvas{display:block;width:100%;height:330px;background:#e9eee6;border-radius:6px;margin-top:8px}
+.cm canvas{display:block;width:100%;height:330px;background:#fff;border:1px solid #dbe4dc;border-radius:6px;margin-top:8px}
 @media(max-width:1000px){.cm-grid{grid-template-columns:1fr}}
 .unit{font-size:12px;color:var(--muted);margin:0 6px 0 4px;white-space:nowrap}
 .layout.no-aside{grid-template-columns:minmax(0,1fr)}.layout.no-aside>aside{display:none}
@@ -375,7 +375,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,114,178],unsuit:[240,228,66]};
+const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,114,178],unsuit:[238,119,51]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
@@ -510,7 +510,7 @@ function outlines(g,tx,ty,s,lw,hl){D.mines.forEach((m,i)=>{g.beginPath();for(con
 function render(){if(!ready)return;const dpr=devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight;if(!W)return;
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
  if(needPixels)paint();
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#e9eee6';ctx.fillRect(0,0,W,H);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  ctx.imageSmoothingEnabled=false;ctx.drawImage(off,view.tx,view.ty,D.disp.w*view.s,D.disp.h*view.s);
  if($('show-outlines').checked||popMines)outlines(ctx,view.tx,view.ty,view.s,1.4,popMines);
  if($('show-names').checked){const fs=W<560?Math.max(8,Math.min(12,view.s*5)):12;D.mines.forEach(m=>tagLabel(ctx,m.name,view.tx+m.dlabel[0]*view.s,view.ty+m.dlabel[1]*view.s,fs))}
@@ -585,7 +585,7 @@ function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMap
  CM.forEach((m,q)=>{const n=m.name,cv=$('cm-'+q),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
   $('cm-a-'+q).textContent=fmt(areas[q])+' ha';
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#e9eee6';g.fillRect(0,0,W,H);
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
   const sc=Math.min(W/(x1-x0),H/(y1-y0)),tx=(W-(x1-x0)*sc)/2-x0*sc,ty=(H-(y1-y0)*sc)/2-y0*sc;
   g.imageSmoothingEnabled=false;g.drawImage(cmOff[q],tx,ty,D.disp.w*sc,D.disp.h*sc);outlines(g,tx,ty,sc,.9);
   if($('show-names').checked)D.mines.forEach(m=>{if(selected>=0&&m!==D.mines[selected])return;tagLabel(g,m.name,tx+m.dlabel[0]*sc,ty+m.dlabel[1]*sc,W<560?8:10)});
