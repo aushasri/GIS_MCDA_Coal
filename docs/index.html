@@ -50,7 +50,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
-.stat.suit{border-top-color:var(--high)}.stat.unsuit{border-top-color:var(--low)}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
+.stat.suit{border-top-color:#0072B2}.stat.unsuit{border-top-color:#F0E442}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
 .stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
 .stat strong{margin:10px 0 4px}
@@ -375,7 +375,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117]};
+const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,114,178],unsuit:[240,228,66]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
@@ -494,13 +494,13 @@ function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canv
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
 function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L==='onlyS'?1:L==='onlyU'?0:-1;
  for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;
-  if(L==='final')c=SU(kind[i])?COL.high:COL.low;else if(only>=0){if(+SU(kind[i])===only)c=only?COL.high:COL.low;else{c=BG;a=110}}
+  if(L==='final')c=SU(kind[i])?COL.suit:COL.unsuit;else if(only>=0){if(+SU(kind[i])===only)c=only?COL.suit:COL.unsuit;else{c=BG;a=110}}
   else{const s=S[i*K+(+L)];c=s===0?COL.unc:s===4?COL.exc:CLS[s-1]}
   if(dim&&!mineMask[selected][i])a=Math.round(a*.25);
   const p=pixK[n]*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=a}
  offCtx.putImageData(img,0,0);needPixels=false;legend();}
 function legend(){const L=$('layer-sel').value;const sw=(c,t)=>`<span><span class="sw" style="background:rgb(${c})"></span>${t}</span>`;
- $('legend').innerHTML=L==='final'?sw(COL.high,'Suitable')+sw(COL.low,'Unsuitable'):L==='onlyS'?sw(COL.high,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.low,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
+ $('legend').innerHTML=L==='final'?sw(COL.suit,'Suitable')+sw(COL.unsuit,'Unsuitable'):L==='onlyS'?sw(COL.suit,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.unsuit,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
 function draw(){if(drawReq)return;drawReq=true;requestAnimationFrame(()=>{drawReq=false;render()})}
 function tagLabel(g,text,x,y,fs){g.save();g.font=`600 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
  const w=g.measureText(text).width+fs*.9,h=fs*1.55,r=h/2;g.beginPath();g.moveTo(x-w/2+r,y-h/2);g.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);g.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);g.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);g.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);g.closePath();
@@ -569,7 +569,7 @@ $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1
 new ResizeObserver(()=>draw()).observe(canvas);
 
 /* ---------- class maps ---------- */
-const CM=[{name:'Suitable',kinds:[1,2],col:COL.high},{name:'Unsuitable',kinds:[4,0,3],col:COL.low}];
+const CM=[{name:'Suitable',kinds:[1,2],col:COL.suit},{name:'Unsuitable',kinds:[4,0,3],col:COL.unsuit}];
 let cmOff=[],cmNeed=true;
 function buildClassMaps(){$('cm-grid').innerHTML=CM.map((m,q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${m.col})"></span>${m.name}</h3><strong id="cm-a-${q}">—</strong></div><canvas id="cm-${q}" aria-label="${m.name} map"></canvas></div>`).join('');
  CM.forEach((m,q)=>{const o=document.createElement('canvas');o.width=D.disp.w;o.height=D.disp.h;cmOff.push(o);
