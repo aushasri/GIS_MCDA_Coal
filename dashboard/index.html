@@ -100,6 +100,8 @@ td{font-variant-numeric:tabular-nums}
 .src-tbl .src-unit{font-weight:600;color:var(--muted);white-space:nowrap}
 .src-tbl td.src-cite{overflow-wrap:anywhere}
 .assume .cite{color:var(--muted);font-size:.9em;white-space:nowrap}
+.paren{font-weight:500;font-size:.72em;color:var(--muted)}
+.stat-h .paren{display:block;font-size:14px;margin-top:2px}
 .page-refs{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
 .page-refs summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;width:max-content}
 .page-refs summary:hover{text-decoration:underline}
@@ -183,8 +185,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <div class="panel">
     <div class="sec" style="margin-top:0"><h2 id="sel-title"><select id="mine-sel" class="title-sel" aria-label="Mine"><option value="-1">Results Total: 11 Mines</option></select></h2><button id="copy-csv">Copy summary as CSV</button></div>
     <div class="stats">
-     <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV</h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
-     <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV</h3><strong id="uns-a">—</strong></div>
+     <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV <span class="paren">(High and Medium Suitability)</span></h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
+     <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV <span class="paren">(Low Suitability and Excluded Land)</span></h3><strong id="uns-a">—</strong></div>
     </div>
     <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
     <h3>Capacity assumption</h3>
@@ -570,9 +572,9 @@ $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1
 new ResizeObserver(()=>draw()).observe(canvas);
 
 /* ---------- class maps ---------- */
-const CM=[{name:'Suitable',kinds:[1,2],col:COL.suit},{name:'Unsuitable',kinds:[4,0,3],col:COL.unsuit}];
+const CM=[{name:'Suitable',desc:'High and Medium Suitability',kinds:[1,2],col:COL.suit},{name:'Unsuitable',desc:'Low Suitability and Excluded Land',kinds:[4,0,3],col:COL.unsuit}];
 let cmOff=[],cmNeed=true;
-function buildClassMaps(){$('cm-grid').innerHTML=CM.map((m,q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${m.col})"></span>${m.name}</h3><strong id="cm-a-${q}">—</strong></div><canvas id="cm-${q}" aria-label="${m.name} map"></canvas></div>`).join('');
+function buildClassMaps(){$('cm-grid').innerHTML=CM.map((m,q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${m.col})"></span>${m.name} <span class="paren">(${m.desc})</span></h3><strong id="cm-a-${q}">—</strong></div><canvas id="cm-${q}" aria-label="${m.name} map"></canvas></div>`).join('');
  CM.forEach((m,q)=>{const o=document.createElement('canvas');o.width=D.disp.w;o.height=D.disp.h;cmOff.push(o);
   new ResizeObserver(()=>drawClassMaps(true)).observe($('cm-'+q))});}
 function paintClassMaps(){const dim=selected>=0;
