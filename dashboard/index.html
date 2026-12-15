@@ -104,7 +104,7 @@ td{font-variant-numeric:tabular-nums}
 .assume .cite{color:var(--muted);font-size:.9em;white-space:nowrap}
 .paren{font-weight:500;font-size:.72em;color:var(--muted)}
 .stat-h .paren{display:block;font-size:14px;margin-top:2px}
-.stat.jobs{margin:14px 0 6px;max-width:760px;border-top-color:#0077BB}
+.stat.jobs{margin:0 0 14px;max-width:760px;border-top-color:#0077BB}
 .job-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
 .job-cols h4{margin:0 0 4px;font-size:15px}
 .job-sub{margin-top:10px;padding-left:12px;border-left:3px solid #0077BB}
@@ -213,22 +213,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>FTE Jobs/Years Per MW</h3>
     <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Jobs/Years per MW"></span></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
-    <div class="job-assume">
-     <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE jobs/year per MW and ground mounted solar PV systems create 3.5 FTE jobs/year per MW. From this, we estimate 2 FTE jobs/year per MW stem from solely agricultural activities, subtracting PV jobs.</p>
-     <p>Within ground mounted Solar PV projects only, Almeida et al. (2026) estimate a total of 1.0 FTE job-years/MW in India, where 0.45 FTE jobs-years/MW are from construction and commission, 0.26 FTE jobs-years/MW are operations and maintenance (O&amp;M), 0.18 FTE job-years/MW are business development, and 0.11 FTE job-years/MW stem from design and pre-construction.</p>
-     <p>Using these findings, we estimate the following breakdown of jobs from Agri-PV systems. We recommend using existing Agri-PV projects in India to verify these estimates.</p>
-     <table class="job-tbl">
-      <tr><th colspan="2">Agri-PV Total Employment Assumption: 5.5 FTE job-years per MW</th></tr>
-      <tr><td>Agricultural Jobs: 2 FTE job-years/MW</td><td>Solar PV Jobs: 3.5 FTE job-years/MW<br><br>45% in Construction<br>26% in O&amp;M<br>18% in Business Development<br>11% in Design and Preconstruction</td></tr>
-     </table>
-    </div>
-    <div class="stat jobs"><h3 class="stat-h">FTE Jobs/Years Breakdown</h3>
-     <div class="job-cols">
-      <div><h4>Agricultural Jobs</h4><strong id="jb-ag">—</strong></div>
-      <div><h4>Solar PV Jobs</h4><strong id="jb-pv">—</strong>
-       <div class="job-sub"><h5>Solar PV Jobs by Type</h5><dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd><dt class="tot">Total Solar PV Jobs</dt><dd class="tot" id="jb-pv2">—</dd></dl></div></div>
-     </div>
-    </div>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
     
@@ -253,6 +237,25 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></div>
     <p class="small">Suitable and Unsuitable Areas for Agri-PV</p>
     <div class="cm-grid" id="cm-grid"></div>
+   </div>
+   <div class="panel" style="margin-top:16px">
+    <div class="sec" style="margin-top:0"><h2>FTE Jobs/Years Breakdown</h2></div>
+    <div class="stat jobs">
+     <div class="job-cols">
+      <div><h4>Agricultural Jobs</h4><strong id="jb-ag">—</strong></div>
+      <div><h4>Solar PV Jobs</h4><strong id="jb-pv">—</strong>
+       <div class="job-sub"><h5>Solar PV Jobs by Type</h5><dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd><dt class="tot">Total Solar PV Jobs</dt><dd class="tot" id="jb-pv2">—</dd></dl></div></div>
+     </div>
+    </div>
+    <div class="job-assume">
+     <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE jobs/year per MW and ground mounted solar PV systems create 3.5 FTE jobs/year per MW. From this, we estimate 2 FTE jobs/year per MW stem from solely agricultural activities, subtracting PV jobs.</p>
+     <p>Within ground mounted Solar PV projects only, Almeida et al. (2026) estimate a total of 1.0 FTE job-years/MW in India, where 0.45 FTE jobs-years/MW are from construction and commission, 0.26 FTE jobs-years/MW are operations and maintenance (O&amp;M), 0.18 FTE job-years/MW are business development, and 0.11 FTE job-years/MW stem from design and pre-construction.</p>
+     <p>Using these findings, we estimate the following breakdown of jobs from Agri-PV systems. We recommend using existing Agri-PV projects in India to verify these estimates.</p>
+     <table class="job-tbl">
+      <tr><th colspan="2">Agri-PV Total Employment Assumption: 5.5 FTE job-years per MW</th></tr>
+      <tr><td>Agricultural Jobs: 2 FTE job-years/MW</td><td>Solar PV Jobs: 3.5 FTE job-years/MW<br><br>45% in Construction<br>26% in O&amp;M<br>18% in Business Development<br>11% in Design and Preconstruction</td></tr>
+     </table>
+    </div>
    </div>
   <div class="panel">
  <details class="page-refs"><summary>References</summary><ul class="refs">
