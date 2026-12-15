@@ -117,6 +117,16 @@ td{font-variant-numeric:tabular-nums}
 .job-tbl th,.job-tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-weight:normal}
 .job-tbl th{font-weight:700;background:#f4f7f3}
 @media(max-width:600px){.job-cols{grid-template-columns:1fr}}
+.crop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-size:13px}
+.crop-tools label{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.crop-tbl{font-size:13px;min-width:1000px}
+.crop-tbl th{font-size:12px;vertical-align:bottom}
+.crop-tbl td{vertical-align:top}
+.crop-tbl td.why{min-width:280px;max-width:380px;line-height:1.45;color:var(--muted)}
+.crop-tbl td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.crop-tbl .num-in{width:78px}
+.crop-tbl tr.pv-row td{background:#f6f8fb}
+.crop-tbl tr.tot-row td{border-top:2px solid var(--line);font-weight:700}
 .page-refs{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
 .page-refs summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;width:max-content}
 .page-refs summary:hover{text-decoration:underline}
@@ -259,8 +269,11 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    </div>
    <div class="panel" style="margin-top:16px">
     <div class="sec" style="margin-top:0"><h2>Commercial Crops</h2></div>
-    <p>The following table describes examples of crops for in Agri-PV systems in India. The choice of crop depends on water needs, shade-resistant, and soil health, which requires on the ground studies before cultivation. The examples below were identified as performing well in sample Agri-PV systems across India. Researchers also indicate that intercropping or growing multiple species within farms can support crop yields.</p>
-    <p>Based on the suitable hectares discovered through the GIS analysis, the following table describes the commercial value of crop yields. The table allows project planners to decide the amount of land to dedicate to each crop, and calculates the commercial value based on assumptions of crop yields and market value. The analysis above only considers the suitable areas identified in the GIS maps. Unsuitable areas are completely excluded from the analysis below.</p>
+    <p>The following table describes examples of crops for Agri-PV systems in India. The choice of crop depends on water needs, shade resistance, and soil health, which require on-the-ground studies before cultivation. The examples below were identified as performing well in sample Agri-PV systems across India. Researchers also indicate that intercropping or growing multiple species within farms can support crop yields.</p>
+    <p>Based on the suitable hectares discovered through the GIS analysis, the following table describes the commercial value of crop yields. The table allows project planners to decide the amount of land to dedicate to each crop, and calculates the commercial value based on assumptions of crop yields and market value. The analysis below only considers the suitable areas identified in the GIS maps. Unsuitable areas are completely excluded from the analysis below.</p>
+    <div class="crop-tools"><label>Rupees per USD <input type="number" class="num-in" id="inr-usd" min="1" step="0.01" value="92.91"></label><button id="reset-crops">Reset crop table</button><span class="small" id="crop-area-note"></span></div>
+    <div class="scroll"><table class="left crop-tbl" id="crop-tbl"></table></div>
+    <p class="small" id="crop-warn" hidden></p>
    </div>
   <div class="panel">
  <details class="page-refs"><summary>References</summary><ul class="refs">
@@ -474,7 +487,7 @@ function updateSummary(){const t=selected<0?union:results[selected],name=selecte
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
  $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Job-years');
- $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
+ $('uns-a').innerHTML=kv(fmt(uns),'Hectares');renderCrops(suit);
  {const J=suit*d*jobsPMW(),ag=J*2/5.5,pv=J*3.5/5.5,f=v=>fmt(v,0);
   $('jb-ag').innerHTML=kv(f(ag),'FTE Job-years');$('jb-pv').innerHTML=kv(f(pv),'FTE Job-years');
   $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
@@ -526,6 +539,30 @@ function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name
  const sp=NUM.find(s=>s.key===c.key);return sp.bands.map(([n,t])=>n.split(' ')[0]+': '+t.replace(/\{(\w+)\}/g,(_,k)=>limits[k])).join('; ');}
 function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHTML='<tr><th>Criterion</th><th>File</th><th>Weight</th><th>Rule</th></tr>'+D.criteria.map((c,j)=>{const sum=weights.reduce((a,b)=>a+b,0);return `<tr><td>${esc(c.label)}</td><td><small>${esc(c.file)}</small></td><td>${fmt(sum?100*weights[j]/sum:0,2)}%</td><td>${esc(ruleText(c))}</td></tr>`}).join('');}
 function renderReclassStatus(){}
+const CROPS=[{"name": "Lettuce", "why": "Ghamari et al. (2026) find that lettuce is highly adaptable to shaded environments. Case examples show that lettuce yields increase under the shade of PV panels or remain the same (Ghamari et al., 2026; Marrou et al., 2013).", "pct": 15.0, "tph": 20, "rpt": null, "pv": false}, {"name": "Ginger", "why": "Ginger is a C3 plant and listed as highly suitable for Agri-PV due to low light saturation and high economic value per area (Ghamari et al., 2026).", "pct": 15.0, "tph": 12, "rpt": null, "pv": false}, {"name": "Turmeric", "why": "Turmeric is also listed as a C3 plant, viable for low light saturation. Ghamari et al. (2026) consider this another highly viable crop for Agri-PV in India.", "pct": 15.0, "tph": 20, "rpt": null, "pv": false}, {"name": "Lemongrass", "why": "Researchers have identified lemongrass as an economically viable crop especially for degraded lands, where other crops may not be sustained (Jinger et al., 2020; Tomar et al., 2025). However, lemongrass is a C4 plant species and is not as tolerant to shade, so cultivation may require additional testing and construction considerations.", "pct": 15.0, "tph": 25, "rpt": null, "pv": false}, {"name": "Potatoes", "why": "Potatoes are viable crops in the two agroeconomic regions encompassing the Singrauli mines (the Eastern Plateau and Hills Region, as well as the Middle Gangetic Plain Region). Yet, Ghamari et al. (2025) note that potato yields may face delayed flowering and changes to production due to shade, meaning this crop may require additional testing and construction considerations.", "pct": 15.0, "tph": 20, "rpt": null, "pv": false}, {"name": "Solar PV Panels Only (No crop or agriculture cultivation)", "why": "The Singrauli region has an average GHI ranging from 4.5 - 5.5, which is promising for solar power generation. In areas where crop cultivation is not possible, solar panels could still provide a viable electricity generation option. Panels should be built away from shaded regions and coal dumps.", "pct": null, "tph": null, "rpt": null, "pv": true}];
+let crops=CROPS.map(c=>({...c}));let cropSuit=0;
+function buildCrops(){const h=x=>esc(String(x??''));
+ $('crop-tbl').innerHTML='<tr><th>Agri-PV Crop type</th><th>Reason for Inclusion in Agri-PV Analysis</th><th>What percentage of suitable land should be dedicated to this crop use?</th><th>Area of Cultivation (Derived from suitable area GIS analysis)</th><th>Tons/HA</th><th>Rupees/ton</th><th>Results: Commercial Value (Indian Rupee)</th><th>Results: Commercial Value (USD)</th></tr>'+
+ crops.map((c,i)=>`<tr${c.pv?' class="pv-row"':''}><td><b>${h(c.name)}</b></td><td class="why">${h(c.why)}</td>`+
+  (c.pv?`<td class="num" id="cp-pct-${i}"></td>`:`<td class="num"><span class="numwrap"><input type="number" class="num-in" data-k="pct" data-i="${i}" min="0" max="100" step="0.1" value="${c.pct}">%</span></td>`)+
+  `<td class="num" id="cp-area-${i}"></td>`+
+  (c.pv?'<td class="num">—</td><td class="num">—</td>':`<td class="num"><input type="number" class="num-in" data-k="tph" data-i="${i}" min="0" step="0.1" value="${c.tph??''}"></td><td class="num"><input type="number" class="num-in" data-k="rpt" data-i="${i}" min="0" step="1" value="${c.rpt??''}" placeholder="enter"></td>`)+
+  `<td class="num" id="cp-inr-${i}"></td><td class="num" id="cp-usd-${i}"></td></tr>`).join('')+
+  '<tr class="tot-row"><td><b>Total</b></td><td></td><td class="num" id="cp-pct-tot"></td><td class="num" id="cp-area-tot"></td><td></td><td></td><td class="num" id="cp-inr-tot"></td><td class="num" id="cp-usd-tot"></td></tr>';
+ $('crop-tbl').querySelectorAll('input').forEach(e=>e.oninput=()=>{const v=e.value===''?null:Math.max(0,+e.value);crops[+e.dataset.i][e.dataset.k]=v;renderCrops()});}
+function renderCrops(suit){if(suit!=null)cropSuit=suit;const rate=+$('inr-usd').value||0;
+ const used=crops.filter(c=>!c.pv).reduce((a,c)=>a+(c.pct||0),0);let tA=0,tI=0,any=false;
+ crops.forEach((c,i)=>{const pct=c.pv?Math.max(0,100-used):(c.pct||0),a=cropSuit*pct/100;tA+=a;
+  if(c.pv)$('cp-pct-'+i).textContent=fmt(pct,1)+'%';
+  $('cp-area-'+i).textContent=fmt(a)+' ha';
+  const ok=!c.pv&&c.tph!=null&&c.rpt!=null,inr=ok?a*c.tph*c.rpt:null;if(ok){tI+=inr;any=true}
+  $('cp-inr-'+i).textContent=inr==null?'—':'₹'+fmt(inr,0);$('cp-usd-'+i).textContent=inr==null||!rate?'—':'$'+fmt(inr/rate,0);});
+ $('cp-pct-tot').textContent=fmt(used+Math.max(0,100-used),1)+'%';$('cp-area-tot').textContent=fmt(tA)+' ha';
+ $('cp-inr-tot').textContent=any?'₹'+fmt(tI,0):'—';$('cp-usd-tot').textContent=any&&rate?'$'+fmt(tI/rate,0):'—';
+ $('crop-area-note').textContent='Suitable area used: '+fmt(cropSuit)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';
+ const w=$('crop-warn');w.hidden=used<=100;w.textContent=used>100?'Crop percentages add up to '+fmt(used,1)+'%, more than 100%. Areas are calculated as entered.':'';}
+$('inr-usd').oninput=()=>renderCrops();
+$('reset-crops').onclick=()=>{crops=CROPS.map(c=>({...c}));$('inr-usd').value=$('inr-usd').defaultValue;buildCrops();renderCrops()};
 $('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);syncWeights();calculate()};
@@ -663,7 +700,7 @@ async function init(){try{
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(()=>100/K);catScores=defaultCats();
- setupMap();buildClassMaps();buildWeights();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
+ setupMap();buildClassMaps();buildWeights();buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>
