@@ -210,8 +210,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>Mine water availability</h3>
     <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><span class="numwrap"><input type="number" class="num-in" id="water-out" min="0" max="2100" step="1" value="180" aria-label="Mine water availability"></span></span>
     <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
-    <h3>FTE Jobs/Years Per MW</h3>
-    <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Jobs/Years per MW"></span></span>
+    <h3>FTE Job-years Per MW</h3>
+    <label class="wc assume"><span class="wl"><span>FTE Job-years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Job-years per MW"></span></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
@@ -239,17 +239,17 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="cm-grid" id="cm-grid"></div>
    </div>
    <div class="panel" style="margin-top:16px">
-    <div class="sec" style="margin-top:0"><h2>FTE Jobs/Years Breakdown</h2></div>
+    <div class="sec" style="margin-top:0"><h2>FTE Job-years Breakdown</h2></div>
     <div class="stat jobs">
      <div class="job-cols">
       <div><h4>Agricultural Jobs</h4><strong id="jb-ag">—</strong></div>
       <div><h4>Solar PV Jobs</h4><strong id="jb-pv">—</strong>
-       <div class="job-sub"><h5>Solar PV Jobs by Type</h5><dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd><dt class="tot">Total Solar PV Jobs</dt><dd class="tot" id="jb-pv2">—</dd></dl></div></div>
+       <div class="job-sub"><h5>Solar PV Jobs by Type</h5><dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd><dt class="tot">Total Solar PV FTE Job-years</dt><dd class="tot" id="jb-pv2">—</dd></dl></div></div>
      </div>
     </div>
     <div class="job-assume">
-     <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE jobs/year per MW and ground mounted solar PV systems create 3.5 FTE jobs/year per MW. From this, we estimate 2 FTE jobs/year per MW stem from solely agricultural activities, subtracting PV jobs.</p>
-     <p>Within ground mounted Solar PV projects only, Almeida et al. (2026) estimate a total of 1.0 FTE job-years/MW in India, where 0.45 FTE jobs-years/MW are from construction and commission, 0.26 FTE jobs-years/MW are operations and maintenance (O&amp;M), 0.18 FTE job-years/MW are business development, and 0.11 FTE job-years/MW stem from design and pre-construction.</p>
+     <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE job-years per MW and ground mounted solar PV systems create 3.5 FTE job-years per MW. From this, we estimate 2 FTE job-years per MW stem from solely agricultural activities, subtracting PV jobs.</p>
+     <p>Within ground mounted Solar PV projects only, Almeida et al. (2026) estimate a total of 1.0 FTE job-years/MW in India, where 0.45 FTE job-years/MW are from construction and commission, 0.26 FTE job-years/MW are operations and maintenance (O&amp;M), 0.18 FTE job-years/MW are business development, and 0.11 FTE job-years/MW stem from design and pre-construction.</p>
      <p>Using these findings, we estimate the following breakdown of jobs from Agri-PV systems. We recommend using existing Agri-PV projects in India to verify these estimates.</p>
      <table class="job-tbl">
       <tr><th colspan="2">Agri-PV Total Employment Assumption: 5.5 FTE job-years per MW</th></tr>
@@ -468,10 +468,10 @@ function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
- $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Jobs/Years');
+ $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Job-years');
  $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
  {const J=suit*d*jobsPMW(),ag=J*2/5.5,pv=J*3.5/5.5,f=v=>fmt(v,0);
-  $('jb-ag').innerHTML=kv(f(ag),'FTE Jobs/Years');$('jb-pv').innerHTML=kv(f(pv),'FTE Jobs/Years');
+  $('jb-ag').innerHTML=kv(f(ag),'FTE Job-years');$('jb-pv').innerHTML=kv(f(pv),'FTE Job-years');
   $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
 
  $('dens-out').value=d.toFixed(2);}
@@ -480,10 +480,10 @@ function rowObj(t,name,i){const d=dens();return{i,name,total:t.total,valid:t.val
 function rowHtml(r,isUnion){return `<td>${isUnion?'<b>Union (overlaps once)</b>':`<button data-m="${r.i}">${esc(r.name)}</button>`}</td><td>${fmt(r.total)}</td><td>${fmt(r.valid)}</td><td>${fmt(r.low)}</td><td>${fmt(r.lowP,1)}%</td><td>${fmt(r.medium)}</td><td>${fmt(r.mediumP,1)}%</td><td>${fmt(r.high)}</td><td>${fmt(r.highP,1)}%</td><td>${fmt(r.excluded)}</td><td>${fmt(r.unknown)}</td><td>${fmt(r.mwM,1)}</td><td>${fmt(r.mwH,1)}</td>`;}
 function renderTable(){}
 
-function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %','Medium ha','Medium %','High ha','High %','Unsuitable ha','Unclassified ha','Medium MW','High MW','FTE Jobs/Years'];
+function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %','Medium ha','Medium %','High ha','High %','Unsuitable ha','Unclassified ha','Medium MW','High MW','FTE Job-years'];
  const line=r=>[r.name,r.total,r.valid,r.low,r.lowP,r.medium,r.mediumP,r.high,r.highP,r.excluded,r.unknown,r.mwM,r.mwH,(r.mwM+r.mwH)*jobsPMW()].map((v,k)=>k?(+v).toFixed(4):'"'+v+'"').join(',');
  return [head.join(','),...D.mines.map((m,i)=>line(rowObj(results[i],m.name,i))),line(rowObj(union,'Union (overlaps once)',-1)),
-  `"Weights: ${D.criteria.map((c,j)=>c.label+'='+weights[j]).join('; ')}; density=${dens()} MW/ha; FTE jobs/years per MW=${jobsPMW()}"`].join('\n');}
+  `"Weights: ${D.criteria.map((c,j)=>c.label+'='+weights[j]).join('; ')}; density=${dens()} MW/ha; FTE job-years per MW=${jobsPMW()}"`].join('\n');}
 $('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipboard.writeText(csvText());b.textContent='Copied ✓'}catch(e){b.textContent='Copy blocked by browser'}setTimeout(()=>b.textContent='Copy summary as CSV',1800)};
 
 /* ---------- weights & rules UI ---------- */
@@ -581,7 +581,7 @@ let popMines=null,popAt=null;
 function minesAt(gx,gy){return D.mines.map((m,k)=>{let inside=false;for(const r of m.drings){for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>gy)!==(yb>gy)&&gx<(xb-xa)*(gy-ya)/(yb-ya)+xa)inside=!inside}}return inside?k:-1}).filter(k=>k>=0)}
 function renderPop(){const el=$('mine-pop');if(!popMines||!popMines.length){el.hidden=true;return}const d=dens();
  el.innerHTML='<button class="pop-x" aria-label="Close">×</button>'+popMines.map(k=>{const t=results[k],suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
-  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Jobs/Years</dt><dd>${fmt(suit*d*jobsPMW(),0)}</dd></dl></div>`}).join('');
+  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Job-years</dt><dd>${fmt(suit*d*jobsPMW(),0)}</dd></dl></div>`}).join('');
  el.hidden=false;el.querySelector('.pop-x').onclick=()=>{popMines=null;el.hidden=true;draw()};
  const W=canvas.clientWidth,H=canvas.clientHeight,pw=el.offsetWidth,ph=el.offsetHeight,top=canvas.offsetTop;
  let x=popAt[0]+14,y=popAt[1]+14;if(x+pw>W-8)x=popAt[0]-pw-14;if(x<8)x=8;if(y+ph>H-8)y=Math.max(8,H-ph-8);el.style.left=x+'px';el.style.top=(top+y)+'px';}
