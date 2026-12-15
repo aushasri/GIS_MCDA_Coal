@@ -46,6 +46,8 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 #weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px}
 .wl{display:flex;justify-content:space-between;gap:8px;font-size:12px}
 .wl output{font-variant-numeric:tabular-nums;font-weight:700}
+.numwrap{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:700;font-size:12px}
+.num-in{width:72px;padding:2px 5px;border:1px solid var(--line);border-radius:5px;font:inherit;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .notice{background:#fff2d9;border-left:3px solid #c58c2d;border-radius:4px;padding:10px 13px;font-size:12px;color:#624e22;margin:0 0 16px}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -210,16 +212,16 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     </div>
     <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
     <h3>Capacity assumption</h3>
-    <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><output id="dens-out">0.42</output></span>
+    <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><span class="numwrap"><input type="number" class="num-in" id="dens-out" min="0.10" max="1.50" step="0.01" value="0.42" aria-label="MW per Suitable Hectare"></span></span>
     <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
     <h3>Mine water availability</h3>
-    <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><output id="water-out">180</output></span>
+    <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><span class="numwrap"><input type="number" class="num-in" id="water-out" min="0" max="2100" step="1" value="180" aria-label="Mine water availability"></span></span>
     <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
     <h3>FTE Jobs/Years Per MW</h3>
-    <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW <span class="cite">(Scherfler et al., 2025)</span></span><output id="jobs-out">5.50</output></span>
+    <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Jobs/Years per MW"></span></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
     <h3>Agricultural vs Solar PV Jobs</h3>
-    <label class="wc assume"><span class="wl"><span>Agricultural share of FTE Jobs/Years</span><output id="agshare-out" style="white-space:nowrap">36.4% Agricultural · 63.6% Solar PV</output></span>
+    <label class="wc assume"><span class="wl"><span>Agricultural share of FTE Jobs/Years</span><span class="numwrap"><input type="number" class="num-in" id="agshare-out" min="0" max="100" step="0.1" value="36.4" aria-label="Agricultural share (%)">% <span class="small" id="agshare-pv">· 63.6% Solar PV</span></span></span>
     <input id="ag-share" type="range" min="0" max="100" step="any" value="36.36363636"></label>
     <div class="job-assume">
      <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE jobs/year per MW and ground mounted solar PV systems create 3.5 FTE jobs/year per MW. From this, we estimate 2 FTE jobs/year per MW stem from solely agricultural activities, subtracting PV jobs.</p>
@@ -445,7 +447,7 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
   if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
  results=mineIds.map(summ);union=summ(null);
- D.criteria.forEach((c,j)=>$('wp-'+j).textContent=fmt(sum?100*weights[j]/sum:0,2)+'%');
+ syncWeights();
  updateAll();}
 
 function summ(ids){const c=[0,0,0,0,0];
@@ -468,7 +470,7 @@ function updateSummary(){const t=selected<0?union:results[selected],name=selecte
   $('jb-ag').innerHTML=kv(f(ag),'FTE Jobs/Years');$('jb-pv').innerHTML=kv(f(pv),'FTE Jobs/Years');
   $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
 
- $('dens-out').textContent=d.toFixed(2);}
+ $('dens-out').value=d.toFixed(2);}
 
 function rowObj(t,name,i){const d=dens();return{i,name,total:t.total,valid:t.valid,low:t.low,lowP:pct(t.low,t.total),medium:t.medium,mediumP:pct(t.medium,t.total),high:t.high,highP:pct(t.high,t.total),excluded:t.excluded,unknown:t.unknown,mwM:t.medium*d,mwH:t.high*d};}
 function rowHtml(r,isUnion){return `<td>${isUnion?'<b>Union (overlaps once)</b>':`<button data-m="${r.i}">${esc(r.name)}</button>`}</td><td>${fmt(r.total)}</td><td>${fmt(r.valid)}</td><td>${fmt(r.low)}</td><td>${fmt(r.lowP,1)}%</td><td>${fmt(r.medium)}</td><td>${fmt(r.mediumP,1)}%</td><td>${fmt(r.high)}</td><td>${fmt(r.highP,1)}%</td><td>${fmt(r.excluded)}</td><td>${fmt(r.unknown)}</td><td>${fmt(r.mwM,1)}</td><td>${fmt(r.mwH,1)}</td>`;}
@@ -481,8 +483,11 @@ function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %'
 $('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipboard.writeText(csvText());b.textContent='Copied ✓'}catch(e){b.textContent='Copy blocked by browser'}setTimeout(()=>b.textContent='Copy summary as CSV',1800)};
 
 /* ---------- weights & rules UI ---------- */
-function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><output id="wp-${j}">—</output></span><input id="w-${j}" type="range" min="0" max="50" step="1" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
- D.criteria.forEach((c,j)=>$('w-'+j).oninput=e=>{weights[j]=+e.target.value;schedule(calculate)});}
+function setWeight(j,p){p=Math.min(100,Math.max(0,p));const o=weights.reduce((a,w,k)=>k===j?a:a+w,0),n=weights.length-1;
+ weights=weights.map((w,k)=>k===j?p:(o>0?w*(100-p)/o:(n?(100-p)/n:0)));syncWeights();schedule(calculate)}
+function syncWeights(){weights.forEach((w,k)=>{$('w-'+k).value=w;$('wp-'+k).value=w.toFixed(2)})}
+function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><span class="numwrap"><input type="number" class="num-in" id="wp-${j}" min="0" max="100" step="0.01" aria-label="${esc(c.label)} weight (%)">%</span></span><input id="w-${j}" type="range" min="0" max="100" step="0.01" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
+ D.criteria.forEach((c,j)=>{$('w-'+j).oninput=e=>setWeight(j,+e.target.value);$('wp-'+j).onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setWeight(j,v);else syncWeights()}});syncWeights();}
 let timer;function schedule(f){clearTimeout(timer);timer=setTimeout(f,40)}
 
 const NUM=[
@@ -514,13 +519,15 @@ function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHT
 function renderReclassStatus(){}
 $('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','ag-share']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
-$('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
+$('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);syncWeights();calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
-$('ag-share').oninput=e=>{const v=+e.target.value;$('agshare-out').textContent=v.toFixed(1)+'% Agricultural · '+(100-v).toFixed(1)+'% Solar PV';updateSummary()};
-$('job-years').oninput=e=>{$('jobs-out').textContent=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
+for(const[n,r]of[['dens-out','density'],['water-out','mine-water'],['jobs-out','job-years'],['agshare-out','ag-share']]){
+ $(n).onchange=e=>{const R=$(r);let v=parseFloat(e.target.value);if(!isFinite(v))v=+R.value;v=Math.min(+R.max,Math.max(+R.min,v));R.value=v;R.dispatchEvent(new Event('input'));e.target.value=n==='dens-out'?v.toFixed(2):n==='jobs-out'?v.toFixed(2):n==='agshare-out'?v.toFixed(1):v;};}
+$('ag-share').oninput=e=>{const v=+e.target.value;$('agshare-out').value=v.toFixed(1);$('agshare-pv').textContent='· '+(100-v).toFixed(1)+'% Solar PV';updateSummary()};
+$('job-years').oninput=e=>{$('jobs-out').value=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
 function applyMineWater(){const j=D.criteria.findIndex(c=>c.key==='minewater');if(j<0)return;raw[j].fill(+$('mine-water').value);reclass(j)}
-$('mine-water').oninput=e=>{$('water-out').textContent=(+e.target.value).toLocaleString('en-IN');applyMineWater();calculate()};
+$('mine-water').oninput=e=>{$('water-out').value=+e.target.value;applyMineWater();calculate()};
 $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop()};
 
 /* ---------- map ---------- */
@@ -647,7 +654,7 @@ async function init(){try{
  dispIds=await unpack(D.disp.ids,Int32Array);
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
- weights=D.criteria.map(c=>c.defaultWeight);catScores=defaultCats();
+ weights=D.criteria.map(()=>100/K);catScores=defaultCats();
  setupMap();buildClassMaps();buildWeights();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
