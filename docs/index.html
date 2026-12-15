@@ -105,7 +105,10 @@ td{font-variant-numeric:tabular-nums}
 .stat.jobs{margin-top:10px;border-top-color:#0077BB}
 .job-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
 .job-cols h4{margin:0 0 4px;font-size:15px}
-.job-dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin:10px 0 0;font-size:15px}
+.job-sub{margin-top:10px;padding-left:12px;border-left:3px solid #0077BB}
+.job-sub h5{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:700}
+.job-dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin:0;font-size:15px}
+.job-dl .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700;color:inherit}
 .job-dl dt{color:var(--muted)}.job-dl dd{margin:0;font-weight:700;text-align:right}
 .job-assume{max-width:760px;font-size:14px;margin:4px 0 14px}
 .job-tbl{border-collapse:collapse;margin-top:8px;width:100%}
@@ -202,7 +205,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <div class="job-cols">
       <div><h4>Agricultural Jobs</h4><strong id="jb-ag">—</strong></div>
       <div><h4>Solar PV Jobs</h4><strong id="jb-pv">—</strong>
-       <dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd></dl></div>
+       <div class="job-sub"><h5>Solar PV Jobs by Type</h5><dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd><dt class="tot">Total Solar PV Jobs</dt><dd class="tot" id="jb-pv2">—</dd></dl></div></div>
      </div>
     </div>
     <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
@@ -461,7 +464,7 @@ function updateSummary(){const t=selected<0?union:results[selected],name=selecte
  $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
  {const J=suit*d*jobsPMW(),ag=J*2/5.5,pv=J*3.5/5.5,f=v=>fmt(v,0);
   $('jb-ag').innerHTML=kv(f(ag),'FTE Jobs/Years');$('jb-pv').innerHTML=kv(f(pv),'FTE Jobs/Years');
-  $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);}
+  $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
 
  $('dens-out').textContent=d.toFixed(2);}
 
