@@ -117,10 +117,12 @@ td{font-variant-numeric:tabular-nums}
 .job-tbl th,.job-tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-weight:normal}
 .job-tbl th{font-weight:700;background:#f4f7f3}
 @media(max-width:600px){.job-cols{grid-template-columns:1fr}}
+.pop-sel{display:block;margin:2px 0 6px;font-size:12px;padding:3px 8px}
 .crop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-size:13px}
 .crop-tools label{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .crop-tbl{font-size:13px;min-width:1000px}
-.crop-tbl th{font-size:12px;vertical-align:bottom}
+.crop-tbl th{font-size:12px;vertical-align:top}
+.crop-tbl th,.crop-tbl td{border-left:1px solid #e3e9e4}.crop-tbl tr>:first-child{border-left:0}
 .crop-tbl td{vertical-align:top}
 .crop-tbl td.why{min-width:280px;max-width:380px;line-height:1.45;color:var(--muted)}
 .crop-tbl td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -539,29 +541,29 @@ function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name
 function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHTML='<tr><th>Criterion</th><th>File</th><th>Weight</th><th>Rule</th></tr>'+D.criteria.map((c,j)=>{const sum=weights.reduce((a,b)=>a+b,0);return `<tr><td>${esc(c.label)}</td><td><small>${esc(c.file)}</small></td><td>${fmt(sum?100*weights[j]/sum:0,2)}%</td><td>${esc(ruleText(c))}</td></tr>`}).join('');}
 function renderReclassStatus(){}
 const CROPS=[{"name": "Lettuce", "why": "Ghamari et al. (2026) find that lettuce is highly adaptable to shaded environments. Case examples show that lettuce yields increase under the shade of PV panels or remain the same (Ghamari et al., 2026; Marrou et al., 2013).", "pct": 15.0, "tph": 20, "rpt": null, "pv": false}, {"name": "Ginger", "why": "Ginger is a C3 plant and listed as highly suitable for Agri-PV due to low light saturation and high economic value per area (Ghamari et al., 2026).", "pct": 15.0, "tph": 12, "rpt": null, "pv": false}, {"name": "Turmeric", "why": "Turmeric is also listed as a C3 plant, viable for low light saturation. Ghamari et al. (2026) consider this another highly viable crop for Agri-PV in India.", "pct": 15.0, "tph": 20, "rpt": null, "pv": false}, {"name": "Lemongrass", "why": "Researchers have identified lemongrass as an economically viable crop especially for degraded lands, where other crops may not be sustained (Jinger et al., 2020; Tomar et al., 2025). However, lemongrass is a C4 plant species and is not as tolerant to shade, so cultivation may require additional testing and construction considerations.", "pct": 15.0, "tph": 25, "rpt": null, "pv": false}, {"name": "Potatoes", "why": "Potatoes are viable crops in the two agroeconomic regions encompassing the Singrauli mines (the Eastern Plateau and Hills Region, as well as the Middle Gangetic Plain Region). Yet, Ghamari et al. (2025) note that potato yields may face delayed flowering and changes to production due to shade, meaning this crop may require additional testing and construction considerations.", "pct": 15.0, "tph": 20, "rpt": null, "pv": false}, {"name": "Solar PV Panels Only (No crop or agriculture cultivation)", "why": "The Singrauli region has an average GHI ranging from 4.5 - 5.5, which is promising for solar power generation. In areas where crop cultivation is not possible, solar panels could still provide a viable electricity generation option. Panels should be built away from shaded regions and coal dumps.", "pct": null, "tph": null, "rpt": null, "pv": true}];
-let crops=CROPS.map(c=>({...c}));let cropSuit=0;
+let crops=CROPS.map(c=>({...c,auto:c.pv?true:undefined}));let cropSuit=0;
 function buildCrops(){const h=x=>esc(String(x??''));
  $('crop-tbl').innerHTML='<tr><th>Agri-PV Crop type</th><th>Reason for Inclusion in Agri-PV Analysis</th><th>What percentage of suitable land should be dedicated to this crop use?</th><th>Area of Cultivation (Derived from suitable area GIS analysis)</th><th>Tons/HA</th><th>Rupees/ton</th><th>Results: Commercial Value (Indian Rupee)</th><th>Results: Commercial Value (USD)</th></tr>'+
  crops.map((c,i)=>`<tr${c.pv?' class="pv-row"':''}><td><b>${h(c.name)}</b></td><td class="why">${h(c.why)}</td>`+
-  (c.pv?`<td class="num" id="cp-pct-${i}"></td>`:`<td class="num"><span class="numwrap"><input type="number" class="num-in" data-k="pct" data-i="${i}" min="0" max="100" step="0.1" value="${c.pct}">%</span></td>`)+
+  `<td class="num"><span class="numwrap"><input type="number" class="num-in" data-k="pct" data-i="${i}" ${c.pv?'id="cp-pv-in"':''} min="0" max="100" step="0.1" value="${c.pct??''}">%</span></td>`+
   `<td class="num" id="cp-area-${i}"></td>`+
   (c.pv?'<td class="num">—</td><td class="num">—</td>':`<td class="num"><input type="number" class="num-in" data-k="tph" data-i="${i}" min="0" step="0.1" value="${c.tph??''}"></td><td class="num"><input type="number" class="num-in" data-k="rpt" data-i="${i}" min="0" step="1" value="${c.rpt??''}" placeholder="enter"></td>`)+
   `<td class="num" id="cp-inr-${i}"></td><td class="num" id="cp-usd-${i}"></td></tr>`).join('')+
   '<tr class="tot-row"><td><b>Total</b></td><td></td><td class="num" id="cp-pct-tot"></td><td class="num" id="cp-area-tot"></td><td></td><td></td><td class="num" id="cp-inr-tot"></td><td class="num" id="cp-usd-tot"></td></tr>';
- $('crop-tbl').querySelectorAll('input').forEach(e=>e.oninput=()=>{const v=e.value===''?null:Math.max(0,+e.value);crops[+e.dataset.i][e.dataset.k]=v;renderCrops()});}
+ $('crop-tbl').querySelectorAll('input').forEach(e=>e.oninput=()=>{const c=crops[+e.dataset.i],v=e.value===''?null:Math.max(0,+e.value);if(c.pv){c.auto=v==null;c.pct=v}else c[e.dataset.k]=v;renderCrops()});}
 function renderCrops(suit){if(suit!=null)cropSuit=suit;const rate=+$('inr-usd').value||0;
- const used=crops.filter(c=>!c.pv).reduce((a,c)=>a+(c.pct||0),0);let tA=0,tI=0,any=false;
- crops.forEach((c,i)=>{const pct=c.pv?Math.max(0,100-used):(c.pct||0),a=cropSuit*pct/100;tA+=a;
-  if(c.pv)$('cp-pct-'+i).textContent=fmt(pct,1)+'%';
+ const used=crops.filter(c=>!c.pv).reduce((a,c)=>a+(c.pct||0),0);let tA=0,tI=0,any=false,tP=0;
+ crops.forEach((c,i)=>{if(c.pv&&c.auto!==false){c.pct=Math.max(0,+(100-used).toFixed(4));const el=$('cp-pv-in');if(el&&document.activeElement!==el)el.value=c.pct}
+  const pct=c.pct||0,a=cropSuit*pct/100;tA+=a;tP+=pct;
   $('cp-area-'+i).textContent=fmt(a)+' ha';
   const ok=!c.pv&&c.tph!=null&&c.rpt!=null,inr=ok?a*c.tph*c.rpt:null;if(ok){tI+=inr;any=true}
   $('cp-inr-'+i).textContent=inr==null?'—':'₹'+fmt(inr,0);$('cp-usd-'+i).textContent=inr==null||!rate?'—':'$'+fmt(inr/rate,0);});
- $('cp-pct-tot').textContent=fmt(used+Math.max(0,100-used),1)+'%';$('cp-area-tot').textContent=fmt(tA)+' ha';
+ $('cp-pct-tot').textContent=fmt(tP,1)+'%';$('cp-area-tot').textContent=fmt(tA)+' ha';
  $('cp-inr-tot').textContent=any?'₹'+fmt(tI,0):'—';$('cp-usd-tot').textContent=any&&rate?'$'+fmt(tI/rate,0):'—';
  $('crop-area-note').textContent='Suitable area used: '+fmt(cropSuit)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';
- const w=$('crop-warn');w.hidden=used<=100;w.textContent=used>100?'Crop percentages add up to '+fmt(used,1)+'%, more than 100%. Areas are calculated as entered.':'';}
+ const w=$('crop-warn'),off=Math.abs(tP-100)>0.05;w.hidden=!off;w.textContent=off?'Percentages add up to '+fmt(tP,1)+'%, not 100%. Areas are calculated as entered.':'';}
 $('inr-usd').oninput=()=>renderCrops();
-$('reset-crops').onclick=()=>{crops=CROPS.map(c=>({...c}));$('inr-usd').value=$('inr-usd').defaultValue;buildCrops();renderCrops()};
+$('reset-crops').onclick=()=>{crops=CROPS.map(c=>({...c,auto:c.pv?true:undefined}));$('inr-usd').value=$('inr-usd').defaultValue;buildCrops();renderCrops()};
 $('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);syncWeights();calculate()};
@@ -622,8 +624,9 @@ let popMines=null,popAt=null;
 function minesAt(gx,gy){return D.mines.map((m,k)=>{let inside=false;for(const r of m.drings){for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>gy)!==(yb>gy)&&gx<(xb-xa)*(gy-ya)/(yb-ya)+xa)inside=!inside}}return inside?k:-1}).filter(k=>k>=0)}
 function renderPop(){const el=$('mine-pop');if(!popMines||!popMines.length){el.hidden=true;return}const d=dens();
  el.innerHTML='<button class="pop-x" aria-label="Close">×</button>'+popMines.map(k=>{const t=results[k],suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
-  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Job-years</dt><dd>${fmt(suit*d*jobsPMW(),0)}</dd></dl></div>`}).join('');
+  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4>${selected===k?'':`<button class="pop-sel" data-k="${k}">Show results for this mine</button>`}<dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Job-years</dt><dd>${fmt(suit*d*jobsPMW(),0)}</dd></dl></div>`}).join('');
  el.hidden=false;el.querySelector('.pop-x').onclick=()=>{popMines=null;el.hidden=true;draw()};
+ el.querySelectorAll('.pop-sel').forEach(b=>b.onclick=()=>{popMines=null;el.hidden=true;selectMine(+b.dataset.k)});
  const W=canvas.clientWidth,H=canvas.clientHeight,pw=el.offsetWidth,ph=el.offsetHeight,top=canvas.offsetTop;
  let x=popAt[0]+14,y=popAt[1]+14;if(x+pw>W-8)x=popAt[0]-pw-14;if(x<8)x=8;if(y+ph>H-8)y=Math.max(8,H-ph-8);el.style.left=x+'px';el.style.top=(top+y)+'px';}
 function showMinePop(cx,cy){const r=canvas.getBoundingClientRect(),gx=(cx-r.left-view.tx)/view.s,gy=(cy-r.top-view.ty)/view.s;
