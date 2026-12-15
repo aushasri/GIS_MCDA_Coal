@@ -102,6 +102,19 @@ td{font-variant-numeric:tabular-nums}
 .assume .cite{color:var(--muted);font-size:.9em;white-space:nowrap}
 .paren{font-weight:500;font-size:.72em;color:var(--muted)}
 .stat-h .paren{display:block;font-size:14px;margin-top:2px}
+.stat.jobs{margin-top:10px;border-top-color:#0077BB}
+.job-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.job-cols h4{margin:0 0 4px;font-size:15px}
+.job-sub{margin-top:10px;padding-left:12px;border-left:3px solid #0077BB}
+.job-sub h5{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:700}
+.job-dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin:0;font-size:15px}
+.job-dl .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700;color:inherit}
+.job-dl dt{color:var(--muted)}.job-dl dd{margin:0;font-weight:700;text-align:right}
+.job-assume{max-width:760px;font-size:14px;margin:4px 0 14px}
+.job-tbl{border-collapse:collapse;margin-top:8px;width:100%}
+.job-tbl th,.job-tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-weight:normal}
+.job-tbl th{font-weight:700;background:#f4f7f3}
+@media(max-width:600px){.job-cols{grid-template-columns:1fr}}
 .page-refs{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
 .page-refs summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;width:max-content}
 .page-refs summary:hover{text-decoration:underline}
@@ -188,6 +201,13 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV <span class="paren">(High and Medium Suitability)</span></h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
      <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV <span class="paren">(Low Suitability and Excluded Land)</span></h3><strong id="uns-a">—</strong></div>
     </div>
+    <div class="stat jobs"><h3 class="stat-h">FTE Jobs/Years Breakdown</h3>
+     <div class="job-cols">
+      <div><h4>Agricultural Jobs</h4><strong id="jb-ag">—</strong></div>
+      <div><h4>Solar PV Jobs</h4><strong id="jb-pv">—</strong>
+       <div class="job-sub"><h5>Solar PV Jobs by Type</h5><dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd><dt class="tot">Total Solar PV Jobs</dt><dd class="tot" id="jb-pv2">—</dd></dl></div></div>
+     </div>
+    </div>
     <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
     <h3>Capacity assumption</h3>
     <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><output id="dens-out">0.42</output></span>
@@ -198,6 +218,18 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>FTE Jobs/Years Per MW</h3>
     <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW <span class="cite">(Scherfler et al., 2025)</span></span><output id="jobs-out">5.50</output></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
+    <h3>Agricultural vs Solar PV Jobs</h3>
+    <label class="wc assume"><span class="wl"><span>Agricultural share of FTE Jobs/Years</span><output id="agshare-out" style="white-space:nowrap">36.4% Agricultural · 63.6% Solar PV</output></span>
+    <input id="ag-share" type="range" min="0" max="100" step="any" value="36.36363636"></label>
+    <div class="job-assume">
+     <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE jobs/year per MW and ground mounted solar PV systems create 3.5 FTE jobs/year per MW. From this, we estimate 2 FTE jobs/year per MW stem from solely agricultural activities, subtracting PV jobs.</p>
+     <p>Within ground mounted Solar PV projects only, Almeida et al. (2026) estimate a total of 1.0 FTE job-years/MW in India, where 0.45 FTE jobs-years/MW are from construction and commission, 0.26 FTE jobs-years/MW are operations and maintenance (O&amp;M), 0.18 FTE job-years/MW are business development, and 0.11 FTE job-years/MW stem from design and pre-construction. PM-Kusum, a program designed to support solar PV installation for farmers and agricultural operations, would generate an estimated</p>
+     <p>Using these findings, we estimate the following breakdown of jobs from Agri-PV systems. We recommend using existing Agri-PV projects in India to verify these estimates.</p>
+     <table class="job-tbl">
+      <tr><th colspan="2">Agri-PV Total Employment Assumption: 5.5 FTE job-years per MW</th></tr>
+      <tr><td>Agricultural Jobs: 2 FTE job-years/MW</td><td>Solar PV Jobs: 3.5 FTE job-years/MW<br><br>45% of this is in Construction<br>26% of this is O&amp;M<br>18% of this is Business Development<br>11% is Design and Preconstruction</td></tr>
+     </table>
+    </div>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
     
@@ -433,6 +465,9 @@ function updateSummary(){const t=selected<0?union:results[selected],name=selecte
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
  $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Jobs/Years');
  $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
+ {const J=suit*d*jobsPMW(),sh=+$('ag-share').value/100,ag=J*sh,pv=J-ag,f=v=>fmt(v,0);
+  $('jb-ag').innerHTML=kv(f(ag),'FTE Jobs/Years');$('jb-pv').innerHTML=kv(f(pv),'FTE Jobs/Years');
+  $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
 
  $('dens-out').textContent=d.toFixed(2);}
 
@@ -478,11 +513,12 @@ function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name
  const sp=NUM.find(s=>s.key===c.key);return sp.bands.map(([n,t])=>n.split(' ')[0]+': '+t.replace(/\{(\w+)\}/g,(_,k)=>limits[k])).join('; ');}
 function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHTML='<tr><th>Criterion</th><th>File</th><th>Weight</th><th>Rule</th></tr>'+D.criteria.map((c,j)=>{const sum=weights.reduce((a,b)=>a+b,0);return `<tr><td>${esc(c.label)}</td><td><small>${esc(c.file)}</small></td><td>${fmt(sum?100*weights[j]/sum:0,2)}%</td><td>${esc(ruleText(c))}</td></tr>`}).join('');}
 function renderReclassStatus(){}
-$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
+$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','ag-share']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
+$('ag-share').oninput=e=>{const v=+e.target.value;$('agshare-out').textContent=v.toFixed(1)+'% Agricultural · '+(100-v).toFixed(1)+'% Solar PV';updateSummary()};
 $('job-years').oninput=e=>{$('jobs-out').textContent=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
 function applyMineWater(){const j=D.criteria.findIndex(c=>c.key==='minewater');if(j<0)return;raw[j].fill(+$('mine-water').value);reclass(j)}
 $('mine-water').oninput=e=>{$('water-out').textContent=(+e.target.value).toLocaleString('en-IN');applyMineWater();calculate()};
