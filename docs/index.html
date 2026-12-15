@@ -218,6 +218,9 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <h3>FTE Jobs/Years Per MW</h3>
     <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW <span class="cite">(Scherfler et al., 2025)</span></span><output id="jobs-out">5.50</output></span>
     <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
+    <h3>Agricultural vs Solar PV Jobs</h3>
+    <label class="wc assume"><span class="wl"><span>Share of FTE Jobs/Years that are Agricultural</span><output id="agshare-out">36.4% Agricultural · 63.6% Solar PV</output></span>
+    <input id="ag-share" type="range" min="0" max="100" step="any" value="36.36363636"></label>
     <div class="job-assume">
      <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE jobs/year per MW and ground mounted solar PV systems create 3.5 FTE jobs/year per MW. From this, we estimate 2 FTE jobs/year per MW stem from solely agricultural activities, subtracting PV jobs.</p>
      <p>Within ground mounted Solar PV projects only, Almeida et al. (2026) estimate a total of 1.0 FTE job-years/MW in India, where 0.45 FTE jobs-years/MW are from construction and commission, 0.26 FTE jobs-years/MW are operations and maintenance (O&amp;M), 0.18 FTE job-years/MW are business development, and 0.11 FTE job-years/MW stem from design and pre-construction. PM-Kusum, a program designed to support solar PV installation for farmers and agricultural operations, would generate an estimated</p>
@@ -462,7 +465,7 @@ function updateSummary(){const t=selected<0?union:results[selected],name=selecte
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
  $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Jobs/Years');
  $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
- {const J=suit*d*jobsPMW(),ag=J*2/5.5,pv=J*3.5/5.5,f=v=>fmt(v,0);
+ {const J=suit*d*jobsPMW(),sh=+$('ag-share').value/100,ag=J*sh,pv=J-ag,f=v=>fmt(v,0);
   $('jb-ag').innerHTML=kv(f(ag),'FTE Jobs/Years');$('jb-pv').innerHTML=kv(f(pv),'FTE Jobs/Years');
   $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
 
@@ -510,11 +513,12 @@ function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name
  const sp=NUM.find(s=>s.key===c.key);return sp.bands.map(([n,t])=>n.split(' ')[0]+': '+t.replace(/\{(\w+)\}/g,(_,k)=>limits[k])).join('; ');}
 function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHTML='<tr><th>Criterion</th><th>File</th><th>Weight</th><th>Rule</th></tr>'+D.criteria.map((c,j)=>{const sum=weights.reduce((a,b)=>a+b,0);return `<tr><td>${esc(c.label)}</td><td><small>${esc(c.file)}</small></td><td>${fmt(sum?100*weights[j]/sum:0,2)}%</td><td>${esc(ruleText(c))}</td></tr>`}).join('');}
 function renderReclassStatus(){}
-$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
+$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','ag-share']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
+$('ag-share').oninput=e=>{const v=+e.target.value;$('agshare-out').textContent=v.toFixed(1)+'% Agricultural · '+(100-v).toFixed(1)+'% Solar PV';updateSummary()};
 $('job-years').oninput=e=>{$('jobs-out').textContent=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
 function applyMineWater(){const j=D.criteria.findIndex(c=>c.key==='minewater');if(j<0)return;raw[j].fill(+$('mine-water').value);reclass(j)}
 $('mine-water').oninput=e=>{$('water-out').textContent=(+e.target.value).toLocaleString('en-IN');applyMineWater();calculate()};
