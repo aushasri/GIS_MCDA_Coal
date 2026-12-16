@@ -78,8 +78,10 @@ kind[v] = np.where(score[v] >= 2.5, 2, np.where(score[v] >= 2, 1, 0))
 # 1) width: keep suitable (medium/high) cells inside a solid BLOCK x BLOCK square of suitable cells (binary opening);
 # 2) area: remaining cells must form a group of at least MIN_CELLS cells joined by their sides.
 from scipy import ndimage
-BLOCK = 3                                   # 3 cells = 90 m
-MIN_PARCEL_HA = 5.0
+# Dashboard default: both restrictions off. Set APPLY_PARCELS=1 to check them switched on.
+APPLY = os.environ.get("APPLY_PARCELS") == "1"
+BLOCK = 3 if APPLY else 0                   # 3 cells = 90 m
+MIN_PARCEL_HA = 5.0 if APPLY else 0.0
 MIN_CELLS = int(np.ceil(MIN_PARCEL_HA / 0.09 - 1e-9))
 col = np.round((N["XC"] - N["XC"].min()) / 30).astype(int)
 row = np.round((N["YC"].max() - N["YC"]) / 30).astype(int)
@@ -94,7 +96,7 @@ def kept_in(ids):
     if BLOCK > 1:
         grid = ndimage.binary_opening(grid, structure=np.ones((BLOCK, BLOCK), bool))
     lab, _ = ndimage.label(grid)            # default structure = sides only
-    big = np.bincount(lab.ravel()) >= MIN_CELLS
+    big = np.bincount(lab.ravel()) >= max(MIN_CELLS, 1)
     big[0] = False
     return set(s_[big[lab[row[s_], col[s_]]]].tolist())
 
