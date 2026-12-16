@@ -137,6 +137,17 @@ td{font-variant-numeric:tabular-nums}
 #w-total.w-bad{color:#b4501e}
 #w-total.w-ok{color:var(--ink,inherit)}
 .w-note{margin-top:2px}
+.map-kpi{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin-top:12px}
+.map-kpi .stats{grid-template-columns:1fr;margin-top:46px}
+@media(max-width:1000px){.map-kpi{grid-template-columns:minmax(0,1fr)}.map-kpi .stats{margin-top:0;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+ body.params nav{gap:6px;padding:12px 10px}body.params nav a{padding:8px 9px;font-size:12px}
+ .map-kpi{gap:10px;margin-top:8px}.map-kpi .stats{order:-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .map-kpi .stat{padding:8px 9px;border-top-width:3px}.map-kpi .stat-h{font-size:14px;margin:0 0 4px;line-height:1.2}.map-kpi .stat-h .paren{font-size:11px}
+ .map-kpi .stat strong{margin:3px 0 0;line-height:1.2}.map-kpi .stat strong b{font-size:17px}.map-kpi .stat strong .u{display:block;margin:0;font-size:11px}
+ body.params #copy-csv{font-size:12px;padding:6px 8px}
+ body.params #weights{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}body.params #weights .wl{flex-wrap:wrap;gap:4px}body.params #weights .wl>span:first-child{flex:1 0 100%;font-size:12px}
+}
 .run-all{display:flex;align-items:center;gap:14px;margin:22px 0 4px}
 #run-all{padding:10px 34px;font-weight:700;font-size:15px;background:#0077BB;border-color:#0077BB;color:#fff}
 #run-all:disabled{opacity:.45;cursor:not-allowed}
@@ -630,6 +641,7 @@ const wTotal=()=>wDraft.reduce((a,w)=>a+w,0),wOK=()=>Math.abs(wTotal()-100)<0.05
 function setWeight(j,p,fromSlider){wDraft[j]=Math.min(100,Math.max(0,p));if(!fromSlider)$('w-'+j).value=wDraft[j];$('wp-'+j).value=wDraft[j].toFixed(2);wState()}
 function syncWeights(){if(!wDraft)wDraft=weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=w;$('wp-'+k).value=w.toFixed(2)});wState()}
 function setupParamsLayout(){
+ document.body.classList.add('params');
  const res=$('nav-results')||document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('beforebegin','<a href="#parameters">Set Parameters</a>\n ');
  VIEWS.splice(VIEWS.indexOf('suitability'),0,'parameters');
  const sec=document.createElement('section');sec.id='view-parameters';sec.hidden=true;
@@ -639,6 +651,9 @@ function setupParamsLayout(){
  let n=start;const nodes=[];while(n){nodes.push(n);if(n===stop)break;n=n.nextElementSibling}
  nodes.forEach(x=>body.appendChild(x));
  document.querySelectorAll('#param-body .w-note').forEach(x=>x.remove());$('run-w').hidden=true;$('w-status').hidden=true;
+ const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
+ const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
+ stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};}
 function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
  $('w-total').textContent='Total: '+fmt(t,2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
