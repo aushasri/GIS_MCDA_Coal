@@ -130,6 +130,13 @@ td{font-variant-numeric:tabular-nums}
 .assume-item .wl{align-items:flex-start;gap:10px}
 @media(max-width:900px){.assume-row{grid-template-columns:1fr}}
 .assume-item.off .wc{opacity:.45}
+.w-run{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:6px 0 2px}
+#run-w{padding:7px 22px;font-weight:700;background:#0077BB;border-color:#0077BB;color:#fff}
+#run-w:disabled{opacity:.45;cursor:not-allowed}
+#w-total{font-weight:700;font-variant-numeric:tabular-nums}
+#w-total.w-bad{color:#b4501e}
+#w-total.w-ok{color:var(--ink,inherit)}
+.w-note{margin-top:2px}
 .crop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-size:13px}
 .crop-tools label{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .crop-tbl{font-size:13px;min-width:1000px}
@@ -230,6 +237,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="sec"><h2>Criteria Weights</h2><button id="reset-w">Reset equal weights</button></div>
     <p class="small">Adjust the relative weights for criteria based on importance. </p>
     <div id="weights"></div>
+    <div class="w-run"><button id="run-w" class="primary">Run</button><span id="w-total"></span><span class="small" id="w-status"></span></div>
+    <p class="small w-note">Criteria weights must add up to 100% to run the model.</p>
     <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
     <div class="assume-row">
      <div class="assume-item">
@@ -610,11 +619,17 @@ function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %'
 $('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipboard.writeText(csvText());b.textContent='Copied ✓'}catch(e){b.textContent='Copy blocked by browser'}setTimeout(()=>b.textContent='Copy summary as CSV',1800)};
 
 /* ---------- weights & rules UI ---------- */
-function setWeight(j,p){p=Math.min(100,Math.max(0,p));const o=weights.reduce((a,w,k)=>k===j?a:a+w,0),n=weights.length-1;
- weights=weights.map((w,k)=>k===j?p:(o>0?w*(100-p)/o:(n?(100-p)/n:0)));syncWeights();schedule(calculate)}
-function syncWeights(){weights.forEach((w,k)=>{$('w-'+k).value=w;$('wp-'+k).value=w.toFixed(2)})}
+/* Weights are edited as a draft (one at a time, no automatic rescaling); Run applies them once they total 100%. */
+let wDraft=null;
+const wTotal=()=>wDraft.reduce((a,w)=>a+w,0),wOK=()=>Math.abs(wTotal()-100)<0.05;
+function setWeight(j,p,fromSlider){wDraft[j]=Math.min(100,Math.max(0,p));if(!fromSlider)$('w-'+j).value=wDraft[j];$('wp-'+j).value=wDraft[j].toFixed(2);wState()}
+function syncWeights(){if(!wDraft)wDraft=weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=w;$('wp-'+k).value=w.toFixed(2)});wState()}
+function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
+ $('w-total').textContent='Total: '+fmt(t,2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;
+ $('w-status').textContent=!ok?(t<100?'Add '+fmt(100-t,2)+'% to reach 100%.':'Remove '+fmt(t-100,2)+'% to reach 100%.'):changed?'Press Run to update the results.':'Results are up to date.';}
+function runWeights(){if(!wOK())return;const t=wTotal();weights=wDraft.map(w=>w*100/t);wDraft=weights.slice();syncWeights();calculate()}
 function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><span class="numwrap"><input type="number" class="num-in" id="wp-${j}" min="0" max="100" step="0.01" aria-label="${esc(c.label)} weight (%)">%</span></span><input id="w-${j}" type="range" min="0" max="100" step="0.01" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
- D.criteria.forEach((c,j)=>{$('w-'+j).oninput=e=>setWeight(j,+e.target.value);$('wp-'+j).onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setWeight(j,v);else syncWeights()}});syncWeights();}
+ D.criteria.forEach((c,j)=>{$('w-'+j).oninput=e=>setWeight(j,+e.target.value,true);$('wp-'+j).onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setWeight(j,v);else syncWeights()}});syncWeights();}
 let timer;function schedule(f){clearTimeout(timer);timer=setTimeout(f,40)}
 
 const NUM=[
@@ -675,7 +690,8 @@ $('min-parcel').oninput=e=>{$('parcel-out').value=(+e.target.value).toFixed(2);i
 $('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','min-parcel','min-width']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}
  for(const id of ['use-area','use-width']){const b=$(id);if(b.checked!==b.defaultChecked){b.checked=b.defaultChecked;b.dispatchEvent(new Event('change'))}}};
-$('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);syncWeights();calculate()};
+$('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=weights.slice();syncWeights();calculate()};
+$('run-w').onclick=runWeights;
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
 for(const[n,r]of[['dens-out','density'],['water-out','mine-water'],['jobs-out','job-years'],['parcel-out','min-parcel']]){
