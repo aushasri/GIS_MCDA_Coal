@@ -626,7 +626,7 @@ function setWeight(j,p,fromSlider){wDraft[j]=Math.min(100,Math.max(0,p));if(!fro
 function syncWeights(){if(!wDraft)wDraft=weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=w;$('wp-'+k).value=w.toFixed(2)});wState()}
 function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
  $('w-total').textContent='Total: '+fmt(t,2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;
- $('w-status').textContent=!ok?(t<100?'Add '+fmt(100-t,2)+'% to reach 100%.':'Remove '+fmt(t-100,2)+'% to reach 100%.'):changed?'Press Run to update the results.':'Results are up to date.';}
+ $('w-status').textContent=!ok?'':changed?'Press Run to update the results.':'Results are up to date.';}
 function runWeights(){if(!wOK())return;const t=wTotal();weights=wDraft.map(w=>w*100/t);wDraft=weights.slice();syncWeights();calculate()}
 function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><span class="numwrap"><input type="number" class="num-in" id="wp-${j}" min="0" max="100" step="0.01" aria-label="${esc(c.label)} weight (%)">%</span></span><input id="w-${j}" type="range" min="0" max="100" step="0.01" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
  D.criteria.forEach((c,j)=>{$('w-'+j).oninput=e=>setWeight(j,+e.target.value,true);$('wp-'+j).onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setWeight(j,v);else syncWeights()}});syncWeights();}
