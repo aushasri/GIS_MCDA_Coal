@@ -122,6 +122,12 @@ td{font-variant-numeric:tabular-nums}
 .crop-note p{margin:0 0 4px}
 .crop-note ul{margin:0;padding-left:18px}
 .crop-note li{margin:2px 0}
+.assume-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;align-items:stretch}
+.assume-item{display:flex;flex-direction:column}
+.assume-item h3{margin-top:14px}
+.assume-item .wc{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.assume-item .wl{align-items:flex-start;gap:10px}
+@media(max-width:900px){.assume-row{grid-template-columns:1fr}}
 .crop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-size:13px}
 .crop-tools label{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .crop-tbl{font-size:13px;min-width:1000px}
@@ -220,15 +226,23 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV <span class="paren">(Low Suitability and Excluded Land)</span></h3><strong id="uns-a">—</strong></div>
     </div>
     <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
-    <h3>Capacity assumption</h3>
-    <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><span class="numwrap"><input type="number" class="num-in" id="dens-out" min="0.10" max="1.50" step="0.01" value="0.42" aria-label="MW per Suitable Hectare"></span></span>
-    <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
-    <h3>Mine water availability</h3>
-    <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><span class="numwrap"><input type="number" class="num-in" id="water-out" min="0" max="2100" step="1" value="180" aria-label="Mine water availability"></span></span>
-    <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
-    <h3>FTE Job-years Per MW</h3>
-    <label class="wc assume"><span class="wl"><span>FTE Job-years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Job-years per MW"></span></span>
-    <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
+    <div class="assume-row">
+     <div class="assume-item">
+      <h3>Capacity assumption</h3>
+      <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><span class="numwrap"><input type="number" class="num-in" id="dens-out" min="0.10" max="1.50" step="0.01" value="0.42" aria-label="MW per Suitable Hectare"></span></span>
+      <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
+     </div>
+     <div class="assume-item">
+      <h3>Mine water availability</h3>
+      <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><span class="numwrap"><input type="number" class="num-in" id="water-out" min="0" max="2100" step="1" value="180" aria-label="Mine water availability"></span></span>
+      <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
+     </div>
+     <div class="assume-item">
+      <h3>FTE Job-years Per MW</h3>
+      <label class="wc assume"><span class="wl"><span>FTE Job-years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Job-years per MW"></span></span>
+      <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
+     </div>
+    </div>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
     
