@@ -74,9 +74,52 @@ kind[unsuitable] = 4
 v = ~unsuitable & ~unclassified
 kind[v] = np.where(score[v] >= 2.5, 2, np.where(score[v] >= 2, 1, 0))
 
+# Minimum parcel size: suitable cells (medium/high) must belong to a group of at least
+# MIN_CELLS cells joined by their sides, measured within each mine; smaller groups become unsuitable.
+MIN_PARCEL_HA = 0.5
+MIN_CELLS = int(np.ceil(MIN_PARCEL_HA / 0.09 - 1e-9))
+col = np.round((N["XC"] - N["XC"].min()) / 30).astype(int)
+row = np.round((N["YC"].max() - N["YC"]) / 30).astype(int)
+where = {(r_, c_): i for i, (r_, c_) in enumerate(zip(row, col))}
+suit = (kind == 1) | (kind == 2)
+
+
+def kept_in(ids):
+    ids = set(ids)
+    keep, seen = set(), set()
+    for s0 in ids:
+        if not suit[s0] or s0 in seen:
+            continue
+        comp, stack = [], [s0]
+        seen.add(s0)
+        while stack:
+            i = stack.pop()
+            comp.append(i)
+            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                j = where.get((row[i] + dr, col[i] + dc))
+                if j is not None and j in ids and suit[j] and j not in seen:
+                    seen.add(j)
+                    stack.append(j)
+        if len(comp) >= MIN_CELLS:
+            keep.update(comp)
+    return keep
+
+
+mine_keep = [kept_in(ids) for ids in M["mine_cells"]]
+any_keep = set().union(*mine_keep)
+print(f"Minimum parcel: {MIN_PARCEL_HA} ha = {MIN_CELLS} cells (4-connected, within each mine)")
+
+
+def view(ids, keep):
+    k = kind[np.array(ids)].copy()
+    small = np.array([suit[i] and i not in keep for i in ids])
+    k[small] = 4
+    return k
+
+
 print(f"{'Mine':17s} {'Total':>9s} {'Eval':>9s} {'Low':>7s} {'Medium':>9s} {'High':>9s} "
       f"{'Unsuit.':>8s} {'Unclass.':>8s} {'MedMW':>7s} {'HighMW':>7s}")
-for name, ids in list(zip(M["names"], M["mine_cells"])) + [("UNION", list(range(n)))]:
-    c = np.bincount(kind[np.array(ids)], minlength=5) * 0.09
+for name, ids, keep in list(zip(M["names"], M["mine_cells"], mine_keep)) + [("UNION", list(range(n)), any_keep)]:
+    c = np.bincount(view(ids, keep), minlength=5) * 0.09
     print(f"{name:17s} {len(ids) * .09:9.2f} {c[:3].sum():9.2f} {c[0]:7.2f} {c[1]:9.2f} {c[2]:9.2f} "
           f"{c[4]:8.2f} {c[3]:8.2f} {c[1] * .42:7.1f} {c[2] * .42:7.1f}")
