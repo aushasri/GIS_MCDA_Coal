@@ -76,7 +76,7 @@ kind[v] = np.where(score[v] >= 2.5, 2, np.where(score[v] >= 2, 1, 0))
 
 # Minimum parcel size: suitable cells (medium/high) must belong to a group of at least
 # MIN_CELLS cells joined by their sides, measured within each mine; smaller groups become unsuitable.
-MIN_PARCEL_HA = 1.0
+MIN_PARCEL_HA = 5.0
 MIN_CELLS = int(np.ceil(MIN_PARCEL_HA / 0.09 - 1e-9))
 col = np.round((N["XC"] - N["XC"].min()) / 30).astype(int)
 row = np.round((N["YC"].max() - N["YC"]) / 30).astype(int)
