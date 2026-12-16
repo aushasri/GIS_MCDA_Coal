@@ -154,23 +154,23 @@ td{font-variant-numeric:tabular-nums}
 .next-page{margin:28px 0 4px}.next-btn{display:inline-block;padding:10px 24px;border-radius:8px;background:#0077BB;color:#fff;font-weight:700;font-size:15px;text-decoration:none}.next-btn:hover{background:#00609a}
 .side-layout{display:grid;grid-template-columns:340px minmax(0,1fr) 260px;gap:16px;align-items:start;margin-top:12px}
 .side-layout.side-closed{grid-template-columns:44px minmax(0,1fr) 260px}
-.side-panel{border:1px solid #c9d8cf;border-radius:10px;background:#fbfdfb;position:sticky;top:10px;max-height:calc(100vh - 20px);display:flex;flex-direction:column;overflow:hidden}
+.side-panel{border:1px solid #c9d8cf;border-radius:10px;background:#fbfdfb;display:flex;flex-direction:column;overflow:hidden;position:static;max-height:none}
 .side-toggle{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid #c9d8cf;border-radius:0;background:#eaf2ec;padding:10px 12px;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
 .side-toggle:hover{background:#dfeae3}
 .side-arrow{display:inline-block;transition:transform .15s}
-.side-body{overflow-y:auto;padding:0 12px 14px}
+.side-body{padding:0 12px 14px}
 .side-panel .param-box{border:0;padding:0;margin:0;background:none}
 .side-panel .param-box+.param-box{border-top:1px solid #c9d8cf;margin-top:16px}
 .side-panel .param-box>.sec:first-child{margin-top:12px}
 .side-panel .sec h2{font-size:17px}.side-panel .sec button{font-size:12px;padding:5px 8px}
 .side-panel .assume-row{grid-template-columns:1fr;gap:14px}
 .side-panel #weights{grid-template-columns:1fr;gap:0}
-.side-panel #weights input[type=range]{display:none}.side-panel #weights .wc{padding:5px 0;margin:0}.side-panel #weights .wl{margin:0;align-items:center}
 .side-closed .side-panel{height:540px}.side-closed .side-body{display:none}
 .side-closed .side-toggle{flex-direction:column;height:100%;border-bottom:0;padding:12px 0;justify-content:flex-start;align-items:center}
 .side-closed .side-arrow{transform:rotate(180deg)}
 .side-closed .side-label{writing-mode:vertical-rl;transform:rotate(180deg)}
 .side-layout .stats{grid-template-columns:1fr;margin-top:46px}
+@media(min-width:701px){.side-layout .map-col,.side-layout>.stats{position:sticky;top:10px}}
 @media(max-width:1250px){.side-layout{grid-template-columns:300px minmax(0,1fr)}.side-layout.side-closed{grid-template-columns:44px minmax(0,1fr)}.side-layout .stats{grid-column:1/-1;grid-row:1;margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
  .side-layout,.side-layout.side-closed{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -917,7 +917,7 @@ async function init(){try{
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(()=>100/K);catScores=defaultCats();
  setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();else if(LAYOUT==='sidepanel')setupSidePanelLayout();
-else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();if(LAYOUT==='sidepanel')document.querySelectorAll('#weights input[type=number]').forEach(x=>{x.step='1';x.addEventListener('wheel',()=>{if(document.activeElement===x)x.blur()},{passive:true})});buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
+else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();if(LAYOUT==='sidepanel')document.querySelectorAll('#weights input[type=number]').forEach(x=>{x.addEventListener('wheel',()=>{if(document.activeElement===x)x.blur()},{passive:true})});buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>
