@@ -7,7 +7,7 @@ An interactive dashboard that screens 11 Northern Coalfields Limited (NCL) mine 
 Singrauli coalfield for agri-PV potential, using a multi-criteria decision analysis of 12
 criteria on a 30 m grid.
 
-**To view the dashboard**, open `docs/index.html` in any web browser. A second version with a separate Set Parameters tab is written to `docs/set-parameters/index.html`. No ArcGIS or Python is
+**To view the dashboard**, open `docs/index.html` in any web browser. A second version with a separate Set Parameters tab is written to `docs/set-parameters/index.html`. A third version, with the criteria weights and assumptions in a collapsible panel beside the Results map, is written to `docs/side-panel/index.html`. No ArcGIS or Python is
 needed, and it works offline.
 
 ## Rebuilding the dashboard with new data
