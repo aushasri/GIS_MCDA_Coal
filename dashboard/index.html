@@ -165,6 +165,7 @@ td{font-variant-numeric:tabular-nums}
 .side-panel .sec h2{font-size:17px}.side-panel .sec button{font-size:12px;padding:5px 8px}
 .side-panel .assume-row{grid-template-columns:1fr;gap:14px}
 .side-panel #weights{grid-template-columns:1fr;gap:0}
+.side-panel #weights input[type=range]{display:none}.side-panel #weights .wc{padding:5px 0;margin:0}.side-panel #weights .wl{margin:0;align-items:center}
 .side-closed .side-panel{height:540px}.side-closed .side-body{display:none}
 .side-closed .side-toggle{flex-direction:column;height:100%;border-bottom:0;padding:12px 0;justify-content:flex-start;align-items:center}
 .side-closed .side-arrow{transform:rotate(180deg)}
@@ -916,7 +917,7 @@ async function init(){try{
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(()=>100/K);catScores=defaultCats();
  setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();else if(LAYOUT==='sidepanel')setupSidePanelLayout();
-else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
+else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();if(LAYOUT==='sidepanel')document.querySelectorAll('#weights input[type=number]').forEach(x=>{x.step='1';x.addEventListener('wheel',()=>{if(document.activeElement===x)x.blur()},{passive:true})});buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>
