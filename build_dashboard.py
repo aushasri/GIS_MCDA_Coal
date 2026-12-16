@@ -24,6 +24,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(ROOT, "scripts")
 BUILD = os.path.join(ROOT, "build")
 OUT = os.path.join(ROOT, "docs", "index.html")
+OUT_PARAMS = os.path.join(ROOT, "docs", "set-parameters", "index.html")
 
 
 def has_mines(folder):
@@ -94,6 +95,14 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(out)
     print(f"\nDashboard written to {os.path.relpath(OUT, ROOT)} ({len(out) / 1e6:.1f} MB)")
+
+    # Second version: criteria weights and assumptions on their own "Set Parameters" tab.
+    flag = "const LAYOUT='standard';"
+    if flag not in out:
+        sys.exit("dashboard/index.html is missing the LAYOUT flag")
+    os.makedirs(os.path.dirname(OUT_PARAMS), exist_ok=True)
+    open(OUT_PARAMS, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='parameters';", 1))
+    print(f"Dashboard (Set Parameters version) written to {os.path.relpath(OUT_PARAMS, ROOT)}")
 
 
 if __name__ == "__main__":
