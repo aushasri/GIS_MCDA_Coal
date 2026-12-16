@@ -122,13 +122,14 @@ td{font-variant-numeric:tabular-nums}
 .crop-note p{margin:0 0 4px}
 .crop-note ul{margin:0;padding-left:18px}
 .crop-note li{margin:2px 0}
-.assume-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;align-items:stretch}
-@media(max-width:1250px){.assume-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.assume-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 24px;align-items:stretch}
+@media(max-width:1400px){.assume-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .assume-item{display:flex;flex-direction:column}
 .assume-item h3{margin-top:14px}
 .assume-item .wc{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .assume-item .wl{align-items:flex-start;gap:10px}
 @media(max-width:900px){.assume-row{grid-template-columns:1fr}}
+.assume-item.off .wc{opacity:.45}
 .crop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-size:13px}
 .crop-tools label{display:inline-flex;align-items:center;gap:6px;font-weight:600}
 .crop-tbl{font-size:13px;min-width:1000px}
@@ -245,8 +246,15 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
      </div>
      <div class="assume-item">
       <h3>Minimum parcel size</h3>
+      <label class="chk"><input type="checkbox" id="use-area"> Apply minimum parcel size</label>
       <label class="wc assume"><span class="wl"><span>Minimum Size for Agri-PV Parcels (hectares) <span class="cite" id="parcel-info"></span></span><span class="numwrap"><input type="number" class="num-in" id="parcel-out" min="0" max="25" step="0.1" value="5.00" aria-label="Minimum Size for Agri-PV Parcels (hectares)"></span></span>
       <input id="min-parcel" type="range" min="0" max="25" step="0.1" value="5" aria-label="Minimum Size for Agri-PV Parcels (hectares)"></label>
+     </div>
+     <div class="assume-item">
+      <h3>Minimum parcel width</h3>
+      <label class="chk"><input type="checkbox" id="use-width"> Apply minimum parcel width</label>
+      <label class="wc assume"><span class="wl"><span>Minimum Width for Agri-PV Parcels (meters) <span class="cite" id="width-info"></span></span><span class="numwrap"><input type="number" class="num-in" id="width-out" min="0" max="600" step="30" value="90" aria-label="Minimum Width for Agri-PV Parcels (meters)"></span></span>
+      <input id="min-width" type="range" min="0" max="20" step="1" value="3" aria-label="Minimum Width for Agri-PV Parcels (grid cells)"></label>
      </div>
     </div>
     <h3>Active mining</h3>
@@ -500,7 +508,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,119,187],unsuit:[243,154,85]};
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
-const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)','Unsuitable (parcel below minimum size)'];
+const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)','Unsuitable (parcel below minimum size or width)'];
 const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000,windHigh:20,windLow:40};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
@@ -538,21 +546,36 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
  updateAll();}
 
 
-/* ---------- minimum parcel size (cells joined by sides, measured within each mine) ---------- */
-let kindBase,keepMine=[],keepAny,cellAt,minCells=0;
-function parcelCells(){const ha=+$('min-parcel').value;return ha>0?Math.ceil(ha/D.cellHa-1e-6):0}
+/* ---------- minimum parcel width and area (within each mine) ----------
+   1) width: a suitable cell is kept only if it lies inside a solid k x k block of suitable cells (opening with a square);
+   2) area: the remaining cells must form a group of at least minCells cells joined by their sides. */
+let kindBase,keepMine=[],keepAny,cellAt,minCells=0,blockK=0;
+function parcelCells(){const ha=+$('min-parcel').value;return $('use-area').checked&&ha>0?Math.ceil(ha/D.cellHa-1e-6):0}
 function setupParcels(){const g=D.grid;cellAt=new Int32Array(g.w*g.h).fill(-1);for(let i=0;i<D.count;i++)cellAt[rows[i]*g.w+cols[i]]=i;
  kindBase=new Uint8Array(D.count);keepAny=new Uint8Array(D.count);keepMine=mineIds.map(()=>new Uint8Array(D.count));}
-function applyParcels(redraw){minCells=parcelCells();const g=D.grid,w=g.w,h=g.h,n=D.count,suit=i=>{const k=kindBase[i];return k===1||k===2};
- const memb=new Int32Array(n),seen=new Int32Array(n),q=new Int32Array(n);keepAny.fill(0);
- mineIds.forEach((ids,k)=>{const tag=k+1,keep=keepMine[k];keep.fill(0);for(const i of ids)memb[i]=tag;
-  for(const s0 of ids){if(!suit(s0)||seen[s0]===tag)continue;let qh=0,qt=0;q[qt++]=s0;seen[s0]=tag;
-   while(qh<qt){const i=q[qh++],r=rows[i],c=cols[i];
-    for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){if(nr<0||nc<0||nr>=h||nc>=w)continue;const j=cellAt[nr*w+nc];
-     if(j>=0&&memb[j]===tag&&seen[j]!==tag&&suit(j)){seen[j]=tag;q[qt++]=j}}}
-   if(qt>=minCells)for(let x=0;x<qt;x++){keep[q[x]]=1;keepAny[q[x]]=1}}});
- results=mineIds.map((ids,k)=>summ(ids,keepMine[k]));union=summ(null,keepAny);setViewKind();
- const ha=minCells*D.cellHa,info=$('parcel-info');if(info)info.textContent=minCells?`(${minCells} grid cell${minCells>1?'s':''} × 0.09 ha = ${fmt(ha,2)} ha)`:'(no minimum)';
+function applyParcels(redraw){minCells=parcelCells();blockK=$('use-width').checked?Math.round(+$('min-width').value):0;const k=blockK,suit=i=>{const v=kindBase[i];return v===1||v===2};keepAny.fill(0);
+ mineIds.forEach((ids,m)=>{const keep=keepMine[m];keep.fill(0);
+  let r0=1e9,r1=-1,c0=1e9,c1=-1;for(const i of ids){const r=rows[i],c=cols[i];if(r<r0)r0=r;if(r>r1)r1=r;if(c<c0)c0=c;if(c>c1)c1=c}
+  const W=c1-c0+1,H=r1-r0+1,A=new Uint8Array(W*H);for(const i of ids)if(suit(i))A[(rows[i]-r0)*W+cols[i]-c0]=1;
+  let B=A;
+  if(k>1){const pre=(src,dst)=>{for(let r=0;r<H;r++){let run=0;for(let c=0;c<W;c++){run+=src[r*W+c];dst[(r+1)*(W+1)+c+1]=dst[r*(W+1)+c+1]+run}}};
+   const P=new Int32Array((W+1)*(H+1));pre(A,P);const O=new Uint8Array(W*H);
+   for(let r=0;r+k<=H;r++)for(let c=0;c+k<=W;c++)if(P[(r+k)*(W+1)+c+k]-P[r*(W+1)+c+k]-P[(r+k)*(W+1)+c]+P[r*(W+1)+c]===k*k)O[r*W+c]=1;
+   const Q=new Int32Array((W+1)*(H+1));pre(O,Q);B=new Uint8Array(W*H);
+   for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(!A[r*W+c])continue;const ra=Math.max(0,r-k+1),ca=Math.max(0,c-k+1),rb=Math.min(r,H-k),cb=Math.min(c,W-k);
+    if(rb>=ra&&cb>=ca&&Q[(rb+1)*(W+1)+cb+1]-Q[ra*(W+1)+cb+1]-Q[(rb+1)*(W+1)+ca]+Q[ra*(W+1)+ca]>0)B[r*W+c]=1}}
+  const lab=new Int32Array(W*H),q=new Int32Array(W*H),ok=[0];let nl=0;
+  for(let x=0;x<W*H;x++){if(!B[x]||lab[x])continue;nl++;let qh=0,qt=0;q[qt++]=x;lab[x]=nl;
+   while(qh<qt){const y=q[qh++],r=(y/W)|0,c=y-r*W;
+    if(r>0&&B[y-W]&&!lab[y-W]){lab[y-W]=nl;q[qt++]=y-W}if(r<H-1&&B[y+W]&&!lab[y+W]){lab[y+W]=nl;q[qt++]=y+W}
+    if(c>0&&B[y-1]&&!lab[y-1]){lab[y-1]=nl;q[qt++]=y-1}if(c<W-1&&B[y+1]&&!lab[y+1]){lab[y+1]=nl;q[qt++]=y+1}}
+   ok.push(qt>=minCells?1:0)}
+  for(const i of ids){const x=(rows[i]-r0)*W+cols[i]-c0;if(B[x]&&ok[lab[x]]){keep[i]=1;keepAny[i]=1}}});
+ results=mineIds.map((ids,m)=>summ(ids,keepMine[m]));union=summ(null,keepAny);setViewKind();
+ const ac=Math.ceil(+$('min-parcel').value/D.cellHa-1e-6),aw=Math.round(+$('min-width').value);
+ const info=$('parcel-info');if(info)info.textContent=ac>0?`(${ac} grid cell${ac>1?'s':''} × 0.09 ha = ${fmt(ac*D.cellHa,2)} ha)`:'(no minimum)';
+ const wi=$('width-info');if(wi)wi.textContent=aw>1?`(${aw} grid cells; ${aw} × ${aw} block)`:'(no minimum)';
+ for(const[c,r]of[['use-area','min-parcel'],['use-width','min-width']]){const on=$(c).checked;$(r).closest('.assume-item').classList.toggle('off',!on)}
  if(redraw)updateAll();}
 function setViewKind(){const km=selected<0?null:keepMine[selected],mm=selected<0?null:mineMask[selected];for(let i=0;i<D.count;i++){const k=kindBase[i],kept=km&&mm[i]?km[i]:keepAny[i];kind[i]=(k===1||k===2)&&!kept?5:k}}
 function summ(ids,keep){const c=[0,0,0,0,0,0];const kk=i=>{const k=kindBase[i];return(k===1||k===2)&&keep&&!keep[i]?5:k};
@@ -646,9 +669,13 @@ function renderCrops(suit){if(suit!=null)cropSuit=suit;const rate=+$('inr-usd').
  const w=$('crop-warn'),off=Math.abs(tP-100)>0.05;w.hidden=!off;w.textContent=off?'Percentages add up to '+fmt(tP,1)+'%, not 100%. Areas are calculated as entered.':'';}
 $('inr-usd').oninput=()=>renderCrops();
 $('reset-crops').onclick=()=>{crops=CROPS.map(c=>({...c,auto:c.pv?true:undefined}));$('inr-usd').value=$('inr-usd').defaultValue;buildCrops();renderCrops()};
+for(const id of ['use-area','use-width'])$(id).onchange=()=>{if(ready)applyParcels(true)};
+$('min-width').oninput=e=>{$('width-out').value=Math.round(+e.target.value)*30;if(ready)schedule(()=>applyParcels(true))};
+$('width-out').onchange=e=>{const R=$('min-width');const v=parseFloat(e.target.value);let c=isFinite(v)?Math.ceil(v/30-1e-6):+R.value;c=Math.min(+R.max,Math.max(0,c));R.value=c;R.dispatchEvent(new Event('input'))};
 $('min-parcel').oninput=e=>{$('parcel-out').value=(+e.target.value).toFixed(2);if(ready)schedule(()=>applyParcels(true))};
-$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','min-parcel']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
- const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
+$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','min-parcel','min-width']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
+ const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}
+ for(const id of ['use-area','use-width']){const b=$(id);if(b.checked!==b.defaultChecked){b.checked=b.defaultChecked;b.dispatchEvent(new Event('change'))}}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);syncWeights();calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
