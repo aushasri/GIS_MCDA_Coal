@@ -539,7 +539,6 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
 
 /* ---------- minimum parcel size (cells joined by sides, measured within each mine) ---------- */
 let kindBase,keepMine=[],keepAny,cellAt,minCells=0;
-const ACRE_HA=0.40468564224;
 function parcelCells(){return Math.round(+$('min-parcel').value)}
 function setupParcels(){const g=D.grid;cellAt=new Int32Array(g.w*g.h).fill(-1);for(let i=0;i<D.count;i++)cellAt[rows[i]*g.w+cols[i]]=i;
  kindBase=new Uint8Array(D.count);keepAny=new Uint8Array(D.count);keepMine=mineIds.map(()=>new Uint8Array(D.count));}
@@ -552,7 +551,7 @@ function applyParcels(redraw){minCells=parcelCells();const g=D.grid,w=g.w,h=g.h,
      if(j>=0&&memb[j]===tag&&seen[j]!==tag&&suit(j)){seen[j]=tag;q[qt++]=j}}}
    if(qt>=minCells)for(let x=0;x<qt;x++){keep[q[x]]=1;keepAny[q[x]]=1}}});
  results=mineIds.map((ids,k)=>summ(ids,keepMine[k]));union=summ(null,keepAny);setViewKind();
- const ha=minCells*D.cellHa,info=$('parcel-info');if(info)info.textContent=minCells?`(${minCells} grid cell${minCells>1?'s':''} × 0.09 ha; ${fmt(ha/ACRE_HA,2)} acres)`:'(no minimum)';
+ const ha=minCells*D.cellHa,info=$('parcel-info');if(info)info.textContent=minCells?`(${minCells} grid cell${minCells>1?'s':''} × 0.09 ha)`:'(no minimum)';
  if(redraw)updateAll();}
 function setViewKind(){const km=selected<0?null:keepMine[selected],mm=selected<0?null:mineMask[selected];for(let i=0;i<D.count;i++){const k=kindBase[i],kept=km&&mm[i]?km[i]:keepAny[i];kind[i]=(k===1||k===2)&&!kept?5:k}}
 function summ(ids,keep){const c=[0,0,0,0,0,0];const kk=i=>{const k=kindBase[i];return(k===1||k===2)&&keep&&!keep[i]?5:k};
