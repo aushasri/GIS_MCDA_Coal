@@ -25,6 +25,7 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 BUILD = os.path.join(ROOT, "build")
 OUT = os.path.join(ROOT, "docs", "index.html")
 OUT_PARAMS = os.path.join(ROOT, "docs", "set-parameters", "index.html")
+OUT_SIDE = os.path.join(ROOT, "docs", "side-panel", "index.html")
 
 
 def has_mines(folder):
@@ -103,6 +104,11 @@ def main():
     os.makedirs(os.path.dirname(OUT_PARAMS), exist_ok=True)
     open(OUT_PARAMS, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='parameters';", 1))
     print(f"Dashboard (Set Parameters version) written to {os.path.relpath(OUT_PARAMS, ROOT)}")
+
+    # Third version: criteria weights and assumptions in a collapsible panel beside the map.
+    os.makedirs(os.path.dirname(OUT_SIDE), exist_ok=True)
+    open(OUT_SIDE, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='sidepanel';", 1))
+    print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
 
 
 if __name__ == "__main__":
