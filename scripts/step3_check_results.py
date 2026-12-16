@@ -74,40 +74,36 @@ kind[unsuitable] = 4
 v = ~unsuitable & ~unclassified
 kind[v] = np.where(score[v] >= 2.5, 2, np.where(score[v] >= 2, 1, 0))
 
-# Minimum parcel size: suitable cells (medium/high) must belong to a group of at least
-# MIN_CELLS cells joined by their sides, measured within each mine; smaller groups become unsuitable.
-MIN_PARCEL_HA = 5.0
+# Minimum parcel width and area, measured within each mine:
+# 1) width: keep suitable (medium/high) cells inside a solid BLOCK x BLOCK square of suitable cells (binary opening);
+# 2) area: remaining cells must form a group of at least MIN_CELLS cells joined by their sides.
+from scipy import ndimage
+# Dashboard default: both restrictions off. Set APPLY_PARCELS=1 to check them switched on.
+APPLY = os.environ.get("APPLY_PARCELS") == "1"
+BLOCK = 3 if APPLY else 0                   # 3 cells = 90 m
+MIN_PARCEL_HA = 5.0 if APPLY else 0.0
 MIN_CELLS = int(np.ceil(MIN_PARCEL_HA / 0.09 - 1e-9))
 col = np.round((N["XC"] - N["XC"].min()) / 30).astype(int)
 row = np.round((N["YC"].max() - N["YC"]) / 30).astype(int)
-where = {(r_, c_): i for i, (r_, c_) in enumerate(zip(row, col))}
 suit = (kind == 1) | (kind == 2)
 
 
 def kept_in(ids):
-    ids = set(ids)
-    keep, seen = set(), set()
-    for s0 in ids:
-        if not suit[s0] or s0 in seen:
-            continue
-        comp, stack = [], [s0]
-        seen.add(s0)
-        while stack:
-            i = stack.pop()
-            comp.append(i)
-            for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                j = where.get((row[i] + dr, col[i] + dc))
-                if j is not None and j in ids and suit[j] and j not in seen:
-                    seen.add(j)
-                    stack.append(j)
-        if len(comp) >= MIN_CELLS:
-            keep.update(comp)
-    return keep
+    ids = np.asarray(ids)
+    s_ = ids[suit[ids]]
+    grid = np.zeros((row.max() + 1, col.max() + 1), bool)
+    grid[row[s_], col[s_]] = True
+    if BLOCK > 1:
+        grid = ndimage.binary_opening(grid, structure=np.ones((BLOCK, BLOCK), bool))
+    lab, _ = ndimage.label(grid)            # default structure = sides only
+    big = np.bincount(lab.ravel()) >= max(MIN_CELLS, 1)
+    big[0] = False
+    return set(s_[big[lab[row[s_], col[s_]]]].tolist())
 
 
 mine_keep = [kept_in(ids) for ids in M["mine_cells"]]
 any_keep = set().union(*mine_keep)
-print(f"Minimum parcel: {MIN_PARCEL_HA} ha = {MIN_CELLS} cells (4-connected, within each mine)")
+print(f"Minimum parcel: width {BLOCK} cells ({BLOCK * 30} m), area {MIN_PARCEL_HA} ha = {MIN_CELLS} cells, within each mine")
 
 
 def view(ids, keep):
