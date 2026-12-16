@@ -163,6 +163,9 @@ display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-s
 .crop-tbl .num-in{width:78px}
 .crop-tbl tr.pv-row td{background:#f6f8fb}
 .crop-tbl tr.tot-row td{border-top:2px solid var(--line);font-weight:700}
+.cm-det>summary{cursor:pointer;list-style:none}.cm-det>summary::-webkit-details-marker{display:none}
+.cm-det>summary h2::before{content:'▸';display:inline-block;width:1.1em;transition:transform .15s}.cm-det[open]>summary h2::before{transform:rotate(90deg)}
+.cm-det>summary:hover h2{text-decoration:underline}.cm-det:not([open])>summary{margin-bottom:0}
 .page-refs{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
 .page-refs summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;width:max-content}
 .page-refs summary:hover{text-decoration:underline}
@@ -305,9 +308,10 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 
 
    <div class="panel" style="margin-top:16px">
-    <div class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></div>
+    <details class="cm-det" id="cm-det"><summary class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></summary>
     <p class="small">Suitable and Unsuitable Areas for Agri-PV</p>
     <div class="cm-grid" id="cm-grid"></div>
+    </details>
    </div>
    <div class="panel" style="margin-top:16px">
     <div class="sec" style="margin-top:0"><h2>FTE Job-years Breakdown</h2></div>
@@ -845,6 +849,7 @@ function route(){const h=location.hash.slice(1)==='reclassification'?'methods':l
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='suitability'&&ready)requestAnimationFrame(()=>{if(!fitted)fit();else draw();drawClassMaps()});}
 addEventListener('hashchange',route);
+$('cm-det').addEventListener('toggle',()=>{if($('cm-det').open)requestAnimationFrame(()=>{cmNeed=true;drawClassMaps()})});
 
 async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
