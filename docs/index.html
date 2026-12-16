@@ -122,7 +122,8 @@ td{font-variant-numeric:tabular-nums}
 .crop-note p{margin:0 0 4px}
 .crop-note ul{margin:0;padding-left:18px}
 .crop-note li{margin:2px 0}
-.assume-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;align-items:stretch}
+.assume-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;align-items:stretch}
+@media(max-width:1250px){.assume-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .assume-item{display:flex;flex-direction:column}
 .assume-item h3{margin-top:14px}
 .assume-item .wc{flex:1;display:flex;flex-direction:column;justify-content:space-between}
@@ -241,6 +242,11 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
       <h3>FTE Job-years Per MW</h3>
       <label class="wc assume"><span class="wl"><span>FTE Job-years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Job-years per MW"></span></span>
       <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
+     </div>
+     <div class="assume-item">
+      <h3>Minimum parcel size</h3>
+      <label class="wc assume"><span class="wl"><span>Minimum Size for Agri-PV Parcels (hectares) <span class="cite" id="parcel-info"></span></span><span class="numwrap"><input type="number" class="num-in" id="parcel-out" min="0" max="24.93" step="0.09" value="0.54" aria-label="Minimum Size for Agri-PV Parcels (hectares)"></span></span>
+      <input id="min-parcel" type="range" min="0" max="277" step="1" value="6" aria-label="Minimum parcel size in grid cells"></label>
      </div>
     </div>
     <h3>Active mining</h3>
@@ -491,9 +497,9 @@ const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,119,187],unsuit:[243,154,85]};
-const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
+const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
-const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
+const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)','Unsuitable (parcel below minimum size)'];
 const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000,windHigh:20,windLow:40};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
@@ -526,14 +532,33 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
   if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
- results=mineIds.map(summ);union=summ(null);
+ kindBase.set(kind);applyParcels(false);
  syncWeights();
  updateAll();}
 
-function summ(ids){const c=[0,0,0,0,0];
- if(ids)for(const i of ids)c[kind[i]]++;else for(let i=0;i<D.count;i++)c[kind[i]]++;
+
+/* ---------- minimum parcel size (cells joined by sides, measured within each mine) ---------- */
+let kindBase,keepMine=[],keepAny,cellAt,minCells=0;
+const ACRE_HA=0.40468564224;
+function parcelCells(){return Math.round(+$('min-parcel').value)}
+function setupParcels(){const g=D.grid;cellAt=new Int32Array(g.w*g.h).fill(-1);for(let i=0;i<D.count;i++)cellAt[rows[i]*g.w+cols[i]]=i;
+ kindBase=new Uint8Array(D.count);keepAny=new Uint8Array(D.count);keepMine=mineIds.map(()=>new Uint8Array(D.count));}
+function applyParcels(redraw){minCells=parcelCells();const g=D.grid,w=g.w,h=g.h,n=D.count,suit=i=>{const k=kindBase[i];return k===1||k===2};
+ const memb=new Int32Array(n),seen=new Int32Array(n),q=new Int32Array(n);keepAny.fill(0);
+ mineIds.forEach((ids,k)=>{const tag=k+1,keep=keepMine[k];keep.fill(0);for(const i of ids)memb[i]=tag;
+  for(const s0 of ids){if(!suit(s0)||seen[s0]===tag)continue;let qh=0,qt=0;q[qt++]=s0;seen[s0]=tag;
+   while(qh<qt){const i=q[qh++],r=rows[i],c=cols[i];
+    for(const[nr,nc]of[[r-1,c],[r+1,c],[r,c-1],[r,c+1]]){if(nr<0||nc<0||nr>=h||nc>=w)continue;const j=cellAt[nr*w+nc];
+     if(j>=0&&memb[j]===tag&&seen[j]!==tag&&suit(j)){seen[j]=tag;q[qt++]=j}}}
+   if(qt>=minCells)for(let x=0;x<qt;x++){keep[q[x]]=1;keepAny[q[x]]=1}}});
+ results=mineIds.map((ids,k)=>summ(ids,keepMine[k]));union=summ(null,keepAny);setViewKind();
+ const ha=minCells*D.cellHa,info=$('parcel-info');if(info)info.textContent=minCells?`(${minCells} grid cell${minCells>1?'s':''} × 0.09 ha; ${fmt(ha/ACRE_HA,2)} acres)`:'(no minimum)';
+ if(redraw)updateAll();}
+function setViewKind(){const km=selected<0?null:keepMine[selected],mm=selected<0?null:mineMask[selected];for(let i=0;i<D.count;i++){const k=kindBase[i],kept=km&&mm[i]?km[i]:keepAny[i];kind[i]=(k===1||k===2)&&!kept?5:k}}
+function summ(ids,keep){const c=[0,0,0,0,0,0];const kk=i=>{const k=kindBase[i];return(k===1||k===2)&&keep&&!keep[i]?5:k};
+ if(ids)for(const i of ids)c[kk(i)]++;else for(let i=0;i<D.count;i++)c[kk(i)]++;
  const N=ids?ids.length:D.count,h=D.cellHa,t=N*h;
- return{N,c,total:t,valid:(c[0]+c[1]+c[2])*h,low:c[0]*h,medium:c[1]*h,high:c[2]*h,unknown:c[3]*h,excluded:c[4]*h};}
+ return{N,c,total:t,valid:(c[0]+c[1]+c[2])*h,low:c[0]*h,medium:c[1]*h,high:c[2]*h,unknown:c[3]*h,excluded:(c[4]+c[5])*h,small:c[5]*h};}
 const pct=(a,t)=>t?100*a/t:0;
 const dens=()=>+$('density').value;
 const jobsPMW=()=>+$('job-years').value;
@@ -621,13 +646,15 @@ function renderCrops(suit){if(suit!=null)cropSuit=suit;const rate=+$('inr-usd').
  const w=$('crop-warn'),off=Math.abs(tP-100)>0.05;w.hidden=!off;w.textContent=off?'Percentages add up to '+fmt(tP,1)+'%, not 100%. Areas are calculated as entered.':'';}
 $('inr-usd').oninput=()=>renderCrops();
 $('reset-crops').onclick=()=>{crops=CROPS.map(c=>({...c,auto:c.pv?true:undefined}));$('inr-usd').value=$('inr-usd').defaultValue;buildCrops();renderCrops()};
-$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
+$('min-parcel').oninput=e=>{$('parcel-out').value=(+e.target.value*D.cellHa).toFixed(2);if(ready)schedule(()=>applyParcels(true))};
+$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','min-parcel']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);syncWeights();calculate()};
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
-for(const[n,r]of[['dens-out','density'],['water-out','mine-water'],['jobs-out','job-years']]){
- $(n).onchange=e=>{const R=$(r);let v=parseFloat(e.target.value);if(!isFinite(v))v=+R.value;v=Math.min(+R.max,Math.max(+R.min,v));R.value=v;R.dispatchEvent(new Event('input'));e.target.value=n==='dens-out'?v.toFixed(2):n==='jobs-out'?v.toFixed(2):v;};}
+for(const[n,r]of[['dens-out','density'],['water-out','mine-water'],['jobs-out','job-years'],['parcel-out','min-parcel']]){
+ if(n==='parcel-out'){$(n).onchange=e=>{const R=$('min-parcel');let v=parseFloat(e.target.value);let c=isFinite(v)?Math.ceil(v/D.cellHa-1e-6):+R.value;c=Math.min(+R.max,Math.max(0,c));R.value=c;R.dispatchEvent(new Event('input'))};continue}
+ $(n).onchange=e=>{const R=$(r);let v=parseFloat(e.target.value);if(!isFinite(v))v=+R.value;v=Math.min(+R.max,Math.max(+R.min,v));R.value=v;R.dispatchEvent(new Event('input'));e.target.value=n==='dens-out'?v.toFixed(2):n==='jobs-out'||n==='parcel-out'?v.toFixed(2):v;};}
 $('job-years').oninput=e=>{$('jobs-out').value=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
 function applyMineWater(){const j=D.criteria.findIndex(c=>c.key==='minewater');if(j<0)return;raw[j].fill(+$('mine-water').value);reclass(j)}
 $('mine-water').oninput=e=>{$('water-out').value=+e.target.value;applyMineWater();calculate()};
@@ -709,7 +736,7 @@ function inspect(i){inspected=i;const g=D.grid,x=g.X0+(g.c0+cols[i]+.5)*30,y=g.Y
  const rv=D.criteria.map((c,j)=>{const v=raw[j][i];let t;if(!Number.isFinite(v))t='NoData';else if(c.type==='category'){const cat=c.categories.find(x=>x.code===v);t=cat?cat.name:'code '+v}else t=fmt(v,c.key==='ghi'?3:c.key==='slope'?2:1)+' '+c.unit;
   const s=S[i*K+j];return `<tr><td>${esc(c.label)}</td><td style="text-align:left">${esc(t)}</td><td>${s===0?'unscored':s===4?'unsuitable':s}</td><td>${weights[j]?'':'<small>weight 0</small>'}</td></tr>`}).join('');
  el.innerHTML=`<b>Cell at UTM 45N ${fmt(x,0)} E, ${fmt(y,0)} N${ll?` (${ll[1].toFixed(4)}°N, ${ll[0].toFixed(4)}°E)`:''}</b> · ${esc(ms)} · <b>${CLSNAME[kind[i]]}</b>${kind[i]<3?' · score '+score[i].toFixed(3):''}<div class="scroll"><table style="max-width:720px"><tr><th>Criterion</th><th style="text-align:left">Raw value</th><th>Score</th><th></th></tr>${rv}</table></div>`;}
-function selectMine(i){selected=i;$('mine-sel').value=i;needPixels=true;cmNeed=true;drawClassMaps();updateSummary();renderTable();renderReclassStatus();fit()}
+function selectMine(i){selected=i;$('mine-sel').value=i;setViewKind();needPixels=true;cmNeed=true;drawClassMaps();updateSummary();renderTable();renderReclassStatus();fit()}
 $('mine-sel').onchange=e=>selectMine(+e.target.value);
 $('layer-sel').onchange=()=>{needPixels=true;draw()};
 ['show-outlines','show-names'].forEach(id=>$(id).onchange=()=>{draw();drawClassMaps()});
@@ -717,7 +744,7 @@ $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1
 new ResizeObserver(()=>draw()).observe(canvas);
 
 /* ---------- class maps ---------- */
-const CM=[{name:'Suitable',desc:'High and Medium Suitability',kinds:[1,2],col:COL.suit},{name:'Unsuitable',desc:'Low Suitability and Excluded Land',kinds:[4,0,3],col:COL.unsuit}];
+const CM=[{name:'Suitable',desc:'High and Medium Suitability',kinds:[1,2],col:COL.suit},{name:'Unsuitable',desc:'Low Suitability and Excluded Land',kinds:[4,0,3,5],col:COL.unsuit}];
 let cmOff=[],cmNeed=true;
 function buildClassMaps(){$('cm-grid').innerHTML=CM.map((m,q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${m.col})"></span>${m.name} <span class="paren">(${m.desc})</span></h3><strong id="cm-a-${q}">—</strong></div><canvas id="cm-${q}" aria-label="${m.name} map"></canvas></div>`).join('');
  CM.forEach((m,q)=>{const o=document.createElement('canvas');o.width=D.disp.w;o.height=D.disp.h;cmOff.push(o);
@@ -757,7 +784,7 @@ async function init(){try{
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(()=>100/K);catScores=defaultCats();
- setupMap();buildClassMaps();buildWeights();buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
+ setupParcels();setupMap();buildClassMaps();buildWeights();buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>
