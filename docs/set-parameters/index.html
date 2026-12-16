@@ -148,6 +148,9 @@ td{font-variant-numeric:tabular-nums}
  body.params #copy-csv{font-size:12px;padding:6px 8px}
  body.params #weights{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}body.params #weights .wl{flex-wrap:wrap;gap:4px}body.params #weights .wl>span:first-child{flex:1 0 100%;font-size:12px}
 }
+.param-box{border:1px solid #c9d8cf;border-radius:10px;padding:4px 20px 20px;margin-top:16px;background:#fbfdfb}
+.param-box>.sec:first-child{margin-top:14px}
+@media(max-width:700px){.param-box{padding:2px 12px 14px}}
 .run-all{display:flex;align-items:center;gap:14px;margin:22px 0 4px}
 #run-all{padding:10px 34px;font-weight:700;font-size:15px;background:#0077BB;border-color:#0077BB;color:#fff}
 #run-all:disabled{opacity:.45;cursor:not-allowed}
@@ -655,7 +658,8 @@ function setupParamsLayout(){
  const body=$('param-body'),start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
  let n=start;const nodes=[];while(n){nodes.push(n);if(n===stop)break;n=n.nextElementSibling}
  const aStart=$('reset-a').closest('.sec'),ai=nodes.indexOf(aStart);
- nodes.slice(ai).forEach(x=>body.appendChild(x));nodes.slice(0,ai).forEach(x=>body.appendChild(x));$('run-w').hidden=true;$('w-status').hidden=true;
+ const boxA=document.createElement('div'),boxW=document.createElement('div');boxA.className=boxW.className='param-box';body.append(boxA,boxW);
+ nodes.slice(ai).forEach(x=>boxA.appendChild(x));nodes.slice(0,ai).forEach(x=>boxW.appendChild(x));boxW.appendChild(sec.querySelector('.run-all'));$('run-w').hidden=true;$('w-status').hidden=true;
  const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
@@ -850,7 +854,7 @@ function route(){const h=location.hash.slice(1)==='reclassification'?'methods':l
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='suitability'&&ready)requestAnimationFrame(()=>{if(!fitted)fit();else draw();drawClassMaps()});}
 addEventListener('hashchange',route);
-$('cm-det').addEventListener('toggle',()=>{if($('cm-det').open)requestAnimationFrame(()=>{cmNeed=true;drawClassMaps()})});
+$('cm-det').tagName==='DETAILS'&&$('cm-det').addEventListener('toggle',()=>{if($('cm-det').open)requestAnimationFrame(()=>{cmNeed=true;drawClassMaps()})});
 
 async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
@@ -862,7 +866,8 @@ async function init(){try{
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(()=>100/K);catScores=defaultCats();
- setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();buildWeights();buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
+ setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();
+else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>
