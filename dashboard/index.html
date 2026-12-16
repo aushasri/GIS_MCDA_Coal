@@ -151,6 +151,7 @@ td{font-variant-numeric:tabular-nums}
 .param-box{border:1px solid #c9d8cf;border-radius:10px;padding:4px 20px 20px;margin-top:16px;background:#fbfdfb}
 .param-box>.sec:first-child{margin-top:14px}
 @media(max-width:700px){.param-box{padding:2px 12px 14px}}
+.next-page{margin:28px 0 4px}.next-btn{display:inline-block;padding:10px 24px;border-radius:8px;background:#0077BB;color:#fff;font-weight:700;font-size:15px;text-decoration:none}.next-btn:hover{background:#00609a}
 .run-all{display:flex;align-items:center;gap:14px;margin:22px 0 4px}
 #run-all{padding:10px 34px;font-weight:700;font-size:15px;background:#0077BB;border-color:#0077BB;color:#fff}
 #run-all:disabled{opacity:.45;cursor:not-allowed}
@@ -649,6 +650,10 @@ function setWeight(j,p,fromSlider){wDraft[j]=Math.min(100,Math.max(0,p));if(!fro
 function syncWeights(){if(!wDraft)wDraft=weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=w;$('wp-'+k).value=w.toFixed(2)});wState()}
 function setupParamsLayout(){
  document.body.classList.add('params');
+ const mp=[...document.querySelectorAll('#view-methods p')].find(x=>x.textContent.includes('In the Results tab, users can change the criteria weights'));
+ if(mp)mp.innerHTML=mp.innerHTML.replace('In the Results tab, users can change the criteria weights','In the Set Parameters tab, users can change the criteria weights');
+ [['introduction','#methods','Methods'],['methods','#parameters','Set Parameters']].forEach(([v,h,t])=>{const r=document.querySelector('#view-'+v+' .page-refs'),d=document.createElement('div');d.className='next-page';d.innerHTML='<a class="next-btn" href="'+h+'">'+t+' →</a>';r.before(d)});
+ addEventListener('hashchange',()=>scrollTo(0,0));
  const res=$('nav-results')||document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('beforebegin','<a href="#parameters">Set Parameters</a>\n ');
  VIEWS.splice(VIEWS.indexOf('suitability'),0,'parameters');
  const sec=document.createElement('section');sec.id='view-parameters';sec.hidden=true;
