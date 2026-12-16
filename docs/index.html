@@ -661,7 +661,6 @@ let fitted=false;function fit(){if(typeof hidePop==='function')hidePop();const W
  const s=Math.min(W/(x1-x0),H/(y1-y0));view={s,tx:(W-(x1-x0)*s)/2-x0*s,ty:(H-(y1-y0)*s)/2-y0*s};draw();}
 function hidePop(){if(popMines){popMines=null;$('mine-pop').hidden=true}}
 function zoom(f,cx=canvas.clientWidth/2,cy=canvas.clientHeight/2){hidePop();view.tx=cx-(cx-view.tx)*f;view.ty=cy-(cy-view.ty)*f;view.s*=f;draw()}
-canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const ptrs=new Map();let drag=null,pinch=null;
 let popMines=null,popAt=null;
 function minesAt(gx,gy){return D.mines.map((m,k)=>{let inside=false;for(const r of m.drings){for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>gy)!==(yb>gy)&&gx<(xb-xa)*(gy-ya)/(yb-ya)+xa)inside=!inside}}return inside?k:-1}).filter(k=>k>=0)}
@@ -681,8 +680,7 @@ canvas.onpointerdown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  drag={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty,moved:false,touch:e.pointerType==='touch'};
  if(!drag.touch){canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'}};
 canvas.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&ptrs.size===2){e.preventDefault();const st=pinchState(),r=canvas.getBoundingClientRect(),f=st.d/pinch.d,cx=pinch.mx-r.left,cy=pinch.my-r.top;
-  hidePop();view.s=pinch.s*f;view.tx=cx-(cx-pinch.tx)*f+(st.mx-pinch.mx);view.ty=cy-(cy-pinch.ty)*f+(st.my-pinch.my);draw();return}
+ if(pinch&&ptrs.size===2){e.preventDefault();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>(drag.touch?10:3))drag.moved=true;
  if(!drag.touch&&drag.moved){hidePop();view.tx=drag.tx+dx;view.ty=drag.ty+dy;draw()}};
 function endPtr(e,tap){ptrs.delete(e.pointerId);canvas.style.cursor='grab';
