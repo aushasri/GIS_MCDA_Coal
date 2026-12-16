@@ -646,12 +646,12 @@ function setupParamsLayout(){
  const res=$('nav-results')||document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('beforebegin','<a href="#parameters">Set Parameters</a>\n ');
  VIEWS.splice(VIEWS.indexOf('suitability'),0,'parameters');
  const sec=document.createElement('section');sec.id='view-parameters';sec.hidden=true;
- sec.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2>Set Parameters</h2></div><div id="param-body"></div><div class="run-all"><button id="run-all">Run</button></div><p class="small">Criteria weights must add up to 100% to run the model.</p></div>';
+ sec.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2>Set Parameters</h2></div><div id="param-body"></div><div class="run-all"><button id="run-all">Run</button></div></div>';
  $('view-suitability').before(sec);
  const body=$('param-body'),start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
  let n=start;const nodes=[];while(n){nodes.push(n);if(n===stop)break;n=n.nextElementSibling}
- nodes.forEach(x=>body.appendChild(x));
- document.querySelectorAll('#param-body .w-note').forEach(x=>x.remove());$('run-w').hidden=true;$('w-status').hidden=true;
+ const aStart=$('reset-a').closest('.sec'),ai=nodes.indexOf(aStart);
+ nodes.slice(ai).forEach(x=>body.appendChild(x));nodes.slice(0,ai).forEach(x=>body.appendChild(x));$('run-w').hidden=true;$('w-status').hidden=true;
  const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
