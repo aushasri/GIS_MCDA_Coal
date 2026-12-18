@@ -718,6 +718,7 @@ function setupParamsLayout(){
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};
+ $('reset-w').textContent='Reset';
  $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();location.hash='#suitability';scrollTo(0,0)};}
 function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
  $('w-total').textContent='Total: '+fmt(t,WHOLE?0:2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
