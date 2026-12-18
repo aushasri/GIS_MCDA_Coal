@@ -183,6 +183,15 @@ td{font-variant-numeric:tabular-nums}
  .side-layout .stat strong{margin:3px 0 0;line-height:1.2}.side-layout .stat strong b{font-size:17px}.side-layout .stat strong .u{display:block;margin:0;font-size:11px}
  body.sidepanel #weights{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}body.sidepanel #weights .wl{flex-wrap:wrap;gap:4px}body.sidepanel #weights .wl>span:first-child{flex:1 0 100%;font-size:12px}
 }
+.sidepanel .param-top .param-box{padding:2px 18px 14px;margin-top:12px}.sidepanel .param-top>.param-box:first-child{margin-top:0}
+.sidepanel .param-top .sec{margin:10px 0 4px}.sidepanel .param-top .sec h2{font-size:18px}
+.sidepanel .param-top .assume-item h3{margin:4px 0 6px;font-size:14px}.sidepanel .param-top .assume-row{gap:8px 22px}
+.sidepanel .param-top p.small{margin:0 0 2px}
+@media(min-width:1300px){.sidepanel .param-top .assume-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 18px}.sidepanel .param-top .assume-item .wl>span:first-child{min-width:0}.sidepanel .param-top .assume-item .cite{white-space:normal}.sidepanel .param-top .assume-item .num-in{width:62px}}
+@media(min-width:901px){.sidepanel .param-top #weights{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 18px}.sidepanel .param-top #weights .wc{margin:6px 0}.sidepanel .param-top #weights .wl{flex-wrap:wrap;gap:2px 6px;align-items:flex-end;min-height:44px}.sidepanel .param-top #weights .wl>span:first-child{flex:1 0 100%}}
+@media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
+.run-bar .run-all{flex-direction:row;align-items:center;margin:0}.run-bar .w-note{margin:0}
 .run-all{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:22px 0 4px}
 #run-equal{padding:8px 18px;font-weight:700;font-size:14px;background:#fff;border:1px solid #0077BB;color:#0077BB}#run-equal:hover{background:#eef6fb}
 #run-all{padding:10px 34px;font-weight:700;font-size:15px;background:#0077BB;border-color:#0077BB;color:#fff}
@@ -697,6 +706,8 @@ function setupSidePanelLayout(){
  const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
+ const am=$('use-active').closest('label'),amh=am.previousElementSibling,ami=document.createElement('div');ami.className='assume-item';ami.append(amh,am);boxA.querySelector('.assume-row').appendChild(ami);
+ const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(ra,$('w-total'),boxW.querySelector('.w-note'));boxW.querySelector('.w-run').hidden=true;
  const toMap=()=>requestAnimationFrame(()=>selSec.scrollIntoView({behavior:'smooth',block:'start'}));
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();toMap()};
  $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();toMap()};}
