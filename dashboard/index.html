@@ -182,7 +182,8 @@ td{font-variant-numeric:tabular-nums}
  .side-layout .stat strong{margin:3px 0 0;line-height:1.2}.side-layout .stat strong b{font-size:17px}.side-layout .stat strong .u{display:block;margin:0;font-size:11px}
  body.sidepanel #weights{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}body.sidepanel #weights .wl{flex-wrap:wrap;gap:4px}body.sidepanel #weights .wl>span:first-child{flex:1 0 100%;font-size:12px}
 }
-.run-all{display:flex;align-items:center;gap:14px;margin:22px 0 4px}
+.run-all{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:22px 0 4px}
+#run-equal{padding:8px 18px;font-weight:700;font-size:14px;background:#fff;border:1px solid #0077BB;color:#0077BB}#run-equal:hover{background:#eef6fb}
 #run-all{padding:10px 34px;font-weight:700;font-size:15px;background:#0077BB;border-color:#0077BB;color:#fff}
 #run-all:disabled{opacity:.45;cursor:not-allowed}
 #run-total{font-weight:700}#run-total.w-bad{color:#b4501e}
@@ -706,7 +707,7 @@ function setupParamsLayout(){
  const res=$('nav-results')||document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('beforebegin','<a href="#parameters">Set Parameters</a>\n ');
  VIEWS.splice(VIEWS.indexOf('suitability'),0,'parameters');
  const sec=document.createElement('section');sec.id='view-parameters';sec.hidden=true;
- sec.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2>Set Parameters</h2></div><div id="param-body"></div><div class="run-all"><button id="run-all">Run</button></div></div>';
+ sec.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2>Set Parameters</h2></div><div id="param-body"></div><div class="run-all"><button id="run-all">Run</button><button id="run-equal">Run by Equal Weights</button></div></div>';
  $('view-suitability').before(sec);
  const body=$('param-body'),start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
  let n=start;const nodes=[];while(n){nodes.push(n);if(n===stop)break;n=n.nextElementSibling}
@@ -716,7 +717,8 @@ function setupParamsLayout(){
  const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
- $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};}
+ $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};
+ $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();location.hash='#suitability';scrollTo(0,0)};}
 function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
  $('w-total').textContent='Total: '+fmt(t,WHOLE?0:2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
  $('w-status').textContent=!ok?'':changed?'Press Run to update the results.':'Results are up to date.';}
