@@ -148,6 +148,7 @@ td{font-variant-numeric:tabular-nums}
  body.params #copy-csv{font-size:12px;padding:6px 8px}
  body.params #weights{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}body.params #weights .wl{flex-wrap:wrap;gap:4px}body.params #weights .wl>span:first-child{flex:1 0 100%;font-size:12px}
 }
+.param-top>.param-box:first-child{margin-top:0}
 .param-box{border:1px solid #c9d8cf;border-radius:10px;padding:4px 20px 20px;margin-top:16px;background:#fbfdfb}
 .param-box>.sec:first-child{margin-top:14px}
 @media(max-width:700px){.param-box{padding:2px 12px 14px}}
@@ -676,7 +677,7 @@ $('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipbo
 /* ---------- weights & rules UI ---------- */
 /* Weights are edited as a draft (one at a time, no automatic rescaling); Run applies them once they total 100%. */
 let wDraft=null;
-const WHOLE=LAYOUT==='parameters'; // Set Parameters version: whole-number weights, boxes start blank (equal weights)
+const WHOLE=LAYOUT==='parameters'||LAYOUT==='sidepanel'; // Set Parameters and side panel versions: whole-number weights, boxes start blank (equal weights)
 const wBlank=()=>D.criteria.map(()=>NaN);
 const wTotal=()=>wDraft.reduce((a,w)=>a+(isFinite(w)?w:0),0),wOK=()=>WHOLE?wDraft.every(isFinite)&&wTotal()===100:Math.abs(wTotal()-100)<0.05;
 const wFmt=w=>!isFinite(w)?'':WHOLE?String(w):w.toFixed(2);
@@ -687,17 +688,18 @@ function setupSidePanelLayout(){
  const start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
  let n=start;const nodes=[];while(n){nodes.push(n);if(n===stop)break;n=n.nextElementSibling}
  const ai=nodes.indexOf($('reset-a').closest('.sec'));
- const side=document.createElement('aside');side.className='side-panel';side.id='side-panel';
- side.innerHTML='<button class="side-toggle" id="side-toggle" aria-expanded="true" aria-controls="side-body"><span class="side-arrow">◂</span><span class="side-label">Parameters</span></button><div class="side-body" id="side-body"></div>';
- const sb=side.querySelector('#side-body'),boxA=document.createElement('div'),boxW=document.createElement('div');boxA.className=boxW.className='param-box';sb.append(boxA,boxW);
+ const top=document.createElement('div');top.className='param-top';
+ const boxA=document.createElement('div'),boxW=document.createElement('div');boxA.className=boxW.className='param-box';top.append(boxA,boxW);
  nodes.slice(ai).forEach(x=>boxA.appendChild(x));nodes.slice(0,ai).forEach(x=>boxW.appendChild(x));
- const grid=document.createElement('div');grid.className='side-layout';const mcol=document.createElement('div');mcol.className='map-col';
+ const ra=document.createElement('div');ra.className='run-all';ra.innerHTML='<button id="run-all">Run</button><button id="run-equal">Run by Equal Weights</button>';boxW.appendChild(ra);
+ const selSec=$('mine-sel').closest('.sec');selSec.before(top);selSec.style.marginTop='22px';
+ $('run-w').hidden=true;$('w-status').hidden=true;$('reset-w').textContent='Reset';
+ const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
- stats.before(grid);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
- grid.append(side,mcol,stats);
- const setOpen=o=>{grid.classList.toggle('side-closed',!o);$('side-toggle').setAttribute('aria-expanded',o);$('side-toggle').title=o?'Hide parameters':'Show parameters'};
- $('side-toggle').onclick=()=>{setOpen(grid.classList.contains('side-closed'));requestAnimationFrame(()=>requestAnimationFrame(()=>fit()))};
- if(matchMedia('(max-width:700px)').matches)setOpen(false);}
+ stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
+ const toMap=()=>requestAnimationFrame(()=>selSec.scrollIntoView({behavior:'smooth',block:'start'}));
+ $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();toMap()};
+ $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();toMap()};}
 function setupParamsLayout(){
  document.body.classList.add('params');
  const mp=[...document.querySelectorAll('#view-methods p')].find(x=>x.textContent.includes('In the Results tab, users can change the criteria weights'));
