@@ -675,9 +675,12 @@ $('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipbo
 /* ---------- weights & rules UI ---------- */
 /* Weights are edited as a draft (one at a time, no automatic rescaling); Run applies them once they total 100%. */
 let wDraft=null;
-const wTotal=()=>wDraft.reduce((a,w)=>a+w,0),wOK=()=>Math.abs(wTotal()-100)<0.05;
-function setWeight(j,p,fromSlider){wDraft[j]=Math.min(100,Math.max(0,p));if(!fromSlider)$('w-'+j).value=wDraft[j];$('wp-'+j).value=wDraft[j].toFixed(2);wState()}
-function syncWeights(){if(!wDraft)wDraft=weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=w;$('wp-'+k).value=w.toFixed(2)});wState()}
+const WHOLE=LAYOUT==='parameters'; // Set Parameters version: whole-number weights, boxes start blank (equal weights)
+const wBlank=()=>D.criteria.map(()=>NaN);
+const wTotal=()=>wDraft.reduce((a,w)=>a+(isFinite(w)?w:0),0),wOK=()=>WHOLE?wDraft.every(isFinite)&&wTotal()===100:Math.abs(wTotal()-100)<0.05;
+const wFmt=w=>!isFinite(w)?'':WHOLE?String(w):w.toFixed(2);
+function setWeight(j,p,fromSlider){wDraft[j]=isFinite(p)?Math.min(100,Math.max(0,WHOLE?Math.round(p):p)):NaN;if(!fromSlider)$('w-'+j).value=isFinite(wDraft[j])?wDraft[j]:0;$('wp-'+j).value=wFmt(wDraft[j]);wState()}
+function syncWeights(){if(!wDraft)wDraft=WHOLE?wBlank():weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=isFinite(w)?w:0;$('wp-'+k).value=wFmt(w)});wState()}
 function setupSidePanelLayout(){
  document.body.classList.add('sidepanel');
  const start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
@@ -715,11 +718,11 @@ function setupParamsLayout(){
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};}
 function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
- $('w-total').textContent='Total: '+fmt(t,2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
+ $('w-total').textContent='Total: '+fmt(t,WHOLE?0:2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
  $('w-status').textContent=!ok?'':changed?'Press Run to update the results.':'Results are up to date.';}
 function runWeights(){if(!wOK())return;const t=wTotal();weights=wDraft.map(w=>w*100/t);wDraft=weights.slice();syncWeights();calculate()}
-function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><span class="numwrap"><input type="number" class="num-in" id="wp-${j}" min="0" max="100" step="0.01" aria-label="${esc(c.label)} weight (%)">%</span></span><input id="w-${j}" type="range" min="0" max="100" step="0.01" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
- D.criteria.forEach((c,j)=>{$('w-'+j).oninput=e=>setWeight(j,+e.target.value,true);$('wp-'+j).onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setWeight(j,v);else syncWeights()}});syncWeights();}
+function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><span class="numwrap"><input type="number" class="num-in" id="wp-${j}" min="0" max="100" step="${WHOLE?1:0.01}"${WHOLE?' inputmode="numeric" placeholder=""':''} aria-label="${esc(c.label)} weight (%)">%</span></span><input id="w-${j}" type="range" min="0" max="100" step="${WHOLE?1:0.01}" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
+ D.criteria.forEach((c,j)=>{$('w-'+j).oninput=e=>setWeight(j,+e.target.value,true);$('wp-'+j).onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setWeight(j,v);else if(WHOLE&&e.target.value.trim()==='')setWeight(j,NaN);else syncWeights()};if(WHOLE)$('wp-'+j).onkeydown=e=>{if(['.',',','e','E','+','-'].includes(e.key))e.preventDefault()}});syncWeights();}
 let timer;function schedule(f){clearTimeout(timer);timer=setTimeout(f,40)}
 
 const NUM=[
@@ -780,7 +783,7 @@ $('min-parcel').oninput=e=>{$('parcel-out').value=(+e.target.value).toFixed(2);i
 $('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','min-parcel','min-width']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}
  for(const id of ['use-area','use-width']){const b=$(id);if(b.checked!==b.defaultChecked){b.checked=b.defaultChecked;b.dispatchEvent(new Event('change'))}}};
-$('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=weights.slice();syncWeights();calculate()};
+$('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=WHOLE?wBlank():weights.slice();syncWeights();calculate()};
 $('run-w').onclick=runWeights;
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
