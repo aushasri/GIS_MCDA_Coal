@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
-.stat.suit{border-top-color:#0077BB}.stat.unsuit{border-top-color:#F39A55}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
+.stat.suit{border-top-color:#0077BB}.stat.cult{grid-column:1/-1}.stat.unsuit{border-top-color:#F39A55}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
 .stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
 .stat strong{margin:10px 0 4px}
@@ -334,7 +334,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
     <div class="stats">
      <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV <span class="paren">(High and Medium Suitability)</span></h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
      <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV <span class="paren">(Low Suitability and Excluded Land)</span></h3><strong id="uns-a">—</strong></div>
-     
+     <div class="stat suit cult" id="cult-box" hidden><h3 class="stat-h">Area of cultivated land <span class="paren" id="cult-p"></span></h3><strong id="cult-a">—</strong></div>
     </div>
     <div class="sec"><h2>Criteria Weights</h2><button id="reset-w">Reset equal weights</button></div>
     <p class="small">Adjust the relative weights for criteria based on importance. </p>
@@ -917,7 +917,7 @@ function finCrops(){if(!FM||!$('crop-tbl'))return;const rate=+$('inr-usd').value
   rows+=`<tr><td><b>${esc(c.name)}</b></td><td class="why">${[c.why,fmtX(FMG('Crops!Q'+q)),fmtX(FMG('Water!F'+(5+i)))].filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}</td><td>${esc(fmtX(FMG('Crops!D'+q)))}</td><td>${esc(fmtX(FMG('Crops!E'+q)))}</td><td class="num">${inp('Dashboard!D'+r,true)}</td><td class="num">${fmt((+FMG('Dashboard!E'+r)||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F'+r)||0)}</td>`+
    `<td class="num">${inp('Crops!I'+q)}</td><td class="num">${inp('Crops!J'+q,true)}</td><td class="num">${inp('Crops!L'+q)}</td><td class="num">${inp('Water!B'+(5+i))}</td><td class="num">${fmt(+FMG('Water!D'+(5+i))||0,0)}</td><td class="num">${fmt(+FMG('Water!E'+(5+i))||0,0)}</td><td class="num">${fmt(+FMG('Crops!N'+q)||0,1)}</td><td class="num">₹${fmt(inr,0)}</td><td class="num">${rate?'$'+fmt(inr/rate,0):'—'}</td></tr>`});
  $('crop-tbl').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows+`<tr class="tot-row"><td><b>Total</b></td><td></td><td></td><td></td><td></td><td class="num">${fmt((+FMG('Dashboard!E64')||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F64')||0)}</td><td></td><td></td><td></td><td></td><td class="num">${fmt(+FMG('Water!D16')||0,0)}</td><td class="num">${fmt(+FMG('Water!E16')||0,0)}</td><td class="num">${fmt(+FMG('Crops!N23')||0,1)}</td><td class="num">₹${fmt(tot,0)}</td><td class="num">${rate?'$'+fmt(tot/rate,0):'—'}</td></tr>`;
- $('crop-area-note').textContent='Cultivated area: '+fmt(+FMG('Dashboard!F64')||0)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';}
+ $('cult-box').hidden=false;$('cult-a').innerHTML='<b>'+fmt(+FMG('Dashboard!F64')||0)+'</b><em class="u">Hectares</em>';$('cult-p').textContent='('+fmt(100*(+FMG('Dashboard!C17')||0),0)+'% of Suitable Land Cultivated)';$('crop-area-note').textContent='Cultivated area: '+fmt(+FMG('Dashboard!F64')||0)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';}
 const FM_HIDE_ROWS={Inputs:[123,124,125,126,127,128,129,130],Dashboard:[12,13,14,16,18,19,20,23,29,35,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
 // the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
 const FM_ROW_POS={}; // optional display order per sheet, e.g. {Dashboard:{16:17.5}}
