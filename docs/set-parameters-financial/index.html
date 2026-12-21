@@ -196,7 +196,7 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.param-box.fin-param{padding-top:14px}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
@@ -916,7 +916,7 @@ function finSync(){if(!FM||!results||!union)return;
  D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
  FM.set('Dashboard!C12',selected<0?FM_ALL:D.mines[selected].name);FM.set('Dashboard!C16',dens());FM.set('Inputs!B14',jobsPMW());
- finDirty=true;if(!$('view-financial').hidden)renderFinTab()}
+ finDirty=true;if(!$('view-financial').hidden||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
 function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  const res=document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('afterend','\n <a href="#financial">Financial Results</a>');VIEWS.push('financial');
  const sec=document.createElement('section');sec.id='view-financial';sec.hidden=true;$('view-suitability').after(sec);
@@ -934,11 +934,20 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   <div class="panel"><details class="page-refs fin-inputs"><summary>All model inputs</summary><p class="small" id="fin-in-note"></p><div class="fin-scroll"><table class="fin-tbl" id="fin-in"></table></div></details></div>`;
  const ms=$('fin-mine');ms.innerHTML=$('mine-sel').innerHTML;ms.onchange=e=>selectMine(+e.target.value);
  $('fin-reset').onclick=()=>{FM.reset();finSync();renderFinTab()};
- sec.addEventListener('change',e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;let v=el.value;
+ const onEdit=e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;let v=el.value;
   if(el.tagName==='INPUT'){v=parseFloat(v);if(!isFinite(v)){renderFinTab();return}if(el.dataset.pct)v/=100;}else if(/^-?\d+(\.\d+)?$/.test(v)&&typeof FM.raw(k)==='number')v=+v;
-  FM.set(k,v);renderFinTab()});
- addEventListener('hashchange',()=>{if(location.hash==='#financial'&&finDirty)renderFinTab()});}
-const FM_HIDE_ROWS={Dashboard:[61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Ginger, Lettuce and Potato are not offered in the dashboard (left at "No")
+  FM.set(k,v);renderFinTab()};
+ sec.addEventListener('change',onEdit);
+ /* Set Parameters version: the model's controls and tariff table (its inputs) go on the Set Parameters tab */
+ if(LAYOUT==='parameters'&&$('param-body')){const box=document.createElement('div');box.className='param-box fin-param';box.addEventListener('change',onEdit);$('param-body').appendChild(box);
+  const ids=['fin-ctl-h','fin-ctl','fin-tar-h','fin-tar'];ids.forEach(id=>{const el=$(id),n=el.classList.contains('fin-bar')?el:el.closest('.fin-scroll');box.appendChild(n)});
+  $('fin-ctl-h').classList.add('fin-bar0');$('fin-crop-h').classList.add('fin-bar0')}
+ addEventListener('hashchange',()=>{if((location.hash==='#financial'||location.hash==='#parameters')&&finDirty)renderFinTab()});}
+const FM_HIDE_ROWS={Dashboard:[12,13,14,16,18,19,20,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
+// the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
+const FM_ROW_POS={}; // optional display order per sheet, e.g. {Dashboard:{16:17.5}}
+// Solar capacity per hectare (row 16) is set in Assumptions; finSync() writes it into Dashboard!C16 for every calculation.
+// Ginger, Lettuce and Potato are not offered in the dashboard (left at "No")
 const finPct=k=>(FM_FMT[k]||'').includes('%');
 /* Cell look: the workbook's fill, font colour and bold; one font size; text aligned by column */
 function finSty(k,align){const st=FM_STY[k]||[],css=[];const[fill,col,b]=st;
@@ -960,7 +969,8 @@ const finCol=n=>n<=26?String.fromCharCode(64+n):'A'+String.fromCharCode(38+n);
 function finGrid(id,sh,r1,r2,cols,opt={}){const head=opt.head||[],edit=opt.edit||(()=>false),hide=FM_HIDE_ROWS[sh]||[],left=new Set([cols[0],...(opt.left||[])]),U=opt.unit,rows=[];
  const dataRows=[];for(let r=r1;r<=r2;r++)if(!head.includes(r))dataRows.push(r);
  const colPct=c=>!U&&dataRows.some(r=>finPct(sh+'!'+c+r)&&typeof FMG(sh+'!'+c+r)==='number');
- for(let r=r1;r<=r2;r++){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
+ const pos=FM_ROW_POS[sh]||{},order=[];for(let r=r1;r<=r2;r++)order.push(r);order.sort((a,b)=>(pos[a]??a)-(pos[b]??b));
+ for(const r of order){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
   const al=c=>left.has(c)?'left':'center';
   if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(colPct(c)&&!/%/.test(h))h+=' (%)';return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')}).join('')}</tr>`);continue}
   const lab=FMG(keys[0]),rest=keys.slice(1).filter(k=>FM.raw(k)!=null||FM.isFormula(k));
