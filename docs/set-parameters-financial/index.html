@@ -307,7 +307,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <!-- SUITABILITY -->
   <section id="view-suitability">
    <div class="panel">
-    <div class="sec" style="margin-top:0"><h2 id="sel-title"><select id="mine-sel" class="title-sel" aria-label="Mine"><option value="-1">Results Total: 11 Mines</option></select></h2><button id="copy-csv">Copy summary as CSV</button></div>
+    <div class="sec" style="margin-top:0"><h2 id="sel-title"><select id="mine-sel" class="title-sel" aria-label="Mine"><option value="-1">Results Total: 11 Mines</option></select></h2><button id="copy-csv">Download areas (Excel)</button></div>
     <div class="stats">
      <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV <span class="paren">(High and Medium Suitability)</span></h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
      <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV <span class="paren">(Low Suitability and Excluded Land)</span></h3><strong id="uns-a">—</strong></div>
@@ -704,11 +704,45 @@ function rowObj(t,name,i){const d=dens();return{i,name,total:t.total,valid:t.val
 function rowHtml(r,isUnion){return `<td>${isUnion?'<b>Union (overlaps once)</b>':`<button data-m="${r.i}">${esc(r.name)}</button>`}</td><td>${fmt(r.total)}</td><td>${fmt(r.valid)}</td><td>${fmt(r.low)}</td><td>${fmt(r.lowP,1)}%</td><td>${fmt(r.medium)}</td><td>${fmt(r.mediumP,1)}%</td><td>${fmt(r.high)}</td><td>${fmt(r.highP,1)}%</td><td>${fmt(r.excluded)}</td><td>${fmt(r.unknown)}</td><td>${fmt(r.mwM,1)}</td><td>${fmt(r.mwH,1)}</td>`;}
 function renderTable(){}
 
-function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %','Medium ha','Medium %','High ha','High %','Unsuitable ha','Unclassified ha','Medium MW','High MW','FTE Job-years'];
- const line=r=>[r.name,r.total,r.valid,r.low,r.lowP,r.medium,r.mediumP,r.high,r.highP,r.excluded,r.unknown,r.mwM,r.mwH,(r.mwM+r.mwH)*jobsPMW()].map((v,k)=>k?(+v).toFixed(4):'"'+v+'"').join(',');
- return [head.join(','),...D.mines.map((m,i)=>line(rowObj(results[i],m.name,i))),line(rowObj(union,'Union (overlaps once)',-1)),
-  `"Weights: ${D.criteria.map((c,j)=>c.label+'='+weights[j]).join('; ')}; density=${dens()} MW/ha; FTE job-years per MW=${jobsPMW()}"`].join('\n');}
-$('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipboard.writeText(csvText());b.textContent='Copied ✓'}catch(e){b.textContent='Copy blocked by browser'}setTimeout(()=>b.textContent='Copy summary as CSV',1800)};
+/* Areas download: a small .xlsx writer (stored ZIP, inline strings) so the page needs no library */
+function xlsxBlob(sheetName,rows,widths){
+ const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ const col=k=>{let s='';k++;while(k){const m=(k-1)%26;s=String.fromCharCode(65+m)+s;k=(k-m-1)/26}return s};
+ const sd=rows.map((r,i)=>'<row r="'+(i+1)+'">'+r.cells.map((v,k)=>{if(v==null||v==='')return'';const ref=col(k)+(i+1),st=r.bold?' s="1"':(typeof v==='number'?' s="2"':'');
+  return typeof v==='number'&&isFinite(v)?'<c r="'+ref+'"'+st+'><v>'+v+'</v></c>':'<c r="'+ref+'" t="inlineStr"'+st+'><is><t xml:space="preserve">'+x(v)+'</t></is></c>'}).join('')+'</row>').join('');
+ const cols='<cols>'+widths.map((w,k)=>'<col min="'+(k+1)+'" max="'+(k+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols>';
+ const files={
+  '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+  '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+  'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="'+x(sheetName)+'" sheetId="1" r:id="rId1"/></sheets></workbook>',
+  'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+  'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+  'xl/worksheets/sheet1.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'+cols+'<sheetData>'+sd+'</sheetData></worksheet>'};
+ const enc=new TextEncoder(),crcT=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0}
+ const crc=d=>{let c=0xFFFFFFFF;for(let i=0;i<d.length;i++)c=crcT[(c^d[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+ const now=new Date(),dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1)),dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate());
+ const parts=[],cent=[];let off=0;
+ for(const[name,txt]of Object.entries(files)){const nb=enc.encode(name),d=enc.encode(txt),c=crc(d),h=new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,dt,2],[12,dd,2],[14,c,4],[18,d.length,4],[22,d.length,4],[26,nb.length,2],[28,0,2]].forEach(([o,v,l])=>l===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+  const ch=new DataView(new ArrayBuffer(46));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,dt,2],[14,dd,2],[16,c,4],[20,d.length,4],[24,d.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,l])=>l===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  parts.push(h,nb,d);cent.push(ch,nb);off+=30+nb.length+d.length}
+ const cl=cent.reduce((a,p)=>a+(p.byteLength??p.length),0),end=new DataView(new ArrayBuffer(22));
+ [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,cent.length/2,2],[10,cent.length/2,2],[12,cl,4],[16,off,4],[20,0,2]].forEach(([o,v,l])=>l===4?end.setUint32(o,v,true):end.setUint16(o,v,true));
+ return new Blob([...parts,...cent,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function areasRows(){const r2=v=>Math.round(v*100)/100;
+ const head=['Mine','Total area (ha)','Evaluated area (ha)','Suitable area: Medium + High (ha)','Low (ha)','Low (%)','Medium (ha)','Medium (%)','High (ha)','High (%)','Unsuitable (ha)','Unclassified (ha)','Medium MW','High MW','FTE Job-years'];
+ const line=r=>({cells:[r.name,...[r.total,r.valid,r.medium+r.high,r.low,r.lowP,r.medium,r.mediumP,r.high,r.highP,r.excluded,r.unknown,r.mwM,r.mwH,(r.mwM+r.mwH)*jobsPMW()].map(v=>r2(+v))]});
+ const rows=[{bold:true,cells:head},...D.mines.map((m,i)=>line(rowObj(results[i],m.name,i))),line(rowObj(union,'Union (overlaps once)',-1)),{cells:[]},
+  {bold:true,cells:['Criteria weights','Weight (%)']},...D.criteria.map((c,j)=>({cells:[c.label,r2(weights[j])]})),{cells:[]},
+  {bold:true,cells:['Assumptions','Value']},{cells:['MW per suitable hectare',dens()]},{cells:['FTE Job-years per MW',jobsPMW()]},
+  {cells:['Exclude active mining areas',$('use-active').checked?'Yes':'No']},
+  {cells:['Minimum parcel size (ha)',$('use-area').checked?+$('parcel-out').value:'Not applied']},
+  {cells:['Minimum parcel width (m)',$('use-width').checked?+$('width-out').value:'Not applied']}];
+ return rows;}
+$('copy-csv').onclick=()=>{const b=$('copy-csv'),blob=xlsxBlob('Areas',areasRows(),[30,12,12,16,10,9,11,10,10,9,13,13,11,11,12]),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='NCL_AgriPV_areas.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ b.textContent='Downloaded ✓';setTimeout(()=>b.textContent='Download areas (Excel)',1800)};
 
 /* ---------- weights & rules UI ---------- */
 /* Weights are edited as a draft (one at a time, no automatic rescaling); Run applies them once they total 100%. */
