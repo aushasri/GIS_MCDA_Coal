@@ -883,9 +883,10 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   const ids=['fin-ctl-h','fin-ctl','fin-tar-h','fin-tar'];ids.forEach(id=>{const el=$(id),n=el.classList.contains('fin-bar')?el:el.closest('.fin-scroll');box.appendChild(n)});
   $('fin-ctl-h').classList.add('fin-bar0');$('fin-crop-h').classList.add('fin-bar0')}
  addEventListener('hashchange',()=>{if((location.hash==='#financial'||location.hash==='#parameters')&&finDirty)renderFinTab()});}
-const FM_HIDE_ROWS={Dashboard:[12,13,14,18,19,20,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
+const FM_HIDE_ROWS={Dashboard:[12,13,14,16,18,19,20,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
 // the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
-const FM_ROW_POS={Dashboard:{16:17.5}}; // shown order: share of suitable land used, share cultivated, then MW per hectare
+const FM_ROW_POS={}; // optional display order per sheet, e.g. {Dashboard:{16:17.5}}
+// Solar capacity per hectare (row 16) is set in Assumptions; finSync() writes it into Dashboard!C16 for every calculation.
 // Ginger, Lettuce and Potato are not offered in the dashboard (left at "No")
 const finPct=k=>(FM_FMT[k]||'').includes('%');
 /* Cell look: the workbook's fill, font colour and bold; one font size; text aligned by column */
