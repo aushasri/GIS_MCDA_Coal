@@ -202,7 +202,9 @@ td{font-variant-numeric:tabular-nums}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
 .fin-glance tr.fin-all td{border-top:2px solid #1F4E3D}.fin-note{margin:4px 0 0;color:var(--muted)}.fin-sticky.fin-nostick{position:static;box-shadow:none}
 .fin-param .fin-tbl td.fin-inp input,.fin-param .fin-tbl td.fin-inp select{background:#fff;border:1px solid #bdcfc3;border-radius:5px}
-.fin-tbl td.fin-res{text-align:center;color:#1F4E3D;font-weight:700;white-space:nowrap}
+.fin-tbl td.fin-res{text-align:center;color:#1F4E3D;font-weight:400;white-space:nowrap}
+/* Set Parameters tab: black text in the financial tables */
+.fin-param .fin-tbl td,.fin-param .fin-tbl td input,.fin-param .fin-tbl td select{color:#000!important}
 .fin-tbl td.fin-unit{text-align:center;color:var(--muted);white-space:nowrap}
 .fin-tbl th,.fin-tbl td{border:1px solid #d0d7d3;padding:5px 8px;text-align:left;vertical-align:middle}
 .fin-tbl th{vertical-align:middle;line-height:1.25}
@@ -951,7 +953,8 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   /* Assumptions and Criteria Weights in one box, "Technical Assumptions" */
   const [bA,bW]=[...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)')];
   if(bA&&bW){bA.querySelector('.sec h2').textContent='Technical Assumptions';const wh=bW.querySelector('.sec h2');wh.outerHTML='<h3 class="tech-sub">'+wh.innerHTML+'</h3>';
-   while(bW.firstChild)bA.appendChild(bW.firstChild);bW.remove()}}
+   while(bW.firstChild)bA.appendChild(bW.firstChild);bW.remove()}
+  $('param-body').prepend(box)}
  /* With a Financial Results tab, Results is the Technical Results tab */
  const rl=document.querySelector('nav a[href="#suitability"]');if(rl)rl.textContent='Technical Results';
  addEventListener('hashchange',()=>{if((location.hash==='#financial'||location.hash==='#parameters')&&finDirty)renderFinTab()});}
