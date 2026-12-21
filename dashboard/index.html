@@ -882,7 +882,9 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   const ids=['fin-ctl-h','fin-ctl','fin-tar-h','fin-tar'];ids.forEach(id=>{const el=$(id),n=el.classList.contains('fin-bar')?el:el.closest('.fin-scroll');box.appendChild(n)});
   $('fin-ctl-h').classList.add('fin-bar0');$('fin-crop-h').classList.add('fin-bar0')}
  addEventListener('hashchange',()=>{if((location.hash==='#financial'||location.hash==='#parameters')&&finDirty)renderFinTab()});}
-const FM_HIDE_ROWS={Dashboard:[12,13,14,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine).
+const FM_HIDE_ROWS={Dashboard:[12,13,14,18,19,20,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
+// the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
+const FM_ROW_POS={Dashboard:{16:17.5}}; // shown order: share of suitable land used, share cultivated, then MW per hectare
 // Ginger, Lettuce and Potato are not offered in the dashboard (left at "No")
 const finPct=k=>(FM_FMT[k]||'').includes('%');
 /* Cell look: the workbook's fill, font colour and bold; one font size; text aligned by column */
@@ -905,7 +907,8 @@ const finCol=n=>n<=26?String.fromCharCode(64+n):'A'+String.fromCharCode(38+n);
 function finGrid(id,sh,r1,r2,cols,opt={}){const head=opt.head||[],edit=opt.edit||(()=>false),hide=FM_HIDE_ROWS[sh]||[],left=new Set([cols[0],...(opt.left||[])]),U=opt.unit,rows=[];
  const dataRows=[];for(let r=r1;r<=r2;r++)if(!head.includes(r))dataRows.push(r);
  const colPct=c=>!U&&dataRows.some(r=>finPct(sh+'!'+c+r)&&typeof FMG(sh+'!'+c+r)==='number');
- for(let r=r1;r<=r2;r++){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
+ const pos=FM_ROW_POS[sh]||{},order=[];for(let r=r1;r<=r2;r++)order.push(r);order.sort((a,b)=>(pos[a]??a)-(pos[b]??b));
+ for(const r of order){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
   const al=c=>left.has(c)?'left':'center';
   if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(colPct(c)&&!/%/.test(h))h+=' (%)';return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')}).join('')}</tr>`);continue}
   const lab=FMG(keys[0]),rest=keys.slice(1).filter(k=>FM.raw(k)!=null||FM.isFormula(k));
