@@ -47,7 +47,7 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 | `Distanc_Poly4_3.tif` | Distance to substation (m) |
 | `IND_windspeed__Proj_Resample.tif` | Wind speed (m/s) |
 
-Mine water availability has no raster: every cell takes its mine's `Water_LKL_` value from the mine boundary attribute table (where mines overlap, the higher value). It is scored Low below 15, Medium 15–30 and High above 30 Lakh kilo liters per year.
+Mine water availability has no raster: every cell takes its mine's `Water_LKL_` value from the mine boundary attribute table (where mines overlap, the lower value). It is scored Low below 15, Medium 15–30 and High above 30 Lakh kilo liters per year.
 
 All rasters must be in WGS 1984 UTM Zone 45N (EPSG:32645). If you rename a file or change
 its codes, update the file list in `scripts/step1_build_grid.py` and the category labels and

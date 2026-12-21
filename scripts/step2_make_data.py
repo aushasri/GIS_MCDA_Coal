@@ -33,7 +33,7 @@ SOIL = {5: ("Calcisols", 1), 6: ("Cambisols", 3), 11: ("Fluvisols", 0), 16: ("Le
         18: ("Luvisols", 3), 20: ("Phaeozems", 3), 24: ("Regosols", 1), 29: ("Vertisols", 3)}
 # Order follows the Methods list. Mine water availability has no raster: every cell takes its mine's
 # value (Lakh kilo liters per year) from the mine shapefile's attribute table. Where mine polygons
-# overlap, a cell takes the highest of those mines' values.
+# overlap, a cell takes the lowest of those mines' values.
 _, _mrecs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
 assert [r["Name"] for r in _mrecs] == M["names"], "mine order differs between step 1 and the attribute table"
 MINE_WATER = [float(r[MINE_WATER_FIELD] or 0) for r in _mrecs]
@@ -57,7 +57,7 @@ for c in crit:
     if c["key"] == "minewater":
         v = np.full(len(R), np.nan, np.float32)
         for cells, w in zip(M["mine_cells"], MINE_WATER):
-            v[cells] = np.fmax(v[cells], w)
+            v[cells] = np.fmin(v[cells], w)
         info = dict(file=MINES_SHP + " (" + MINE_WATER_FIELD + ")")
     else:
         v = N["raw_" + c["key"]].astype(np.float32)
