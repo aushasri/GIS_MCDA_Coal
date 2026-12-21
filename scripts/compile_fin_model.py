@@ -128,8 +128,8 @@ for ws in wb.worksheets:
             v = c.value
             if v is None: continue
             k = ws.title + '!' + c.coordinate
-            if c.number_format != 'General' and ws.title in ('Dashboard', 'Inputs', 'Site_NCL'): fmts[k] = c.number_format
-            if ws.title in ('Dashboard', 'Inputs'): stys[k] = cell_style(c)
+            if c.number_format != 'General' and ws.title in ('Dashboard', 'Inputs', 'Site_NCL', 'Crops', 'Water'): fmts[k] = c.number_format
+            if ws.title in ('Dashboard', 'Inputs', 'Crops', 'Water'): stys[k] = cell_style(c)
             if isinstance(v, str) and v.startswith('='):
                 tok = Tokenizer(v); p = P(tok.items, ws.title)
                 js = p.expr(); assert p.i == len(p.t), (k, v)
