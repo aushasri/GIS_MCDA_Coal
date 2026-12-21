@@ -196,7 +196,7 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-sc td:first-child{width:24%}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
@@ -873,6 +873,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   <div class="panel"><p class="small fin-note fin-note0" id="fin-glance-note"></p><div class="fin-charts"><figure id="fin-ch1"></figure><figure id="fin-ch2"></figure><figure id="fin-ch3"></figure><figure id="fin-ch4"></figure></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-ctl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-ctl" id="fin-ctl"></table></div>
    <div class="fin-bar" id="fin-tar-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-tar"></table></div>
+   <div class="fin-scroll fin-gap"><table class="fin-tbl fin-sc" id="fin-sc"></table></div>
    <div class="fin-bar" id="fin-crop-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-crop"></table></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-det-h"></div><div class="fin-scroll"><table class="fin-tbl fin-det" id="fin-det"></table></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-pl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-pl" id="fin-pl"></table></div></div>
@@ -889,7 +890,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  $('fin-ctl-h').outerHTML='<div class="sec fin-param-h" style="margin-top:0"><h2>Financial Assumptions</h2></div>';$('fin-tar-h').remove();$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
  /* Set Parameters version: the model's controls and tariff table (its inputs) go on the Set Parameters tab */
  if(LAYOUT==='parameters'&&$('param-body')){const box=document.createElement('div');box.className='param-box fin-param';box.addEventListener('change',onEdit);$('param-body').appendChild(box);
-  ['fin-ctl','fin-tar'].forEach(id=>box.appendChild($(id).closest('.fin-scroll')));$('fin-crop-h').classList.add('fin-bar0');$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
+  ['fin-ctl','fin-tar','fin-sc'].forEach(id=>box.appendChild($(id).closest('.fin-scroll')));$('fin-crop-h').classList.add('fin-bar0');$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
   box.insertAdjacentHTML('afterbegin','<div class="sec fin-param-h"><h2>Financial Assumptions</h2></div>');const oh=document.querySelector('#view-financial .fin-param-h');if(oh)oh.remove();
   /* Assumptions and Criteria Weights in one box, "Technical Assumptions" */
   const [bA,bW]=[...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)')];
@@ -916,7 +917,7 @@ function finCrops(){if(!FM||!$('crop-tbl'))return;const rate=+$('inr-usd').value
    `<td class="num">${inp('Crops!I'+q)}</td><td class="num">${inp('Crops!J'+q,true)}</td><td class="num">${inp('Crops!L'+q)}</td><td class="num">₹${fmt(inr,0)}</td><td class="num">${rate?'$'+fmt(inr/rate,0):'—'}</td></tr>`});
  $('crop-tbl').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows+`<tr class="tot-row"><td><b>Total</b></td><td></td><td></td><td class="num">${fmt((+FMG('Dashboard!E64')||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F64')||0)}</td><td></td><td></td><td></td><td class="num">₹${fmt(tot,0)}</td><td class="num">${rate?'$'+fmt(tot/rate,0):'—'}</td></tr>`;
  $('crop-area-note').textContent='Cultivated area: '+fmt(+FMG('Dashboard!F64')||0)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';}
-const FM_HIDE_ROWS={Dashboard:[12,13,14,16,18,19,20,23,29,35,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
+const FM_HIDE_ROWS={Inputs:[123,124,125,126,127,128,129,130],Dashboard:[12,13,14,16,18,19,20,23,29,35,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
 // the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
 const FM_ROW_POS={}; // optional display order per sheet, e.g. {Dashboard:{16:17.5}}
 // Solar capacity per hectare (row 16) is set in Assumptions; finSync() writes it into Dashboard!C16 for every calculation.
@@ -929,7 +930,7 @@ const FM_RESULT={'Dashboard!C22':['Debt : equity =','Dashboard!C23'],'Dashboard!
 let finNoFill=false;
 function finSty(k,align){const st=FM_STY[k]||[],css=[];const[fill,col,b]=st;
  if(fill&&fill!=='#FFFFFF'&&!(finNoFill&&FM_NOFILL.has(fill)))css.push('background:'+fill);if(col&&col!=='#000000')css.push('color:'+col);if(b)css.push('font-weight:700');css.push('text-align:'+align);return` style="${css.join(';')}"`}
-const finShow=k=>{const v=FMG(k),f=FM_FMT[k];if(typeof v==='number'&&finPct(k))return fmtX(v*100,(f||'0').split(';')[0].replace(/%/g,'').replace(/\\|"[^"]*"/g,''));return fmtX(v,f)};
+const finX=k=>/"x"/.test(FM_FMT[k]||''),finShow=k=>{const v=FMG(k),f=(FM_FMT[k]||'').replace(/"x"/g,'')||undefined;if(typeof v==='number'&&finPct(k))return fmtX(v*100,(f||'0').split(';')[0].replace(/%/g,'').replace(/\\|"[^"]*"/g,''));return fmtX(v,f)};
 const finEditable=k=>!FM.isFormula(k)&&FM.raw(k)!=null&&!FM_LINKED[k];
 function finCell(k,align,edit){const raw=FM.raw(k),dv=FM_DV[k];
  if(FM_LINKED[k])return`<td class="fin-linked"${finSty(k,align)} title="${esc(FM_LINKED[k])}">${esc(finShow(k))}</td>`;
@@ -943,13 +944,13 @@ function finUnit(lab,k,def){if(finPct(k))return'%';const f=FM_FMT[k]||'';if(/"x"
 const finCol=n=>n<=26?String.fromCharCode(64+n):'A'+String.fromCharCode(38+n);
 /* Render rows r1..r2 of a sheet. cols: column letters; left: columns aligned left (labels, notes);
    edit: which cells take input; unit: {after:'C',def:'INR crore'} adds a Unit column after that column */
-function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt.result,head=opt.head||[],edit=opt.edit||(()=>false),hide=FM_HIDE_ROWS[sh]||[],left=new Set([cols[0],...(opt.left||[])]),U=opt.unit,rows=[];
+function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt.result,head=opt.head||[],edit=opt.edit||(()=>false),hide=opt.noHide?[]:FM_HIDE_ROWS[sh]||[],left=new Set([cols[0],...(opt.left||[])]),U=opt.unit,rows=[];
  const dataRows=[];for(let r=r1;r<=r2;r++)if(!head.includes(r))dataRows.push(r);
  const colPct=c=>!U&&dataRows.some(r=>finPct(sh+'!'+c+r)&&typeof FMG(sh+'!'+c+r)==='number');
  const pos=FM_ROW_POS[sh]||{},order=[];for(let r=r1;r<=r2;r++)order.push(r);order.sort((a,b)=>(pos[a]??a)-(pos[b]??b));
  for(const r of order){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
   const al=c=>left.has(c)?'left':'center';
-  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(colPct(c)&&!/%/.test(h))h+=' (%)';return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Calculated</th>`:'')}).join('')}</tr>`);continue}
+  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(colPct(c)&&!/%/.test(h))h+=' (%)';else if(!U&&dataRows.some(r=>finX(sh+'!'+c+r)))h+=' (x)';return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Calculated</th>`:'')}).join('')}</tr>`);continue}
   const lab=FMG(keys[0]),rest=keys.slice(1).filter(k=>FM.raw(k)!=null||FM.isFormula(k));
   if(!rest.length){rows.push(`<tr class="fin-sub"><td colspan="${cols.length+(U?1:0)+(RES?1:0)}"${finSty(keys[0],'left')}>${esc(fmtX(lab))}</td></tr>`);continue}
   rows.push(`<tr>${cols.map((c,i)=>{const k=keys[i],cell=i===0?`<td${finSty(k,'left')}>${esc(fmtX(lab))}</td>`:finCell(k,al(c),edit(k));
@@ -997,6 +998,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  const inParams=LAYOUT==='parameters';
  finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'C',noFill:inParams});
  finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k),noFill:inParams});
+ finGrid('fin-sc','Inputs',124,130,['A','B','C','D','E'],{head:[124],edit:k=>/^Inputs![BCD]/.test(k),noHide:true,noFill:LAYOUT==='parameters'});$('fin-sc').insertAdjacentHTML('afterbegin',`<tr class="fin-sub"><td colspan="5" style="text-align:left;font-weight:700">${esc(fmtX(FMG('Inputs!A123')).replace(/^\d+\.\s*/,''))}</td></tr>`);
  finCrops();
  $('fin-det-h').textContent=t('A66');finGrid('fin-det',S,67,87,['B','C','D','E'],{head:[67],left:['E'],unit:{after:'B',def:'INR crore'}});
  $('fin-pl-h').textContent=t('A89');finGrid('fin-pl',S,90,120,['B','C','D','E','F','G','H'],{head:[90,106]});
