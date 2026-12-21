@@ -800,7 +800,7 @@ function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHT
 function renderReclassStatus(){}
 const CROPS=FIN?[{"name": "Pigeon pea (arhar)", "why": "Tested on NCL mine spoil: 0.92 tonnes of grain per hectare at Jayant without irrigation (Singh, Singh & Jha, 1995). It fixes nitrogen and grows in low-phosphorus spoil.", "pct": 22.0, "tph": 0.83, "rpt": 84500, "pv": false}, {"name": "Pearl millet (bajra)", "why": "Tested on NCL mine spoil: 1.76 tonnes of grain per hectare at Jayant (Singh, Singh & Jha, 1995). It is sun-loving, so it suits the open strips between panel rows.", "pct": 17.6, "tph": 1.5, "rpt": 29000, "pv": false}, {"name": "Green gram (moong)", "why": "Reported as performing satisfactorily on Singrauli mine spoil (Singh, Singh & Jha, 1995). No yield was measured there, so 0.6 tonnes per hectare is an assumption.", "pct": 8.8, "tph": 0.54, "rpt": 87800, "pv": false}, {"name": "Black gram (urad)", "why": "Reported as performing satisfactorily on Singrauli mine spoil (Singh, Singh & Jha, 1995). No yield was measured there, so 0.6 tonnes per hectare is an assumption.", "pct": 8.8, "tph": 0.54, "rpt": 82000, "pv": false}, {"name": "Dinanath grass (fodder)", "why": "Tested on NCL mine spoil: 6.3 tonnes of dry matter per hectare at Jayant with a half dose of fertiliser (Singh, Singh & Jha, 1995). Shade slowed its growth in the study, so the yield is reduced by 30%.", "pct": 8.8, "tph": 4.41, "rpt": 4000, "pv": false}, {"name": "Stylo (legume fodder)", "why": "Tested on NCL mine spoil: 6.3 tonnes per hectare in 10 months at Bina (Singh, Singh & Jha, 1995). It covers spoil quickly and adds nitrogen.", "pct": 4.4, "tph": 5.04, "rpt": 5000, "pv": false}, {"name": "Turmeric", "why": "Turmeric is also listed as a C3 plant, viable for low light saturation. Ghamari et al. (2026) consider this another highly viable crop for Agri-PV in India.", "pct": 8.8, "tph": 19, "rpt": 18000, "pv": false}, {"name": "Lemongrass", "why": "Researchers have identified lemongrass as an economically viable crop especially for degraded lands, where other crops may not be sustained (Tomar et al., 2025). However, lemongrass is a C4 plant species and is not as tolerant to shade, so cultivation may require additional testing and construction considerations.", "pct": 8.8, "tph": 21.25, "rpt": 9300, "pv": false}]:[{"name": "Turmeric", "why": "Turmeric is also listed as a C3 plant, viable for low light saturation. Ghamari et al. (2026) consider this another highly viable crop for Agri-PV in India.", "pct": 15.0, "tph": 20, "rpt": 11550, "pv": false}, {"name": "Lemongrass", "why": "Researchers have identified lemongrass as an economically viable crop especially for degraded lands, where other crops may not be sustained (Tomar et al., 2025). However, lemongrass is a C4 plant species and is not as tolerant to shade, so cultivation may require additional testing and construction considerations.", "pct": 15.0, "tph": 25, "rpt": 9300, "pv": false}];
 let crops=CROPS.map(c=>({...c,auto:c.pv?true:undefined}));let cropSuit=0;
-function buildCrops(){const h=x=>esc(String(x??''));
+function buildCrops(){if(FIN)return;const h=x=>esc(String(x??''));
  $('crop-tbl').innerHTML='<tr><th>Agri-PV Crop type</th><th>Reason for Inclusion in Agri-PV Analysis</th><th>What percentage of suitable land should be dedicated to this crop use?</th><th>Area of Cultivation (Derived from suitable area GIS analysis)</th><th>Tonnes/ha</th><th>Rupees/tonne</th><th>Results: Commercial Value (Indian Rupee)</th><th>Results: Commercial Value (USD)</th></tr>'+
  crops.map((c,i)=>`<tr${c.pv?' class="pv-row"':''}><td><b>${h(c.name)}</b></td><td class="why">${h(c.why)}</td>`+
   `<td class="num"><span class="numwrap"><input type="number" class="num-in" data-k="pct" data-i="${i}" ${c.pv?'id="cp-pv-in"':''} min="0" max="100" step="0.1" value="${c.pct??''}">%</span></td>`+
@@ -809,7 +809,7 @@ function buildCrops(){const h=x=>esc(String(x??''));
   `<td class="num" id="cp-inr-${i}"></td><td class="num" id="cp-usd-${i}"></td></tr>`).join('')+
   '<tr class="tot-row"><td><b>Total</b></td><td></td><td class="num" id="cp-pct-tot"></td><td class="num" id="cp-area-tot"></td><td></td><td></td><td class="num" id="cp-inr-tot"></td><td class="num" id="cp-usd-tot"></td></tr>';
  $('crop-tbl').querySelectorAll('input').forEach(e=>e.oninput=()=>{const c=crops[+e.dataset.i],v=e.value===''?null:Math.max(0,+e.value);if(c.pv){c.auto=v==null;c.pct=v}else c[e.dataset.k]=v;renderCrops()});}
-function renderCrops(suit){if(suit!=null)cropSuit=suit;const rate=+$('inr-usd').value||0;
+function renderCrops(suit){if(suit!=null)cropSuit=suit;if(FIN){if(FM)finCrops();return}const rate=+$('inr-usd').value||0;
  const used=crops.filter(c=>!c.pv).reduce((a,c)=>a+(c.pct||0),0);let tA=0,tI=0,any=false,tP=0;
  crops.forEach((c,i)=>{if(c.pv&&c.auto!==false){c.pct=Math.max(0,+(100-used).toFixed(4));const el=$('cp-pv-in');if(el&&document.activeElement!==el)el.value=c.pct}
   const pct=c.pct||0,a=cropSuit*pct/100;tA+=a;tP+=pct;
@@ -842,7 +842,7 @@ $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop(
    The NCL Agri-PV financial-model workbook (data/NCL_AgriPV_Financial_Model.xlsx), compiled by
    scripts/compile_fin_model.py and recalculated here cell by cell. Each mine's suitable land, the
    selected mine, MW per hectare and FTE job-years per MW come live from the dashboard. */
-let FM=null,finDirty=true;
+let FM=null,finDirty=true,finOnEdit=null;
 /* Dashboard start values that differ from the workbook: size the plant from the selected mine's suitable land and
    take the tariff from the mine's state (the settings of the workbook's Mine_Results sheet), so picking a mine changes the results */
 const FM_START={'Dashboard!C13':'Full mine','Dashboard!C34':'Auto (state of mine)'};
@@ -863,7 +863,7 @@ function finSync(){if(!FM||!results||!union)return;
  D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
  FM.set('Dashboard!C12',selected<0?FM_ALL:D.mines[selected].name);FM.set('Dashboard!C16',dens());FM.set('Inputs!B14',jobsPMW());
- finDirty=true;if(!$('view-financial').hidden||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
+ finDirty=true;if(!$('view-financial').hidden||!$('view-suitability').hidden||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
 function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  const res=document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('afterend','\n <a href="#financial">Financial Results</a>');VIEWS.push('financial');
  const sec=document.createElement('section');sec.id='view-financial';sec.hidden=true;$('view-suitability').after(sec);
@@ -881,7 +881,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   <div class="panel"><details class="page-refs fin-inputs"><summary>All model inputs</summary><p class="small" id="fin-in-note"></p><div class="fin-scroll"><table class="fin-tbl" id="fin-in"></table></div></details></div>`;
  const ms=$('fin-mine');ms.innerHTML=$('mine-sel').innerHTML;ms.onchange=e=>selectMine(+e.target.value);
  $('fin-reset').onclick=()=>{FM.reset();finSync();renderFinTab()};
- const onEdit=e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;let v=el.value;
+ const onEdit=finOnEdit=e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;let v=el.value;
   if(el.tagName==='INPUT'){v=parseFloat(v);if(!isFinite(v)){renderFinTab();return}if(el.dataset.pct)v/=100;}else if(/^-?\d+(\.\d+)?$/.test(v)&&typeof FM.raw(k)==='number')v=+v;
   FM.set(k,v);renderFinTab()};
  sec.addEventListener('change',onEdit);
@@ -898,7 +898,24 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   $('param-body').prepend(box)}
  /* With a Financial Results tab, Results is the Technical Results tab */
  const rl=document.querySelector('nav a[href="#suitability"]');if(rl)rl.textContent='Technical Results';
- addEventListener('hashchange',()=>{if((location.hash==='#financial'||location.hash==='#parameters')&&finDirty)renderFinTab()});}
+ /* Crops: the model's crop mix is combined with the Commercial Crops table, and Crop data and Water move with it,
+    to one place on the Technical Results tab right below the maps */
+ {const cp=$('crop-tbl').closest('.panel'),cm=$('cm-det').closest('.panel');cm.after(cp);cp.addEventListener('change',onEdit);
+  const cs=$('fin-crop').closest('.fin-scroll'),pan=cs.closest('.panel');$('fin-crop-h').remove();cs.remove();if(pan&&!pan.querySelector('table'))pan.remove();
+  const extra=document.createElement('div');extra.className='fin-crop-extra';cp.querySelector('.crop-note').before(extra);
+  ['fin-cp','fin-w'].forEach(id=>{const p=$(id).closest('.panel');extra.appendChild($(id).closest('details'));p.remove()});
+  $('reset-crops').hidden=true;$('crop-warn').hidden=true;}
+ addEventListener('hashchange',()=>{if(['#financial','#parameters','#suitability'].includes(location.hash)&&finDirty)renderFinTab()});}
+/* Commercial Crops table from the financial model: one row per crop (Dashboard crop mix rows 53-60, Crops sheet rows 12-19) */
+function finCrops(){if(!FM||!$('crop-tbl'))return;const rate=+$('inr-usd').value||0,inp=(k,pct)=>{const raw=FM.raw(k);if(!finEditable(k)||(!/^Dashboard!/.test(k)&&(FM_STY[k]||[])[0]!=='#FFF2CC'))return esc(finShow(k));
+  const dv=FM_DV[k];if(dv)return`<select class="num-in" data-k="${k}">${dv.map(o=>`<option${String(raw)===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  const v=pct?+(raw*100).toPrecision(10):raw;return`<input type="number" class="num-in" data-k="${k}"${pct?' data-pct="1"':''} step="any" value="${v}">`};
+ const head=['Agri-PV Crop type','Reason for Inclusion in Agri-PV Analysis','Include?','Land share if included (%)','Share after rescaling (%)','Area of Cultivation (ha)','Yield (tonnes/ha)','Yield factor under panels (%)','Price (Rupees/tonne)','Results: Commercial Value (Indian Rupee)','Results: Commercial Value (USD)'];
+ let rows='',tot=0;crops.forEach((c,i)=>{const r=53+i,q=12+i,inr=(+FMG('Crops!N'+q)||0)*1e5;tot+=inr;
+  rows+=`<tr><td><b>${esc(c.name)}</b></td><td class="why">${esc(c.why)}</td><td class="num">${inp('Dashboard!C'+r)}</td><td class="num">${inp('Dashboard!D'+r,true)}</td><td class="num">${fmt((+FMG('Dashboard!E'+r)||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F'+r)||0)}</td>`+
+   `<td class="num">${inp('Crops!I'+q)}</td><td class="num">${inp('Crops!J'+q,true)}</td><td class="num">${inp('Crops!L'+q)}</td><td class="num">₹${fmt(inr,0)}</td><td class="num">${rate?'$'+fmt(inr/rate,0):'—'}</td></tr>`});
+ $('crop-tbl').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows+`<tr class="tot-row"><td><b>Total</b></td><td></td><td></td><td></td><td class="num">${fmt((+FMG('Dashboard!E64')||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F64')||0)}</td><td></td><td></td><td></td><td class="num">₹${fmt(tot,0)}</td><td class="num">${rate?'$'+fmt(tot/rate,0):'—'}</td></tr>`;
+ $('crop-area-note').textContent='Cultivated area: '+fmt(+FMG('Dashboard!F64')||0)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';}
 const FM_HIDE_ROWS={Dashboard:[12,13,14,16,18,19,20,23,29,35,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
 // the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
 const FM_ROW_POS={}; // optional display order per sheet, e.g. {Dashboard:{16:17.5}}
@@ -980,7 +997,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  const inParams=LAYOUT==='parameters';
  finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'C',noFill:inParams});
  finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k),noFill:inParams});
- $('fin-crop-h').textContent=t('A51');finGrid('fin-crop',S,52,64,['B','C','D','E','F','G','H'],{head:[52],left:['H'],edit:k=>/^Dashboard![CD](5[3-9]|6[0-3])$/.test(k)});
+ finCrops();
  $('fin-det-h').textContent=t('A66');finGrid('fin-det',S,67,87,['B','C','D','E'],{head:[67],left:['E'],unit:{after:'B',def:'INR crore'}});
  $('fin-pl-h').textContent=t('A89');finGrid('fin-pl',S,90,120,['B','C','D','E','F','G','H'],{head:[90,106]});
  $('fin-cp-h').textContent=fmtX(FMG('Crops!A10'));finGrid('fin-cp','Crops',11,23,['A','C','D','E','I','J','K','L','H','N','Q'],{head:[11],left:['C','D','E','Q'],edit:yellow});
