@@ -959,7 +959,7 @@ function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt
    const rk=FM_RESULT[keys[1]];
    return cell+(U&&c===U.after?`<td class="fin-unit">${esc(finUnit(lab,keys[Math.max(1,cols.indexOf(U.after))],U.def))}</td>`:'')+(RES&&c===RES?`<td class="fin-res">${rk?esc(rk[0])+'<br><span class="fin-res-v">'+esc(finShow(rk[1])+(finPct(rk[1])?'%':''))+'</span>':''}</td>`:'')}).join('')}</tr>`)}
  finNoFill=false;
- $(id).innerHTML=rows.join('')}
+ if(opt.ret)return rows.join('');$(id).innerHTML=rows.join('')}
 function finSvg(id,title,cats,series,kind){const W=520,H=250,L=58,Rt=10,T=12,B=kind==='hbar'?12:34,el=$(id);
  const all=series.flatMap(s=>s.v).filter(Number.isFinite);let lo=Math.min(0,...all),hi=Math.max(0,...all);if(hi===lo)hi=lo+1;
  const step=(()=>{const r=(hi-lo)/5,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p})();lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
@@ -1007,7 +1007,9 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  $('fin-cp-h').textContent=fmtX(FMG('Crops!A10'));finGrid('fin-cp','Crops',11,23,['A','C','D','E','I','J','K','L','H','N','Q'],{head:[11],left:['C','D','E','Q'],edit:yellow});
  $('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc','Crops',27,39,['A','B','C','D','E','G','H','F','I','J','K','L','M','Q'],{head:[27],left:['Q'],edit:yellow});
  $('fin-w-h').textContent=fmtX(FMG('Water!A1'));finGrid('fin-w','Water',4,16,['A','B','C','D','E','F'],{head:[4],left:['F'],edit:yellow});
- finGrid('fin-in','Inputs',3,135,['A','B','C','G','D'],{head:[3],left:['C','D'],plainHead:true,edit:k=>/^Inputs!B/.test(k)});
+ {const o={left:['C','D'],plainHead:true,edit:k=>/^Inputs!B/.test(k),ret:true},cols=['A','B','C','G','D'];
+  /* Section 12 (scenario multipliers) keeps its own columns: Driver, Base, Conservative, Optimistic, Active value */
+  $('fin-in').innerHTML=finGrid(0,'Inputs',3,122,cols,{...o,head:[3]})+finGrid(0,'Inputs',123,130,['A','B','C','D','E'],{ret:true,head:[124],edit:k=>/^Inputs![BCD]/.test(k),noHide:true})+finGrid(0,'Inputs',131,135,cols,o);}
  const yrs=[];for(let c=3;c<=28;c++)yrs.push(String(FMG(S+'!'+finCol(c)+'123')));
  const row=r=>{const v=[];for(let c=3;c<=28;c++){const x=FMG(S+'!'+finCol(c)+r);v.push(typeof x==='number'?x:NaN)}return v};
  const m1=String(FMG(S+'!B124')),m2=String(FMG(S+'!B125'));
