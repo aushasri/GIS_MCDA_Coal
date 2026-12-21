@@ -196,7 +196,7 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
@@ -902,7 +902,9 @@ let FM=null,finDirty=true;
    take the tariff from the mine's state (the settings of the workbook's Mine_Results sheet), so picking a mine changes the results */
 const FM_START={'Dashboard!C13':'Full mine','Dashboard!C34':'Auto (state of mine)'};
 const FMG=k=>FM.get(k),FMERR=v=>v&&typeof v==='object'&&'code' in v;
-function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(typeof v==='boolean')return v?'TRUE':'FALSE';if(typeof v==='string')return v;
+/* Workbook notes shown without the "ask NCL" prompts */
+const finClean=t=>t.replace(/^ask NCL( per mine)?$/i,'').replace(/\s*[–-]\s*ASK NCL\./g,'.').replace(/^ASK NCL\.\s*/,'').replace(/ Ask NCL \/ the transmission utility\./,' Ask the transmission utility.');
+function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(typeof v==='boolean')return v?'TRUE':'FALSE';if(typeof v==='string')return finClean(v);
  f=f||'General';if(f==='General'){const a=Math.abs(v);return String(a!==0&&(a<1e-4||a>=1e11)?v.toPrecision(6):+v.toPrecision(10))}
  const secs=f.split(';');let sec=secs[0],x=v;if(v<0&&secs[1]){sec=secs[1];x=-v}else if(v===0&&secs[2])sec=secs[2];
  const lit=[];sec=sec.replace(/"([^"]*)"/g,(m,t)=>{lit.push(t);return'\u0001'}).replace(/\\(.)/g,(m,c)=>{lit.push(c);return'\u0001'});
@@ -938,11 +940,12 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   if(el.tagName==='INPUT'){v=parseFloat(v);if(!isFinite(v)){renderFinTab();return}if(el.dataset.pct)v/=100;}else if(/^-?\d+(\.\d+)?$/.test(v)&&typeof FM.raw(k)==='number')v=+v;
   FM.set(k,v);renderFinTab()};
  sec.addEventListener('change',onEdit);
+ /* The controls and tariff tables sit under one "Financial Assumptions" heading (their workbook titles are not shown) */
+ $('fin-ctl-h').outerHTML='<div class="sec fin-param-h" style="margin-top:0"><h2>Financial Assumptions</h2></div>';$('fin-tar-h').remove();$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
  /* Set Parameters version: the model's controls and tariff table (its inputs) go on the Set Parameters tab */
  if(LAYOUT==='parameters'&&$('param-body')){const box=document.createElement('div');box.className='param-box fin-param';box.addEventListener('change',onEdit);$('param-body').appendChild(box);
-  const ids=['fin-ctl-h','fin-ctl','fin-tar-h','fin-tar'];ids.forEach(id=>{const el=$(id),n=el.classList.contains('fin-bar')?el:el.closest('.fin-scroll');box.appendChild(n)});
-  $('fin-ctl-h').classList.add('fin-bar0');$('fin-crop-h').classList.add('fin-bar0');
-  box.insertAdjacentHTML('afterbegin','<div class="sec fin-param-h"><h2>Financial Assumptions</h2></div>');
+  ['fin-ctl','fin-tar'].forEach(id=>box.appendChild($(id).closest('.fin-scroll')));$('fin-crop-h').classList.add('fin-bar0');$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
+  box.insertAdjacentHTML('afterbegin','<div class="sec fin-param-h"><h2>Financial Assumptions</h2></div>');const oh=document.querySelector('#view-financial .fin-param-h');if(oh)oh.remove();
   /* Assumptions and Criteria Weights in one box, "Technical Assumptions" */
   const [bA,bW]=[...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)')];
   if(bA&&bW){bA.querySelector('.sec h2').textContent='Technical Assumptions';const wh=bW.querySelector('.sec h2');wh.outerHTML='<h3 class="tech-sub">'+wh.innerHTML+'</h3>';
@@ -1022,15 +1025,15 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  $('fin-mine').value=selected;$('fin-head').textContent=t('A2');
  $('fin-glance-h').textContent=t('A4');finGlance();
  const yellow=k=>finEditable(k)&&(FM_STY[k]||[])[0]==='#FFF2CC';
- $('fin-ctl-h').textContent=t('A9');finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'}});
- $('fin-tar-h').textContent=t('A42');finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k)});
+ finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'}});
+ finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k)});
  $('fin-crop-h').textContent=t('A51');finGrid('fin-crop',S,52,64,['B','C','D','E','F','G','H'],{head:[52],left:['H'],edit:k=>/^Dashboard![CD](5[3-9]|6[0-3])$/.test(k)});
  $('fin-det-h').textContent=t('A66');finGrid('fin-det',S,67,87,['B','C','D','E'],{head:[67],left:['E'],unit:{after:'B',def:'INR crore'}});
  $('fin-pl-h').textContent=t('A89');finGrid('fin-pl',S,90,120,['B','C','D','E','F','G','H'],{head:[90,106]});
  $('fin-cp-h').textContent=fmtX(FMG('Crops!A10'));finGrid('fin-cp','Crops',11,23,['A','C','D','E','I','J','K','L','H','N','Q'],{head:[11],left:['C','D','E','Q'],edit:yellow});
  $('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc','Crops',27,39,['A','B','C','D','E','G','H','F','I','J','K','L','M','Q'],{head:[27],left:['Q'],edit:yellow});
  $('fin-w-h').textContent=fmtX(FMG('Water!A1'));finGrid('fin-w','Water',4,16,['A','B','C','D','E','F'],{head:[4],left:['F'],edit:yellow});
- $('fin-in-note').textContent=fmtX(FMG('Inputs!A2'));finGrid('fin-in','Inputs',3,135,['A','B','C','G','F','D'],{head:[3],left:['C','F','D'],edit:k=>/^Inputs!B/.test(k)});
+ $('fin-in-note').textContent=fmtX(FMG('Inputs!A2'));finGrid('fin-in','Inputs',3,135,['A','B','C','G','D'],{head:[3],left:['C','D'],edit:k=>/^Inputs!B/.test(k)});
  const yrs=[];for(let c=3;c<=28;c++)yrs.push(String(FMG(S+'!'+finCol(c)+'123')));
  const row=r=>{const v=[];for(let c=3;c<=28;c++){const x=FMG(S+'!'+finCol(c)+r);v.push(typeof x==='number'?x:NaN)}return v};
  const m1=String(FMG(S+'!B124')),m2=String(FMG(S+'!B125'));
