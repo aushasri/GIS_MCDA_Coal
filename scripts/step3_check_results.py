@@ -30,11 +30,11 @@ def cat(x, mapping, unknown=0):
 
 
 # Mine water availability (Lakh kL per year): each cell takes its mine's value from the attribute
-# table; where mines overlap, the highest value.
+# table; where mines overlap, the lowest value.
 _, _mrecs = read_dbf(os.path.join(DATA, MINES_SHP[:-4] + ".dbf"))
-water = np.full(n, -np.inf)
+water = np.full(n, np.inf)
 for rec, ids in zip(_mrecs, M["mine_cells"]):
-    water[ids] = np.maximum(water[ids], float(rec[MINE_WATER_FIELD] or 0))
+    water[ids] = np.minimum(water[ids], float(rec[MINE_WATER_FIELD] or 0))
 S = {
     "ghi": num(r["ghi"], lambda x: np.where((x >= 0) & (x <= 7), np.where(x < 3, 1, np.where(x < 4, 2, 3)), 0)),
     "reservoir": num(r["reservoir"], lambda x: np.where(x < 500, 3, np.where(x <= 1000, 2, 1))),
