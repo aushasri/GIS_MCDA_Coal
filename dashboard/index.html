@@ -196,7 +196,7 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.param-box.fin-param{padding-top:14px}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
@@ -850,7 +850,7 @@ function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(type
  let s=Math.abs(x).toFixed(dec);if(/#,|0,0|,0/.test(m?m[0]:'')){const[i,d]=s.split('.');s=i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+d:'')}
  if(x<0&&+s.replace(/,/g,'')!==0)s='-'+s;let out=sec.replace(m[0],'\u0002');let i=0;out=out.replace(/\u0001/g,()=>lit[i++]).replace('\u0002',s);return out}
 const fmtK=k=>fmtX(FMG(k),FM_FMT[k]);
-const FM_ALL='All 11 mines',FM_LINKED={'Dashboard!C12':'Follows the mine selected on the Results tab.','Dashboard!C16':'Set in Assumptions (Capacity assumption).','Inputs!B14':'Set in Assumptions (FTE Job-years Per MW).'};
+const FM_ALL='All 11 mines',FM_LINKED={'Dashboard!C12':'Follows the mine selected on the Technical Results tab.','Dashboard!C16':'Set in Assumptions (Capacity assumption).','Inputs!B14':'Set in Assumptions (FTE Job-years Per MW).'};
 function finSync(){if(!FM||!results||!union)return;
  D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
@@ -880,7 +880,14 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  /* Set Parameters version: the model's controls and tariff table (its inputs) go on the Set Parameters tab */
  if(LAYOUT==='parameters'&&$('param-body')){const box=document.createElement('div');box.className='param-box fin-param';box.addEventListener('change',onEdit);$('param-body').appendChild(box);
   const ids=['fin-ctl-h','fin-ctl','fin-tar-h','fin-tar'];ids.forEach(id=>{const el=$(id),n=el.classList.contains('fin-bar')?el:el.closest('.fin-scroll');box.appendChild(n)});
-  $('fin-ctl-h').classList.add('fin-bar0');$('fin-crop-h').classList.add('fin-bar0')}
+  $('fin-ctl-h').classList.add('fin-bar0');$('fin-crop-h').classList.add('fin-bar0');
+  box.insertAdjacentHTML('afterbegin','<div class="sec fin-param-h"><h2>Financial Assumptions</h2></div>');
+  /* Assumptions and Criteria Weights in one box, "Technical Assumptions" */
+  const [bA,bW]=[...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)')];
+  if(bA&&bW){bA.querySelector('.sec h2').textContent='Technical Assumptions';const wh=bW.querySelector('.sec h2');wh.outerHTML='<h3 class="tech-sub">'+wh.innerHTML+'</h3>';
+   while(bW.firstChild)bA.appendChild(bW.firstChild);bW.remove()}}
+ /* With a Financial Results tab, Results is the Technical Results tab */
+ const rl=document.querySelector('nav a[href="#suitability"]');if(rl)rl.textContent='Technical Results';
  addEventListener('hashchange',()=>{if((location.hash==='#financial'||location.hash==='#parameters')&&finDirty)renderFinTab()});}
 const FM_HIDE_ROWS={Dashboard:[12,13,14,16,18,19,20,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
 // the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
