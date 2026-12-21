@@ -963,7 +963,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  /* FTE jobs get their own Socioeconomic Results tab (after Financial Results) */
  {const fl=document.querySelector('nav a[href="#financial"]');fl.insertAdjacentHTML('afterend','\n <a href="#socio">Socioeconomic Results</a>');VIEWS.push('socio');
   const sc=document.createElement('section');sc.id='view-socio';sc.hidden=true;$('view-financial').after(sc);
-  sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div><div class="stats"><div class="stat suit soc-tot"><h3 class="stat-h">FTE Job-years</h3></div></div></div>';
+  sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div><div class="stats"><div class="stat suit soc-tot"><h3 class="stat-h">Total Jobs</h3></div></div></div>';
   sc.querySelector('.soc-tot').appendChild($('suit-jobs'));const jp=$('jb-ag').closest('.panel');jp.style.marginTop='16px';sc.appendChild(jp);
   const sm=$('soc-mine');sm.innerHTML=$('mine-sel').innerHTML;sm.value=selected;sm.onchange=e=>selectMine(+e.target.value);}
  /* Crops: the model's crop mix is combined with the Commercial Crops table, and Crop data and Water move with it,
