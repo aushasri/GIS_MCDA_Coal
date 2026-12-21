@@ -196,7 +196,7 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.crop-tbl td.why p{margin:0 0 6px}.crop-tbl td.why p:last-child{margin:0}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
@@ -915,7 +915,7 @@ function finCrops(){if(!FM||!$('crop-tbl'))return;const rate=+$('inr-usd').value
   const v=pct?+(raw*100).toPrecision(10):raw;return`<input type="number" class="num-in" data-k="${k}"${pct?' data-pct="1"':''} step="any" value="${v}">`};
  const head=['Agri-PV Crop type','Reason for Inclusion in Agri-PV Analysis','Land share (%)','Share after rescaling (%)','Area of Cultivation (ha)','Yield (tonnes/ha)','Yield factor under panels (%)','Price (Rupees/tonne)','Irrigation need in open field (mm/yr)','Water need under Agri-PV (kL/yr)','Water saved by shade (kL/yr)','Results: Commercial Value (Indian Rupee)','Results: Commercial Value (USD)'];
  let rows='',tot=0;crops.forEach((c,i)=>{const r=53+i,q=12+i,inr=(+FMG('Crops!N'+q)||0)*1e5;tot+=inr;
-  rows+=`<tr><td><b>${esc(c.name)}</b></td><td class="why">${esc(c.why)}</td><td class="num">${inp('Dashboard!D'+r,true)}</td><td class="num">${fmt((+FMG('Dashboard!E'+r)||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F'+r)||0)}</td>`+
+  rows+=`<tr><td><b>${esc(c.name)}</b></td><td class="why">${[c.why,fmtX(FMG('Crops!Q'+q)),fmtX(FMG('Water!F'+(5+i)))].filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join('')}</td><td class="num">${inp('Dashboard!D'+r,true)}</td><td class="num">${fmt((+FMG('Dashboard!E'+r)||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F'+r)||0)}</td>`+
    `<td class="num">${inp('Crops!I'+q)}</td><td class="num">${inp('Crops!J'+q,true)}</td><td class="num">${inp('Crops!L'+q)}</td><td class="num">${inp('Water!B'+(5+i))}</td><td class="num">${fmt(+FMG('Water!D'+(5+i))||0,0)}</td><td class="num">${fmt(+FMG('Water!E'+(5+i))||0,0)}</td><td class="num">₹${fmt(inr,0)}</td><td class="num">${rate?'$'+fmt(inr/rate,0):'—'}</td></tr>`});
  $('crop-tbl').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows+`<tr class="tot-row"><td><b>Total</b></td><td></td><td></td><td class="num">${fmt((+FMG('Dashboard!E64')||0)*100,1)}</td><td class="num">${fmt(+FMG('Dashboard!F64')||0)}</td><td></td><td></td><td></td><td></td><td class="num">${fmt(+FMG('Water!D16')||0,0)}</td><td class="num">${fmt(+FMG('Water!E16')||0,0)}</td><td class="num">₹${fmt(tot,0)}</td><td class="num">${rate?'$'+fmt(tot/rate,0):'—'}</td></tr>`;
  $('crop-area-note').textContent='Cultivated area: '+fmt(+FMG('Dashboard!F64')||0)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';}
@@ -1003,7 +1003,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  finCrops();
  $('fin-det-h').textContent=t('A66');finGrid('fin-det',S,67,87,['B','C','D','E'],{head:[67],left:['E'],unit:{after:'B',def:'INR crore'}});
  $('fin-pl-h').textContent=t('A89');finGrid('fin-pl',S,90,120,['B','C','D','E','F','G','H'],{head:[90,106]});
- $('fin-cp-h').textContent=fmtX(FMG('Crops!A10'));finGrid('fin-cp','Crops',11,23,['A','C','D','E','I','J','K','L','H','N','Q'],{head:[11],left:['C','D','E','Q'],edit:yellow});
+ $('fin-cp-h').textContent=fmtX(FMG('Crops!A10'));finGrid('fin-cp','Crops',11,23,['A','C','D','E','I','J','K','L','H','N'],{head:[11],left:['C','D','E'],edit:yellow});
  $('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc','Crops',27,39,['A','B','C','D','E','G','H','F','I','J','K','L','M','Q'],{head:[27],left:['Q'],edit:yellow});
  
  {const o={left:['C','D'],plainHead:true,edit:k=>/^Inputs!B/.test(k),ret:true},cols=['A','B','C','G','D'];
