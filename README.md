@@ -7,7 +7,7 @@ An interactive dashboard that screens 11 Northern Coalfields Limited (NCL) mine 
 Singrauli coalfield for agri-PV potential, using a multi-criteria decision analysis of 12
 criteria on a 30 m grid.
 
-**To view the dashboard**, open `docs/index.html` in any web browser. No ArcGIS or Python is
+**To view the dashboard**, open `docs/index.html` in any web browser. A second version with a separate Set Parameters tab is written to `docs/set-parameters/index.html`. A copy of that version with the financial model (Financial Assumptions and Financial Results) is written to `docs/set-parameters-financial/index.html`. A third version, with the criteria weights, assumptions and financial model at the top of the Results tab, is written to `docs/side-panel/index.html`. No ArcGIS or Python is
 needed, and it works offline.
 
 ## Rebuilding the dashboard with new data
@@ -37,14 +37,15 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 | `MineBoundaries.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field |
 | `ActiveMiningShapefile.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
 | `LULC.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes 1–9) |
-| `GHI_Projected_Resample_2.tif` | Global horizontal irradiance (kWh/m²/day) |
+| `GHI_Projected_Resample_3.tif` | Global horizontal irradiance (kWh/m²/day) |
 | `Distanc_Reservoir2.tif` | Distance to reservoir (m) |
 | `Precip_ProjectPreci_Resample3.tif` | Average annual precipitation (mm) |
 | `Soils_ProjectedSoil_Resample1.tif` (+ `.vat.dbf`) | Soil type (World Reference Base soil groups) |
-| `GWRPM25_Resample.tif` | PM 2.5 concentration (µg/m³) |
-| `Slope_Resample_2.tif` | Slope (°) |
-| `Aspect_Resample_2.tif` | Aspect (°; −1 = flat) |
-| `Distanc_Poly4_2.tif` | Distance to substation (m) |
+| `GWRPM25_Resample_2.tif` | PM 2.5 concentration (µg/m³) |
+| `Slope_Resample_3.tif` | Slope (°) |
+| `Aspect_Resample_3.tif` | Aspect (°; −1 = flat) |
+| `Distanc_Poly4_3.tif` | Distance to substation (m) |
+| `IND_windspeed__Proj_Resample.tif` | Wind speed (m/s) |
 
 Mine water availability has no file: it is the "Average mine water available per annum" value set in the dashboard (Results → Assumptions), applied to every mine.
 

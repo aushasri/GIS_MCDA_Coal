@@ -24,6 +24,9 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(ROOT, "scripts")
 BUILD = os.path.join(ROOT, "build")
 OUT = os.path.join(ROOT, "docs", "index.html")
+OUT_PARAMS = os.path.join(ROOT, "docs", "set-parameters", "index.html")
+OUT_SIDE = os.path.join(ROOT, "docs", "side-panel", "index.html")
+OUT_FIN = os.path.join(ROOT, "docs", "set-parameters-financial", "index.html")
 
 
 def has_mines(folder):
@@ -94,6 +97,29 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, "w", encoding="utf-8").write(out)
     print(f"\nDashboard written to {os.path.relpath(OUT, ROOT)} ({len(out) / 1e6:.1f} MB)")
+
+    # Second version: criteria weights and assumptions on their own "Set Parameters" tab.
+    flag = "const LAYOUT='standard';"
+    if flag not in out:
+        sys.exit("dashboard/index.html is missing the LAYOUT flag")
+    os.makedirs(os.path.dirname(OUT_PARAMS), exist_ok=True)
+    open(OUT_PARAMS, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='parameters';", 1))
+    print(f"Dashboard (Set Parameters version) written to {os.path.relpath(OUT_PARAMS, ROOT)}")
+
+    # Fourth version: the Set Parameters version with the financial model.
+    fin_flag = "const FIN=false;"
+    if fin_flag not in out:
+        sys.exit("dashboard/index.html is missing the FIN flag")
+    os.makedirs(os.path.dirname(OUT_FIN), exist_ok=True)
+    open(OUT_FIN, "w", encoding="utf-8").write(
+        out.replace(flag, "const LAYOUT='parameters';", 1).replace(fin_flag, "const FIN=true;", 1))
+    print(f"Dashboard (Set Parameters + financial model) written to {os.path.relpath(OUT_FIN, ROOT)}")
+
+    # Third version: criteria weights, assumptions and the financial model at the top of the Results tab.
+    os.makedirs(os.path.dirname(OUT_SIDE), exist_ok=True)
+    open(OUT_SIDE, "w", encoding="utf-8").write(
+        out.replace(flag, "const LAYOUT='sidepanel';", 1).replace(fin_flag, "const FIN=true;", 1))
+    print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
 
 
 if __name__ == "__main__":

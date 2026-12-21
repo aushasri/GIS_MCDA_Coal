@@ -46,11 +46,13 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 #weights{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 28px}
 .wl{display:flex;justify-content:space-between;gap:8px;font-size:12px}
 .wl output{font-variant-numeric:tabular-nums;font-weight:700}
+.numwrap{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:700;font-size:12px}
+.num-in{width:72px;padding:2px 5px;border:1px solid var(--line);border-radius:5px;font:inherit;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .notice{background:#fff2d9;border-left:3px solid #c58c2d;border-radius:4px;padding:10px 13px;font-size:12px;color:#624e22;margin:0 0 16px}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
-.stat.suit{border-top-color:var(--high)}.stat.unsuit{border-top-color:var(--low)}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
+.stat.suit{border-top-color:#0077BB}.stat.unsuit{border-top-color:#F39A55}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
 .stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
 .stat strong{margin:10px 0 4px}
@@ -73,7 +75,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .mine-pop dl{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:0}
 .mine-pop dt{color:var(--muted)}.mine-pop dd{margin:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
 .mine-pop .pop-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:18px;line-height:1;padding:2px 4px;color:var(--muted)}
-canvas#map{display:block;width:100%;height:540px;background:#e9eee6;border:1px solid #dbe4dc;border-radius:7px;margin-top:10px;touch-action:pan-x pan-y;cursor:grab}
+canvas#map{display:block;width:100%;height:540px;background:#fff;border:1px solid #dbe4dc;border-radius:7px;margin-top:10px;touch-action:pan-x pan-y;cursor:grab}
 .mapopts{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:10px 0;font-size:12px}
 .mapopts label{display:flex;align-items:center;gap:6px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px}
@@ -99,6 +101,125 @@ td{font-variant-numeric:tabular-nums}
 .crit-group .crit-list li::marker{font-weight:700}
 .src-tbl .src-unit{font-weight:600;color:var(--muted);white-space:nowrap}
 .src-tbl td.src-cite{overflow-wrap:anywhere}
+.assume .cite{color:var(--muted);font-size:.9em;white-space:nowrap}
+.paren{font-weight:500;font-size:.72em;color:var(--muted)}
+.stat-h .paren{display:block;font-size:14px;margin-top:2px}
+.stat.jobs{margin:0 0 14px;max-width:760px;border-top-color:#0077BB}
+.job-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.job-cols h4{margin:0 0 4px;font-size:15px}
+.job-sub{margin-top:10px;padding-left:12px;border-left:3px solid #0077BB}
+.job-sub h5{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:700}
+.job-dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin:0;font-size:15px}
+.job-dl .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700;color:inherit}
+.job-dl dt{color:var(--muted)}.job-dl dd{margin:0;font-weight:700;text-align:right}
+.job-assume{font-size:14px;margin:4px 0 14px}
+.job-tbl{border-collapse:collapse;margin-top:8px;width:100%}
+.job-tbl th,.job-tbl td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-weight:normal}
+.job-tbl th{font-weight:700;background:#f4f7f3}
+@media(max-width:600px){.job-cols{grid-template-columns:1fr}}
+.pop-sel{display:block;margin:2px 0 6px;font-size:12px;padding:3px 8px}
+.crop-note{margin-top:10px;max-width:980px}
+.crop-note p{margin:0 0 4px}
+.crop-note ul{margin:0;padding-left:18px}
+.crop-note li{margin:2px 0}
+.assume-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 24px;align-items:stretch}
+@media(max-width:1400px){.assume-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.assume-item{display:flex;flex-direction:column}
+.assume-item h3{margin-top:14px}
+.assume-item .wc{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.assume-item .wl{align-items:flex-start;gap:10px}
+@media(max-width:900px){.assume-row{grid-template-columns:1fr}}
+.assume-item.off .wc{opacity:.45}
+.w-run{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:6px 0 2px}
+#run-w{padding:7px 22px;font-weight:700;background:#0077BB;border-color:#0077BB;color:#fff}
+#run-w:disabled{opacity:.45;cursor:not-allowed}
+#w-total{font-weight:700;font-variant-numeric:tabular-nums}
+#w-total.w-bad{color:#b4501e}
+#w-total.w-ok{color:var(--ink,inherit)}
+.w-note{margin-top:2px}
+.map-kpi{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin-top:12px}
+.map-kpi .stats{grid-template-columns:1fr;margin-top:46px}
+@media(max-width:1000px){.map-kpi{grid-template-columns:minmax(0,1fr)}.map-kpi .stats{margin-top:0;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+ body.params nav{gap:6px;padding:12px 10px}body.params nav a{padding:8px 9px;font-size:12px}
+ .map-kpi{gap:10px;margin-top:8px}.map-kpi .stats{order:-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .map-kpi .stat{padding:8px 9px;border-top-width:3px}.map-kpi .stat-h{font-size:14px;margin:0 0 4px;line-height:1.2}.map-kpi .stat-h .paren{font-size:11px}
+ .map-kpi .stat strong{margin:3px 0 0;line-height:1.2}.map-kpi .stat strong b{font-size:17px}.map-kpi .stat strong .u{display:block;margin:0;font-size:11px}
+ body.params #copy-csv{font-size:12px;padding:6px 8px}
+ body.params #weights{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}body.params #weights .wl{flex-wrap:wrap;gap:4px}body.params #weights .wl>span:first-child{flex:1 0 100%;font-size:12px}
+}
+.param-top>.param-box:first-child{margin-top:0}
+.param-box{border:1px solid #c9d8cf;border-radius:10px;padding:4px 20px 20px;margin-top:16px;background:#fbfdfb}
+.param-box>.sec:first-child{margin-top:14px}
+@media(max-width:700px){.param-box{padding:2px 12px 14px}}
+.next-page{margin:28px 0 4px}.next-btn{display:inline-block;padding:10px 24px;border-radius:8px;background:#0077BB;color:#fff;font-weight:700;font-size:15px;text-decoration:none}.next-btn:hover{background:#00609a}
+.side-layout{display:grid;grid-template-columns:340px minmax(0,1fr) 260px;gap:16px;align-items:start;margin-top:12px}
+.side-layout.side-closed{grid-template-columns:44px minmax(0,1fr) 260px}
+.side-panel{border:1px solid #c9d8cf;border-radius:10px;background:#fbfdfb;display:flex;flex-direction:column;overflow:hidden;position:static;max-height:none}
+.side-toggle{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid #c9d8cf;border-radius:0;background:#eaf2ec;padding:10px 12px;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;text-align:left}
+.side-toggle:hover{background:#dfeae3}
+.side-arrow{display:inline-block;transition:transform .15s}
+.side-body{padding:0 12px 14px}
+.side-panel .param-box{border:0;padding:0;margin:0;background:none}
+.side-panel .param-box+.param-box{border-top:1px solid #c9d8cf;margin-top:16px}
+.side-panel .param-box>.sec:first-child{margin-top:12px}
+.side-panel .sec h2{font-size:17px}.side-panel .sec button{font-size:12px;padding:5px 8px}
+.side-panel .assume-row{grid-template-columns:1fr;gap:14px}
+.side-panel #weights{grid-template-columns:1fr;gap:0}
+.side-closed .side-panel{height:540px}.side-closed .side-body{display:none}
+.side-closed .side-toggle{flex-direction:column;height:100%;border-bottom:0;padding:12px 0;justify-content:flex-start;align-items:center}
+.side-closed .side-arrow{transform:rotate(180deg)}
+.side-closed .side-label{writing-mode:vertical-rl;transform:rotate(180deg)}
+.side-layout .stats{grid-template-columns:1fr;margin-top:46px}
+@media(min-width:701px){.side-layout .map-col,.side-layout>.stats{position:sticky;top:10px}}
+@media(max-width:1250px){.side-layout{grid-template-columns:300px minmax(0,1fr)}.side-layout.side-closed{grid-template-columns:44px minmax(0,1fr)}.side-layout .stats{grid-column:1/-1;grid-row:1;margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){
+ .side-layout,.side-layout.side-closed{grid-template-columns:minmax(0,1fr);gap:10px}
+ .side-panel{position:static;max-height:none}.side-closed .side-panel{height:auto}
+ .side-closed .side-toggle{flex-direction:row;padding:10px 12px}.side-closed .side-label{writing-mode:horizontal-tb;transform:none}
+ .side-arrow{transform:rotate(-90deg)}.side-closed .side-arrow{transform:rotate(180deg)}
+ .side-layout .stats{grid-row:auto;grid-column:auto;order:-1;gap:8px}.side-layout .side-panel{grid-row:auto;grid-column:auto;order:0}.side-layout .map-col{grid-row:auto;grid-column:auto;order:1}
+ .side-layout .stat{padding:8px 9px;border-top-width:3px}.side-layout .stat-h{font-size:14px;margin:0 0 4px;line-height:1.2}.side-layout .stat-h .paren{font-size:11px}
+ .side-layout .stat strong{margin:3px 0 0;line-height:1.2}.side-layout .stat strong b{font-size:17px}.side-layout .stat strong .u{display:block;margin:0;font-size:11px}
+ body.sidepanel #weights{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}body.sidepanel #weights .wl{flex-wrap:wrap;gap:4px}body.sidepanel #weights .wl>span:first-child{flex:1 0 100%;font-size:12px}
+}
+.sidepanel .param-top .param-box,.params #param-body .param-box{padding:2px 18px 14px;margin-top:12px}.sidepanel .param-top>.param-box:first-child,.params #param-body>.param-box:first-child{margin-top:0}
+.sidepanel .param-top .sec,
+.params #param-body .sec{margin:10px 0 4px}.sidepanel .param-top .sec h2,.params #param-body .sec h2{font-size:18px}
+.sidepanel .param-top .assume-item h3,
+.params #param-body .assume-item h3{margin:4px 0 6px;font-size:14px}.sidepanel .param-top .assume-row,.params #param-body .assume-row{gap:8px 22px}
+.sidepanel .param-top p.small,
+.params #param-body p.small{margin:0 0 2px}
+@media(min-width:1300px){.sidepanel .param-top .assume-row,.params #param-body .assume-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 18px}.sidepanel .param-top .assume-item .wl>span:first-child,.params #param-body .assume-item .wl>span:first-child{min-width:0}.sidepanel .param-top .assume-item .cite,.params #param-body .assume-item .cite{white-space:normal}.sidepanel .param-top .assume-item .num-in,.params #param-body .assume-item .num-in{width:62px}}
+@media(min-width:901px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 18px}.sidepanel .param-top #weights .wc,.params #param-body #weights .wc{margin:6px 0}.sidepanel .param-top #weights .wl,.params #param-body #weights .wl{flex-wrap:wrap;gap:2px 6px;align-items:flex-end;min-height:44px}.sidepanel .param-top #weights .wl>span:first-child,.params #param-body #weights .wl>span:first-child{flex:1 0 100%}}
+@media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fin-results{margin-top:14px}.fin-results .stat.fin{margin:0}
+.run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
+.run-bar .run-all{flex-direction:row;align-items:center;margin:0}.run-bar .w-note{margin:0}
+.run-all{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:22px 0 4px}
+#run-equal{padding:8px 18px;font-weight:700;font-size:14px;background:#fff;border:1px solid #0077BB;color:#0077BB}#run-equal:hover{background:#eef6fb}
+#run-all{padding:10px 34px;font-weight:700;font-size:15px;background:#0077BB;border-color:#0077BB;color:#fff}
+#run-all:disabled{opacity:.45;cursor:not-allowed}
+#run-total{font-weight:700}#run-total.w-bad{color:#b4501e}
+display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-size:13px}
+.crop-tools label{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.crop-tbl{font-size:13px;min-width:1000px}
+.crop-tbl th{font-size:12px;vertical-align:top}
+.crop-tbl th,.crop-tbl td{border-left:1px solid #e3e9e4}.crop-tbl tr>:first-child{border-left:0}
+.crop-tbl td{vertical-align:top}
+.crop-tbl td.why{min-width:280px;max-width:380px;line-height:1.45;color:var(--muted)}
+.crop-tbl td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.crop-tbl .num-in{width:78px}
+.crop-tbl tr.pv-row td{background:#f6f8fb}
+.crop-tbl tr.tot-row td{border-top:2px solid var(--line);font-weight:700}
+.cm-det>summary{cursor:pointer;list-style:none}.cm-det>summary::-webkit-details-marker{display:none}
+.cm-det>summary h2::before{content:'▸';display:inline-block;width:1.1em;transition:transform .15s}.cm-det[open]>summary h2::before{transform:rotate(90deg)}
+.cm-det>summary:hover h2{text-decoration:underline}.cm-det:not([open])>summary{margin-bottom:0}
+.page-refs{margin-top:28px;padding-top:12px;border-top:1px solid var(--line)}
+.page-refs summary{cursor:pointer;font-weight:700;font-size:13px;padding:2px 0;width:max-content}
+.page-refs summary:hover{text-decoration:underline}
+.page-refs[open] summary{margin-bottom:8px}
+.page-refs .refs li{font-size:12px;line-height:1.5;margin-bottom:6px;color:var(--muted)}
 .refs{list-style:none;padding:0;margin:0}
 .refs li{padding-left:2em;text-indent:-2em;margin:0 0 10px;line-height:1.6;overflow-wrap:anywhere}
 .src-tbl .tool{display:inline-block;background:#eef3ef;border:1px solid #dbe5dd;border-radius:4px;padding:0 6px;margin:1px 4px 1px 0;font-size:12px;white-space:nowrap}
@@ -133,7 +254,7 @@ td{font-variant-numeric:tabular-nums}
 .cm-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .cm-head h3{margin:0;font-size:14px;display:flex;align-items:center;gap:6px}
 .cm-head strong{font-variant-numeric:tabular-nums;font-size:15px}
-.cm canvas{display:block;width:100%;height:330px;background:#e9eee6;border-radius:6px;margin-top:8px}
+.cm canvas{display:block;width:100%;height:330px;background:#fff;border:1px solid #dbe4dc;border-radius:6px;margin-top:8px}
 @media(max-width:1000px){.cm-grid{grid-template-columns:1fr}}
 .unit{font-size:12px;color:var(--muted);margin:0 6px 0 4px;white-space:nowrap}
 .layout.no-aside{grid-template-columns:minmax(0,1fr)}.layout.no-aside>aside{display:none}
@@ -153,6 +274,17 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
  table{font-size:11px}th,td{padding:6px 7px}
  .touch-hint{display:block}
 }
+.stat.fin{grid-column:1/-1;border-top-color:#009988}
+.fin-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:4px 0 2px}
+.fin-kpi div{display:flex;flex-direction:column;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.stat .fin-kpi span{display:block;font-size:12px;color:var(--muted)}
+.fin-kpi b{display:block;font-size:22px;font-weight:800;margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fin-item{grid-column:1/-1}
+.fin-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 22px;margin:8px 0}
+.fin-in label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px}
+.fin-in label .u{font-style:normal;color:var(--muted)}
+.fin-in .num-in{width:84px;flex:none}
+.fin-more{margin:4px 0 8px}.fin-more summary{cursor:pointer;font-weight:700;font-size:12px}
 </style>
 </head>
 <body>
@@ -166,7 +298,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
  <a href="#introduction">Introduction</a>
  <a href="#methods">Methods</a>
  <a href="#suitability">Results</a>
- <a href="#references">References</a>
 </nav>
 <div class="status" id="status">Loading the 30 m raster data…</div>
 
@@ -178,19 +309,52 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <div class="panel">
     <div class="sec" style="margin-top:0"><h2 id="sel-title"><select id="mine-sel" class="title-sel" aria-label="Mine"><option value="-1">Results Total: 11 Mines</option></select></h2><button id="copy-csv">Copy summary as CSV</button></div>
     <div class="stats">
-     <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV</h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
-     <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV</h3><strong id="uns-a">—</strong></div>
+     <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV <span class="paren">(High and Medium Suitability)</span></h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
+     <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV <span class="paren">(Low Suitability and Excluded Land)</span></h3><strong id="uns-a">—</strong></div>
+     <div class="stat fin fin-only"><h3 class="stat-h">Financial Results <span class="paren">(Coal India builds and owns the Agri-PV plant on the suitable land)</span></h3><div class="fin-kpi" id="fin-kpi"></div><p class="small" id="fin-warn" hidden></p></div>
     </div>
-    <div class="sec"><h2>Assumptions</h2></div>
-    <h3>Capacity assumption</h3>
-    <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare</span><output id="dens-out">0.42</output></span>
-    <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
-    <h3>Mine water availability</h3>
-    <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters)</span><output id="water-out">180</output></span>
-    <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
-    <h3>FTE Jobs/Years Per MW</h3>
-    <label class="wc assume"><span class="wl"><span>FTE Jobs/Years per MW</span><output id="jobs-out">5.50</output></span>
-    <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
+    <div class="sec"><h2>Criteria Weights</h2><button id="reset-w">Reset equal weights</button></div>
+    <p class="small">Adjust the relative weights for criteria based on importance. </p>
+    <div id="weights"></div>
+    <div class="w-run"><button id="run-w" class="primary">Run</button><span id="w-total"></span><span class="small" id="w-status"></span></div>
+    <p class="small w-note">Criteria weights must add up to 100% to run the model.</p>
+    <div class="sec"><h2>Assumptions</h2><button id="reset-a">Reset assumptions</button></div>
+    <div class="assume-row">
+     <div class="assume-item">
+      <h3>Capacity assumption</h3>
+      <label class="wc assume"><span class="wl"><span>MW per Suitable Hectare <span class="cite">(Yadav et al., 2026)</span></span><span class="numwrap"><input type="number" class="num-in" id="dens-out" min="0.10" max="1.50" step="0.01" value="0.42" aria-label="MW per Suitable Hectare"></span></span>
+      <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
+     </div>
+     <div class="assume-item">
+      <h3>Mine water availability</h3>
+      <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><span class="numwrap"><input type="number" class="num-in" id="water-out" min="0" max="2100" step="1" value="180" aria-label="Mine water availability"></span></span>
+      <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
+     </div>
+     <div class="assume-item">
+      <h3>FTE Job-years Per MW</h3>
+      <label class="wc assume"><span class="wl"><span>FTE Job-years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Job-years per MW"></span></span>
+      <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
+     </div>
+     <div class="assume-item">
+      <h3>Minimum parcel size</h3>
+      <label class="chk"><input type="checkbox" id="use-area"> Apply minimum parcel size</label>
+      <label class="wc assume"><span class="wl"><span>Minimum Size for Agri-PV Parcels (hectares) <span class="cite" id="parcel-info"></span></span><span class="numwrap"><input type="number" class="num-in" id="parcel-out" min="0" max="25" step="0.1" value="5.00" aria-label="Minimum Size for Agri-PV Parcels (hectares)"></span></span>
+      <input id="min-parcel" type="range" min="0" max="25" step="0.1" value="5" aria-label="Minimum Size for Agri-PV Parcels (hectares)"></label>
+     </div>
+     <div class="assume-item">
+      <h3>Minimum parcel width</h3>
+      <label class="chk"><input type="checkbox" id="use-width"> Apply minimum parcel width</label>
+      <label class="wc assume"><span class="wl"><span>Minimum Width for Agri-PV Parcels (meters) <span class="cite" id="width-info"></span></span><span class="numwrap"><input type="number" class="num-in" id="width-out" min="0" max="600" step="30" value="90" aria-label="Minimum Width for Agri-PV Parcels (meters)"></span></span>
+      <input id="min-width" type="range" min="0" max="20" step="1" value="3" aria-label="Minimum Width for Agri-PV Parcels (grid cells)"></label>
+     </div>
+     <div class="assume-item fin-item fin-only">
+      <h3>Financial assumptions</h3>
+      <p class="small" style="margin:0">These drive the Financial Results shown with the selected mine. The electricity is either used by Coal India itself (which replaces power bought from the electricity distribution company), sold to the local grid, or both. Crop income comes from the Commercial Crops table. All default values are estimates to be confirmed with NCL.</p>
+      <div class="fin-in" id="fin-key"></div>
+      <details class="fin-more"><summary>More financial assumptions</summary><div class="fin-in" id="fin-more"></div></details>
+      <div><button id="reset-fin">Reset financial assumptions</button></div>
+     </div>
+    </div>
     <h3>Active mining</h3>
     <label class="chk"><input type="checkbox" id="use-active" checked> Exclude active mining areas</label>
     
@@ -212,11 +376,92 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 
 
    <div class="panel" style="margin-top:16px">
-    <div class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></div>
+    <details class="cm-det" id="cm-det"><summary class="sec" style="margin-top:0"><h2>Maps by suitability class</h2><span class="small" id="cm-sel">Results Total: 11 Mines</span></summary>
     <p class="small">Suitable and Unsuitable Areas for Agri-PV</p>
     <div class="cm-grid" id="cm-grid"></div>
+    </details>
    </div>
-  </section>
+   <div class="panel" style="margin-top:16px">
+    <div class="sec" style="margin-top:0"><h2>FTE Job-years Breakdown</h2></div>
+    <div class="stat jobs">
+     <div class="job-cols">
+      <div><h4>Agricultural Jobs</h4><strong id="jb-ag">—</strong></div>
+      <div><h4>Solar PV Jobs</h4><strong id="jb-pv">—</strong>
+       <div class="job-sub"><h5>Solar PV Jobs by Type</h5><dl class="job-dl"><dt>Construction</dt><dd id="jb-con">—</dd><dt>O&amp;M</dt><dd id="jb-om">—</dd><dt>Business Development</dt><dd id="jb-bd">—</dd><dt>Design and Preconstruction</dt><dd id="jb-des">—</dd><dt class="tot">Total Solar PV FTE Job-years</dt><dd class="tot" id="jb-pv2">—</dd></dl></div></div>
+     </div>
+    </div>
+    <div class="job-assume">
+     <p>Scherfler et al. (2025) estimate Agri-PV systems generate 5.5 FTE job-years per MW and ground mounted solar PV systems create 3.5 FTE job-years per MW. From this, we estimate 2 FTE job-years per MW stem from solely agricultural activities, subtracting PV jobs.</p>
+     <p>Within ground mounted Solar PV projects only, Almeida et al. (2026) estimate a total of 1.0 FTE job-years/MW in India, where 0.45 FTE job-years/MW are from construction and commission, 0.26 FTE job-years/MW are operations and maintenance (O&amp;M), 0.18 FTE job-years/MW are business development, and 0.11 FTE job-years/MW stem from design and pre-construction.</p>
+     <p>Using these findings, we estimate the following breakdown of jobs from Agri-PV systems. We recommend using existing Agri-PV projects employment numbers in India to verify these estimates. Within Solar PV systems, construction-driven employment typically creates short-term jobs (lasting 2 – 3 years depending on construction timelines). One advantage of Agri-PV systems is that agricultural-based jobs can continue after construction is completed, supporting crop cultivation year after year.</p>
+     <table class="job-tbl">
+      <tr><th colspan="2">Agri-PV Total Employment Assumption: 5.5 FTE job-years per MW</th></tr>
+      <tr><td>Agricultural Jobs: 2 FTE job-years/MW</td><td>Solar PV Jobs: 3.5 FTE job-years/MW<br><br>45% in Construction<br>26% in O&amp;M<br>18% in Business Development<br>11% in Design and Preconstruction</td></tr>
+     </table>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:16px">
+    <div class="sec" style="margin-top:0"><h2>Commercial Crops</h2></div>
+    <p>The following table describes examples of crops for Agri-PV systems in India. The choice of crop depends on water needs, shade resistance, and soil health, which require on-the-ground studies before cultivation. The examples below were identified as performing well in sample Agri-PV systems across India. Researchers also indicate that intercropping or growing multiple species within farms can support crop yields.</p>
+    <p>Based on the suitable hectares discovered through the GIS analysis, the following table describes the commercial value of crop yields. The table allows project planners to decide the amount of land to dedicate to each crop, and calculates the commercial value based on assumptions of crop yields and market value. The analysis below only considers the suitable areas identified in the GIS maps. Unsuitable areas are completely excluded from the analysis below.</p>
+    <p class="fin-only">The default crops and land shares follow the project&rsquo;s financial model. They are the crops tested on NCL mine spoil at Jayant and Bina (pigeon pea, pearl millet, green gram, black gram, Dinanath grass and stylo), plus turmeric and lemongrass. Ginger, lettuce and potatoes stay in the table at 0% and can be switched on by giving them a percentage.</p>
+    <div class="crop-tools"><label>Rupees per USD <input type="number" class="num-in" id="inr-usd" min="1" step="0.01" value="92.91"></label><button id="reset-crops">Reset crop table</button><span class="small" id="crop-area-note"></span></div>
+    <div class="scroll"><table class="left crop-tbl" id="crop-tbl"></table></div>
+    <p class="small" id="crop-warn" hidden></p>
+    <p class="fin-only small" id="fin-crop-note"></p>
+    <div class="crop-note small">
+     <p><b>Price sources</b></p>
+     <ul>
+      <li><b>Lettuce:</b> ₹10,000/tonne (Nath et al., 2023)</li>
+      <li><b>Ginger (fresh):</b> ₹49,300/tonne (Shinde et al., 2020)</li>
+      <li><b>Turmeric (fresh):</b> ₹11,550/tonne (Viraja et al., 2018)</li>
+      <li><b>Lemongrass (fresh herbage):</b> ₹9,300/tonne (Jeet et al., 2025)</li>
+      <li><b>Potatoes:</b> ₹5,490/tonne (Peer et al., 2013)</li>
+      <li class="fin-only"><b>Pigeon pea, pearl millet, green gram, black gram:</b> Minimum Support Prices for 2026-27: ₹84,500, ₹29,000, ₹87,800 and ₹82,000 per tonne (Press Information Bureau, 13 May 2026)</li>
+      <li class="fin-only"><b>Dinanath grass and stylo:</b> ₹4,000 and ₹5,000 per tonne are assumptions for dry fodder and legume hay; yields are from the mine-spoil study at Jayant and Bina (Singh, Singh &amp; Jha, 1995)</li>
+      <li class="fin-only"><b>Turmeric and potatoes:</b> the default prices are 2026 estimates (₹18,000 and ₹10,000 per tonne); the cited studies gave ₹11,550 (2018) and ₹5,490 (2013)</li>
+      <li class="fin-only"><b>Tonnes per hectare:</b> defaults follow the project&rsquo;s financial model and already include a reduction of 0&ndash;30% for shade under the panels</li>
+      <li><b>Rupees per USD:</b> 92.91 (Metropolitan Stock Exchange of India, 2026)</li>
+     </ul>
+    </div>
+   </div>
+  <div class="panel">
+ <details class="page-refs"><summary>References</summary><ul class="refs">
+  <li>Almeida, N., Tyagi, A., Roy, S., Tourani, D., Girolkar, P., &amp; Pujari, R. (2026). Driving Energy Transition: Workforce, Skills, and Gender in India&#8217;s Renewable Energy Sector. CEEW – NRDC.</li>
+  <li>Anwarzai, M. A., &amp; Nagasaka, K. (2017). Utility-scale implementable potential of wind and solar energies for Afghanistan using GIS multi-criteria decision analysis. <em>Renewable and Sustainable Energy Reviews</em>, <em>71</em>, 150–160. <a href="https://doi.org/10.1016/j.rser.2016.12.048" target="_blank" rel="noopener">https://doi.org/10.1016/j.rser.2016.12.048</a></li>
+  <li>Bhatta, G., Lohani, S. P., KC, M., Bhandari, R., Palit, D., &amp; Anderson, T. (2025). Harnessing solar PV potential for decarbonization in Nepal: A GIS based assessment of ground-mounted, rooftop, and agrivoltaic solar systems for Nepal. <em>Energy for Sustainable Development</em>, <em>85</em>, 101618. <a href="https://doi.org/10.1016/j.esd.2024.101618" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2024.101618</a></li>
+  <li>Central Water Commission. (2025). <em>Reservoir</em> [Data set]. National Water Data Portal. Government of India. <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">https://nwdp.nwic.gov.in/dataset/reservoir</a> <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">National Water Data Portal</a></li>
+  <li>Cook, D., &amp; Pétursson, J. G. (2025). The role of GIS mapping in multi-criteria decision analysis in informing the location and design of renewable energy projects—A systematic review. <em>Energy Strategy Reviews</em>, <em>59</em>, 101765. <a href="https://doi.org/10.1016/j.esr.2025.101765" target="_blank" rel="noopener">https://doi.org/10.1016/j.esr.2025.101765</a></li>
+  <li>Elkadeem, M. R., Zainali, S., Lu, S. M., Younes, A., Abido, M. A., Amaducci, S., Croci, M., Zhang, J., Landelius, T., Stridh, B., &amp; Campana, P. E. (2024). Agrivoltaic systems potentials in Sweden: A geospatial-assisted multi-criteria analysis. In <em>APPLIED ENERGY</em> (Vol. 356). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.apenergy.2023.122108" target="_blank" rel="noopener">https://doi.org/10.1016/j.apenergy.2023.122108</a></li>
+  <li>ESRI. (2025). <em>Sentinel‑2 Land Cover Explorer</em>. ArcGIS Living Atlas of the World. <a href="https://livingatlas.arcgis.com/landcoverexplorer/" target="_blank" rel="noopener">https://livingatlas.arcgis.com/landcoverexplorer/</a></li>
+  <li>European Space Agency (2024). <em>Copernicus Global Digital Elevation Model</em>. Distributed by OpenTopography. <a href="https://doi.org/10.5069/G9028PQB" target="_blank" rel="noopener">https://doi.org/10.5069/G9028PQB</a>. Accessed 2026‑12‑09.</li>
+  <li>Ghamari, M., Ramasamy, M., &amp; Sundaram, S. (2026). Agrivoltaics in India: A promising nexus of solar energy and agriculture for sustainable development. <em>Solar Energy, 309</em>, 114438. <a href="https://doi.org/10.1016/j.solener.2026.114438" target="_blank" rel="noopener">https://doi.org/10.1016/j.solener.2026.114438</a></li>
+  <li>Giri, S., Holt, O. S., Tully, G., Miller, A., Yellishetty, M., Whittle, D., &amp; Bach, P. M. (2025). Assessing repurposing options for abandoned mines and quarries in Victoria, Australia using spatial MCDA. In <em>RESOURCES CONSERVATION AND RECYCLING</em> (Vol. 218). ELSEVIER. <a href="https://doi.org/10.1016/j.resconrec.2025.108254" target="_blank" rel="noopener">https://doi.org/10.1016/j.resconrec.2025.108254</a></li>
+  <li>Global Solar Atlas, World Bank. (2019). <em>India: Solar irradiation and PV power potential maps</em> [Data set]. <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">https://globalsolaratlas.info/download/india</a> <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">globalsolaratlas.info</a></li>
+  <li>Global Wind Atlas, World Bank. (2025). <em>India.</em> [Data set]. <a href="https://globalwindatlas.info/en/download/gis-files" target="_blank" rel="noopener">https://globalwindatlas.info/en/download/gis-files</a></li>
+  <li>International Soil Reference and Information Centre. (2025). World soil groups – World Reference Base (WRB) [Map]. ESRI. ArcGIS Hub. <a href="https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about" target="_blank" rel="noopener">https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about</a></li>
+  <li>Jeet, S., Verma, R., Bhagat, S., Bhanwaria, R., Tabassum, S., &amp; Yadav, G. K. (2025). Physicochemical properties of soil and plant geometry in oil yield, quality and economics of lemongrass in rainfed Bundelkhand region, India. <em>Journal of Scientific &amp; Industrial Research, 84</em>(2), 136–147. <a href="https://doi.org/10.56042/jsir.v84i02.9598" target="_blank" rel="noopener">https://doi.org/10.56042/jsir.v84i02.9598</a></li>
+  <li>Malczewski, J., &amp; Rinner, C. (2015). <em>Multicriteria Decision Analysis in Geographic Information Science / by Jacek Malczewski, Claus Rinner.</em> (1st ed. 2015.). Springer Berlin Heidelberg. <a href="https://doi.org/10.1007/978-3-540-74757-4" target="_blank" rel="noopener">https://doi.org/10.1007/978-3-540-74757-4</a></li>
+  <li>Manimuthu, S., Partheeban, P., Vijayakumar, G., Hemamalini, R. R., &amp; Bisane, M. G. (2026). A multi-criteria GIS–AHP framework for optimizing agrivoltaic energy production and land use efficiency in semi-arid regions. <em>Renewable Energy</em>, <em>273</em>, 126085. <a href="https://doi.org/10.1016/j.renene.2026.126085" target="_blank" rel="noopener">https://doi.org/10.1016/j.renene.2026.126085</a></li>
+  <li>Marrou, H., Guilioni, L., Dufour, L., Dupraz, C., &amp; Wery, J. (2013). Microclimate under agrivoltaic systems: Is crop growth rate affected in the partial shade of solar panels? <em>Agricultural and Forest Meteorology, 177</em>, 117–132. <a href="https://doi.org/10.1016/j.agrformet.2013.04.012" target="_blank" rel="noopener">https://doi.org/10.1016/j.agrformet.2013.04.012</a></li>
+  <li>Mehta, K., &amp; Betz, F. (2026). Agri-photovoltaics in India: Geospatial suitability for sustainable water–energy–food nexus solutions. <em>Energy for Sustainable Development</em>, <em>91</em>, 101915. <a href="https://doi.org/10.1016/j.esd.2025.101915" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2025.101915</a></li>
+  <li>Metropolitan Stock Exchange of India. (2026). <em>Historical data for RBI reference rate</em> [Data set]. <a href="https://www.msei.in/markets/currency/historical-data/rbireferenceratearchives" target="_blank" rel="noopener">https://www.msei.in/markets/currency/historical-data/rbireferenceratearchives</a></li>
+  <li>Ministry of Coal Sustainable Development Cell. (2021). <em>Status Report on Mine Water Utilization.</em> Government of India.</li>
+  <li>Nath, K., Sarma, I., Gogoi, S., Borah, N., Kalita, P., &amp; Das, R. T. (2023). Effect of integrated nutrient management on growth and quality traits of lettuce (<em>Lactuca sativa</em>). <em>Indian Journal of Agricultural Sciences, 93</em>(8), 888–892. <a href="https://doi.org/10.56093/ijas.v93i8.136136" target="_blank" rel="noopener">https://doi.org/10.56093/ijas.v93i8.136136</a></li>
+  <li>OpenStreetMap contributors. (2026). Overpass Turbo. <a href="https://overpass-turbo.eu/index.html" target="_blank" rel="noopener">https://overpass-turbo.eu/index.html</a></li>
+  <li>Peer, Q. J. A., Ahmad, N., Kaur, J., Chesti, M. H., Ahmad, H. S., Bhat, A., &amp; Bhat, B. A. (2013). Study on economics of potato growing towards livelihood security. <em>African Journal of Agricultural Research, 8</em>(45), 5639–5644. <a href="https://doi.org/10.5897/AJAR2013.7644" target="_blank" rel="noopener">https://doi.org/10.5897/AJAR2013.7644</a></li>
+  <li>Reher, T., Lavaert, C., Ottoy, S., Martens, J. A., Van Orshoven, J., Cappelle, J., Diels, J., &amp; van de Poel, B. (2025). Room for renewables: A GIS-based agrivoltaics site suitability analysis in urbanized landscapes. In <em>AGRICULTURAL SYSTEMS</em> (Vol. 224). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.agsy.2025.104266" target="_blank" rel="noopener">https://doi.org/10.1016/j.agsy.2025.104266</a></li>
+  <li>Scherfler, M., D’Silva, F., &amp; Patel, R. (2025). Energy Co-Benefits Of Agrivoltaics Systems - An Assessment For India. <em>Auroville Consulting.</em> <a href="https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/" target="_blank" rel="noopener">https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/</a></li>
+  <li>Shinde, S. E., Shelke, R. D., &amp; Bodakhe, G. M. (2020). Economics of ginger production in Aurangabad district of Maharashtra. <em>International Journal of Current Microbiology and Applied Sciences, 9</em>(12), 549–554. <a href="https://doi.org/10.20546/ijcmas.2020.912.066" target="_blank" rel="noopener">https://doi.org/10.20546/ijcmas.2020.912.066</a></li>
+  <li>Singh D. K., Chinnusamy V., Jay Prakash Singh, Birinchi Bora., Mamtha Prabhakar., Kajal Meshram, Vinit Yadav, Kaur, S. (2025). AgriPV: For Net Zero Emission, Energy Security and Enhancing Farmers Income, Centre of Excellence for AgriPV in India, <em>ICAR – Indian Agricultural Research Institute</em>, New Delhi-110012, India.</li>
+  <li>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL. (2026). Average annual precipitation [Data set]. ESRI. ArcGIS Online. <a href="https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a" target="_blank" rel="noopener">https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a</a></li>
+  <li>Tomar, J. M. S., Barh, A., Rawat, D., Kaushal, R., Annepu, S. K., Varshney, V. K., &amp; Madhu, M. (2025). Assessment of performance and diversity of lemongrass cultivars (<em>Cymbopogon</em> spp.) cultivated in the foot hills of Himalayan riverbeds. <em>Frontiers in Agronomy, 7</em>, Article 1657329. <a href="https://doi.org/10.3389/fagro.2025.1657329" target="_blank" rel="noopener">https://doi.org/10.3389/fagro.2025.1657329</a></li>
+  <li>van Donkelaar, A., Hammer, M. S., Bindle, L., Brauer, M., Brook, J. R., Garay, M. J., Hsu, N. C., Kalashnikova, O. V., Kahn, R. A., Lee, C., Levy, R. C., Lyapustin, A., Sayer, A. M., &amp; Martin, R. V. (2025). Global Annual PM2.5 Grids from MODIS, MISR, SeaWiFS and VIIRS Aerosol Optical Depth (AOD), 1998–2022, V5.GL.04. NASA Earthdata. <a href="https://doi.org/10.7927/as2r-9p42" target="_blank" rel="noopener">https://doi.org/10.7927/as2r-9p42</a></li>
+  <li>Viraja, C. V., Thumar, V. M., &amp; Tandel, V. B. (2018). Cost structure and profitability of turmeric cultivation in Navsari district of South Gujarat. <em>International Journal of Chemical Studies, 6</em>(5), 1486–1488.</li>
+  <li>Yadav, S., Tiwari, A.K., Malik, H., &amp; Dortch, R. (2026). Agri Photovoltaics Potential in India: Pathways for Sustainable Energy–Food Solutions. <em>TERI Report</em>. <em>New Delhi: The Energy and Resources Institute.</em></li>
+ </ul></details>
+</div>
+</section>
 
   <!-- RECLASSIFICATION -->
  </main>
@@ -226,13 +471,48 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
  <div class="panel"><h2>Introduction</h2><div id="introduction-body">
   <p>Agri-PV describes the dual use of land for solar power generation and agricultural production (Singh et al., 2025; Mehta &amp; Betz, 2026). This includes the co-location of solar photovoltaic panels with crop cultivation or other commercially viable farming (Singh et al., 2025). In India, Agri-PV has enormous potential to support the multi-use of land, facilitate employment, and meet renewable energy targets (Singh et al., 2025).</p>
   <p>Site selection for Agri-PV systems depends on a variety of factors, including solar resources, water/health considerations, soil conditions, land use, and infrastructure. Multi-criteria decision analysis (MCDA) is an effective method to assess feasibility for Agri-PV potential by incorporating a variety of variables (Malczewski &amp; Rinner, 2015). GIS-MCDA is an established method to assess site location for renewable energy projects, Agri-PV feasibility, and mine repurposing (Cook &amp; Pétursson, 2025; Giri et al., 2025; Malczewski &amp; Rinner, 2015).</p>
-  <p>This study combines 10 different spatial criteria under a weighted scale to determine site suitability: global horizontal irradiance, distance to reservoir, average annual precipitation, mine water availability, soil type, average PM 2.5 concentration, slope, aspect, land use / land cover, and distance to substation.</p>
+  <p>This study combines 11 different spatial criteria under a weighted scale to determine site suitability: global horizontal irradiance, distance to reservoir, average annual precipitation, mine water availability, soil type, average PM 2.5 concentration, slope, aspect, land use / land cover, average wind speed, and distance to substation.</p>
   <p>The findings indicate that there are viable options for agricultural activities and solar power generation within coal mine locations, but additional ground testing is required to ensure safety and health of soil quality.</p>
   <h3>Limitations</h3>
-  <p>10 criteria were selected based on literature review findings and data availability. Across multiple studies, global horizontal irradiance, slope or aspect, land use / land cover, and distance to infrastructure are common criteria included across spatial MCDA studies assessing renewable energy feasibility (Bhatta et al., 2025; Elkadeem et al., 2024; Reher et al., 2025; Anwarzai &amp; Nagasaka, 2017). In addition, researchers recommend including soil taxonomy as a MCDA variable for crop suitability and Agri-PV studies (Manimuthu et al. 2026).</p>
+  <p>11 criteria were selected based on literature review findings and data availability. Across multiple studies, global horizontal irradiance, slope or aspect, land use / land cover, and distance to infrastructure are common criteria included across spatial MCDA studies assessing renewable energy feasibility (Bhatta et al., 2025; Elkadeem et al., 2024; Reher et al., 2025; Anwarzai &amp; Nagasaka, 2017). In addition, researchers recommend including soil taxonomy as a MCDA variable for crop suitability and Agri-PV studies (Manimuthu et al. 2026). Wind speed was included due to concerns that high wind speeds would negatively impact ground-mounted solar panel construction.</p>
   <p>Irrigation and water availability is also noted as useful variables to study for Agri-PV. Researchers have used a range of proxy variables to estimate water considerations, such as average annual precipitation for plant growth, distance to surface water for irrigation, groundwater information, and other criteria (Giri et al., 2025). Based on data availability for the Singrauli region, this dashboard incorporates three variables to assess water considerations for agricultural growth – average annual precipitation, mine water availability, and distance to surface water.</p>
   <p>There are limitations to this analysis. This dashboard uses soil taxonomy to initially assess agricultural considerations, but detailed measurements on pH levels, nitrogen, phosphorus, organic carbon, and other soil nutrients with ground verification would be useful for future assessments. Similarly, groundwater considerations are not included in this analysis due to limited datasets. While distance to substation is incorporated, grid availability and capacity is another consideration which requires local verification. The research team identified active mining locations manually using Google Earth Engine imagery for this study. Future analysis should consider remote sensing techniques to calculate areas of active mining, and verify identified areas with ground-level approaches.</p>
- </div></div>
+ </div>
+ <details class="page-refs"><summary>References</summary><ul class="refs">
+  <li>Almeida, N., Tyagi, A., Roy, S., Tourani, D., Girolkar, P., &amp; Pujari, R. (2026). Driving Energy Transition: Workforce, Skills, and Gender in India&#8217;s Renewable Energy Sector. CEEW – NRDC.</li>
+  <li>Anwarzai, M. A., &amp; Nagasaka, K. (2017). Utility-scale implementable potential of wind and solar energies for Afghanistan using GIS multi-criteria decision analysis. <em>Renewable and Sustainable Energy Reviews</em>, <em>71</em>, 150–160. <a href="https://doi.org/10.1016/j.rser.2016.12.048" target="_blank" rel="noopener">https://doi.org/10.1016/j.rser.2016.12.048</a></li>
+  <li>Bhatta, G., Lohani, S. P., KC, M., Bhandari, R., Palit, D., &amp; Anderson, T. (2025). Harnessing solar PV potential for decarbonization in Nepal: A GIS based assessment of ground-mounted, rooftop, and agrivoltaic solar systems for Nepal. <em>Energy for Sustainable Development</em>, <em>85</em>, 101618. <a href="https://doi.org/10.1016/j.esd.2024.101618" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2024.101618</a></li>
+  <li>Central Water Commission. (2025). <em>Reservoir</em> [Data set]. National Water Data Portal. Government of India. <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">https://nwdp.nwic.gov.in/dataset/reservoir</a> <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">National Water Data Portal</a></li>
+  <li>Cook, D., &amp; Pétursson, J. G. (2025). The role of GIS mapping in multi-criteria decision analysis in informing the location and design of renewable energy projects—A systematic review. <em>Energy Strategy Reviews</em>, <em>59</em>, 101765. <a href="https://doi.org/10.1016/j.esr.2025.101765" target="_blank" rel="noopener">https://doi.org/10.1016/j.esr.2025.101765</a></li>
+  <li>Elkadeem, M. R., Zainali, S., Lu, S. M., Younes, A., Abido, M. A., Amaducci, S., Croci, M., Zhang, J., Landelius, T., Stridh, B., &amp; Campana, P. E. (2024). Agrivoltaic systems potentials in Sweden: A geospatial-assisted multi-criteria analysis. In <em>APPLIED ENERGY</em> (Vol. 356). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.apenergy.2023.122108" target="_blank" rel="noopener">https://doi.org/10.1016/j.apenergy.2023.122108</a></li>
+  <li>ESRI. (2025). <em>Sentinel‑2 Land Cover Explorer</em>. ArcGIS Living Atlas of the World. <a href="https://livingatlas.arcgis.com/landcoverexplorer/" target="_blank" rel="noopener">https://livingatlas.arcgis.com/landcoverexplorer/</a></li>
+  <li>European Space Agency (2024). <em>Copernicus Global Digital Elevation Model</em>. Distributed by OpenTopography. <a href="https://doi.org/10.5069/G9028PQB" target="_blank" rel="noopener">https://doi.org/10.5069/G9028PQB</a>. Accessed 2026‑12‑09.</li>
+  <li>Ghamari, M., Ramasamy, M., &amp; Sundaram, S. (2026). Agrivoltaics in India: A promising nexus of solar energy and agriculture for sustainable development. <em>Solar Energy, 309</em>, 114438. <a href="https://doi.org/10.1016/j.solener.2026.114438" target="_blank" rel="noopener">https://doi.org/10.1016/j.solener.2026.114438</a></li>
+  <li>Giri, S., Holt, O. S., Tully, G., Miller, A., Yellishetty, M., Whittle, D., &amp; Bach, P. M. (2025). Assessing repurposing options for abandoned mines and quarries in Victoria, Australia using spatial MCDA. In <em>RESOURCES CONSERVATION AND RECYCLING</em> (Vol. 218). ELSEVIER. <a href="https://doi.org/10.1016/j.resconrec.2025.108254" target="_blank" rel="noopener">https://doi.org/10.1016/j.resconrec.2025.108254</a></li>
+  <li>Global Solar Atlas, World Bank. (2019). <em>India: Solar irradiation and PV power potential maps</em> [Data set]. <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">https://globalsolaratlas.info/download/india</a> <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">globalsolaratlas.info</a></li>
+  <li>Global Wind Atlas, World Bank. (2025). <em>India.</em> [Data set]. <a href="https://globalwindatlas.info/en/download/gis-files" target="_blank" rel="noopener">https://globalwindatlas.info/en/download/gis-files</a></li>
+  <li>International Soil Reference and Information Centre. (2025). World soil groups – World Reference Base (WRB) [Map]. ESRI. ArcGIS Hub. <a href="https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about" target="_blank" rel="noopener">https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about</a></li>
+  <li>Jeet, S., Verma, R., Bhagat, S., Bhanwaria, R., Tabassum, S., &amp; Yadav, G. K. (2025). Physicochemical properties of soil and plant geometry in oil yield, quality and economics of lemongrass in rainfed Bundelkhand region, India. <em>Journal of Scientific &amp; Industrial Research, 84</em>(2), 136–147. <a href="https://doi.org/10.56042/jsir.v84i02.9598" target="_blank" rel="noopener">https://doi.org/10.56042/jsir.v84i02.9598</a></li>
+  <li>Malczewski, J., &amp; Rinner, C. (2015). <em>Multicriteria Decision Analysis in Geographic Information Science / by Jacek Malczewski, Claus Rinner.</em> (1st ed. 2015.). Springer Berlin Heidelberg. <a href="https://doi.org/10.1007/978-3-540-74757-4" target="_blank" rel="noopener">https://doi.org/10.1007/978-3-540-74757-4</a></li>
+  <li>Manimuthu, S., Partheeban, P., Vijayakumar, G., Hemamalini, R. R., &amp; Bisane, M. G. (2026). A multi-criteria GIS–AHP framework for optimizing agrivoltaic energy production and land use efficiency in semi-arid regions. <em>Renewable Energy</em>, <em>273</em>, 126085. <a href="https://doi.org/10.1016/j.renene.2026.126085" target="_blank" rel="noopener">https://doi.org/10.1016/j.renene.2026.126085</a></li>
+  <li>Marrou, H., Guilioni, L., Dufour, L., Dupraz, C., &amp; Wery, J. (2013). Microclimate under agrivoltaic systems: Is crop growth rate affected in the partial shade of solar panels? <em>Agricultural and Forest Meteorology, 177</em>, 117–132. <a href="https://doi.org/10.1016/j.agrformet.2013.04.012" target="_blank" rel="noopener">https://doi.org/10.1016/j.agrformet.2013.04.012</a></li>
+  <li>Mehta, K., &amp; Betz, F. (2026). Agri-photovoltaics in India: Geospatial suitability for sustainable water–energy–food nexus solutions. <em>Energy for Sustainable Development</em>, <em>91</em>, 101915. <a href="https://doi.org/10.1016/j.esd.2025.101915" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2025.101915</a></li>
+  <li>Metropolitan Stock Exchange of India. (2026). <em>Historical data for RBI reference rate</em> [Data set]. <a href="https://www.msei.in/markets/currency/historical-data/rbireferenceratearchives" target="_blank" rel="noopener">https://www.msei.in/markets/currency/historical-data/rbireferenceratearchives</a></li>
+  <li>Ministry of Coal Sustainable Development Cell. (2021). <em>Status Report on Mine Water Utilization.</em> Government of India.</li>
+  <li>Nath, K., Sarma, I., Gogoi, S., Borah, N., Kalita, P., &amp; Das, R. T. (2023). Effect of integrated nutrient management on growth and quality traits of lettuce (<em>Lactuca sativa</em>). <em>Indian Journal of Agricultural Sciences, 93</em>(8), 888–892. <a href="https://doi.org/10.56093/ijas.v93i8.136136" target="_blank" rel="noopener">https://doi.org/10.56093/ijas.v93i8.136136</a></li>
+  <li>OpenStreetMap contributors. (2026). Overpass Turbo. <a href="https://overpass-turbo.eu/index.html" target="_blank" rel="noopener">https://overpass-turbo.eu/index.html</a></li>
+  <li>Peer, Q. J. A., Ahmad, N., Kaur, J., Chesti, M. H., Ahmad, H. S., Bhat, A., &amp; Bhat, B. A. (2013). Study on economics of potato growing towards livelihood security. <em>African Journal of Agricultural Research, 8</em>(45), 5639–5644. <a href="https://doi.org/10.5897/AJAR2013.7644" target="_blank" rel="noopener">https://doi.org/10.5897/AJAR2013.7644</a></li>
+  <li>Reher, T., Lavaert, C., Ottoy, S., Martens, J. A., Van Orshoven, J., Cappelle, J., Diels, J., &amp; van de Poel, B. (2025). Room for renewables: A GIS-based agrivoltaics site suitability analysis in urbanized landscapes. In <em>AGRICULTURAL SYSTEMS</em> (Vol. 224). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.agsy.2025.104266" target="_blank" rel="noopener">https://doi.org/10.1016/j.agsy.2025.104266</a></li>
+  <li>Scherfler, M., D’Silva, F., &amp; Patel, R. (2025). Energy Co-Benefits Of Agrivoltaics Systems - An Assessment For India. <em>Auroville Consulting.</em> <a href="https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/" target="_blank" rel="noopener">https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/</a></li>
+  <li>Shinde, S. E., Shelke, R. D., &amp; Bodakhe, G. M. (2020). Economics of ginger production in Aurangabad district of Maharashtra. <em>International Journal of Current Microbiology and Applied Sciences, 9</em>(12), 549–554. <a href="https://doi.org/10.20546/ijcmas.2020.912.066" target="_blank" rel="noopener">https://doi.org/10.20546/ijcmas.2020.912.066</a></li>
+  <li>Singh D. K., Chinnusamy V., Jay Prakash Singh, Birinchi Bora., Mamtha Prabhakar., Kajal Meshram, Vinit Yadav, Kaur, S. (2025). AgriPV: For Net Zero Emission, Energy Security and Enhancing Farmers Income, Centre of Excellence for AgriPV in India, <em>ICAR – Indian Agricultural Research Institute</em>, New Delhi-110012, India.</li>
+  <li>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL. (2026). Average annual precipitation [Data set]. ESRI. ArcGIS Online. <a href="https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a" target="_blank" rel="noopener">https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a</a></li>
+  <li>Tomar, J. M. S., Barh, A., Rawat, D., Kaushal, R., Annepu, S. K., Varshney, V. K., &amp; Madhu, M. (2025). Assessment of performance and diversity of lemongrass cultivars (<em>Cymbopogon</em> spp.) cultivated in the foot hills of Himalayan riverbeds. <em>Frontiers in Agronomy, 7</em>, Article 1657329. <a href="https://doi.org/10.3389/fagro.2025.1657329" target="_blank" rel="noopener">https://doi.org/10.3389/fagro.2025.1657329</a></li>
+  <li>van Donkelaar, A., Hammer, M. S., Bindle, L., Brauer, M., Brook, J. R., Garay, M. J., Hsu, N. C., Kalashnikova, O. V., Kahn, R. A., Lee, C., Levy, R. C., Lyapustin, A., Sayer, A. M., &amp; Martin, R. V. (2025). Global Annual PM2.5 Grids from MODIS, MISR, SeaWiFS and VIIRS Aerosol Optical Depth (AOD), 1998–2022, V5.GL.04. NASA Earthdata. <a href="https://doi.org/10.7927/as2r-9p42" target="_blank" rel="noopener">https://doi.org/10.7927/as2r-9p42</a></li>
+  <li>Viraja, C. V., Thumar, V. M., &amp; Tandel, V. B. (2018). Cost structure and profitability of turmeric cultivation in Navsari district of South Gujarat. <em>International Journal of Chemical Studies, 6</em>(5), 1486–1488.</li>
+  <li>Yadav, S., Tiwari, A.K., Malik, H., &amp; Dortch, R. (2026). Agri Photovoltaics Potential in India: Pathways for Sustainable Energy–Food Solutions. <em>TERI Report</em>. <em>New Delhi: The Energy and Resources Institute.</em></li>
+ </ul></details>
+ </div>
 </section>
 <!-- METHODS -->
 <section id="view-methods" class="doc" hidden>
@@ -240,28 +520,29 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <h2>Methods</h2>
   <p>Multi-criteria decision analysis (MCDA) is a method to assess site suitability and compare options for energy transitions (Malczewski &amp; Rinner, 2015). Spatial MCDA is commonly leveraged by researchers to understand site characteristics and limitations with renewable energy construction (Malczewski &amp; Rinner, 2015). This process has several steps.</p>
   <h3>Step 1: Select Criteria</h3>
-  <p>Renewable energy projects rely on a variety of factors depending on end-use technology. For Agri-PV, various MCDA studies incorporate variables within the following categories: A) Solar PV Criteria, B) Land Availability and Soil Type, and C) Current and Future Water Considerations=. The specific variables within each category vary across studies due to data availability.</p>
-  <p>This study utilizes 10 different criteria based on data availability to capture these broad aspects of Agri-PV feasibility.</p>
+  <p>Renewable energy projects rely on a variety of factors depending on end-use technology. For Agri-PV, various MCDA studies incorporate variables within the following categories: A) Solar PV Criteria, B) Land Availability and Soil Type, and C) Current and Future Water Considerations. The specific variables within each category vary across studies due to data availability.</p>
+  <p>This study utilizes 11 different criteria based on data availability to capture these broad aspects of Agri-PV feasibility.</p>
   <div class="crit-groups">
-   <div class="crit-group"><h4>Solar PV Criteria</h4><ol class="crit-list" start="1"><li><b>GHI</b>: Global Horizontal Irradiance measures the total solar energy on a horizontal surface.</li><li><b>Slope</b>: The degree of steepness or land incline</li><li><b>Aspect</b>: The cardinal direction a slope is facing</li><li><b>Distance to Substation</b>: Relevant for connecting PV generation to grid systems for evacuation of produced electricity.</li></ol></div>
-   <div class="crit-group"><h4>Land Availability and Soil Type Criteria</h4><ol class="crit-list" start="5"><li><b>Soil Type</b>: Reference soil groups describe organic and mineral soils, as well as climate conditions of soils. This may influence crop growth and suitability.</li><li><b>PM 2.5</b>: Particulate matter 2.5 is an air pollutant which can negatively affect plant and crop growth.</li><li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li></ol></div>
-   <div class="crit-group"><h4>Current and Future Water Availability Criteria</h4><ol class="crit-list" start="8"><li><b>Distance to reservoir</b>: Access to reservoirs is useful when considering irrigation needs.</li><li><b>Average Annual Precipitation</b>: Precipitation can affect plant growth and influence crop choice for Agri-PV and other closure activities.</li><li><b>Mine Water Availability</b>: NCL mining operations have existing water systems which could be repurposed for reservoirs, irrigation, and farming per the new Mine Repurposing regulations.</li></ol></div>
+   <div class="crit-group"><h4>Solar PV Criteria</h4><ol class="crit-list" start="1"><li><b>GHI</b>: Global Horizontal Irradiance measures the total solar energy on a horizontal surface.</li><li><b>Slope</b>: The degree of steepness or land incline</li><li><b>Aspect</b>: The cardinal direction a slope is facing</li><li><b>Wind Speed</b>: High wind speeds could hinder ground mounted solar panels and negatively impact construction.</li><li><b>Distance to Substation</b>: Relevant for connecting PV generation to grid systems for evacuation of produced electricity.</li></ol></div>
+   <div class="crit-group"><h4>Land Availability and Soil Type Criteria</h4><ol class="crit-list" start="6"><li><b>Soil Type</b>: Reference soil groups describe organic and mineral soils, as well as climate conditions of soils. This may influence crop growth and suitability.</li><li><b>PM 2.5</b>: Particulate matter 2.5 is an air pollutant which can negatively affect plant and crop growth.</li><li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li></ol></div>
+   <div class="crit-group"><h4>Current and Future Water Availability Criteria</h4><ol class="crit-list" start="9"><li><b>Distance to reservoir</b>: Access to reservoirs is useful when considering irrigation needs.</li><li><b>Average Annual Precipitation</b>: Precipitation can affect plant growth and influence crop choice for Agri-PV and other closure activities.</li><li><b>Mine Water Availability</b>: NCL mining operations have existing water systems which could be repurposed for reservoirs, irrigation, and farming per the new Mine Repurposing regulations.</li></ol></div>
   </div>
   <h3>Step 2: Data Processing</h3>
   <p>Each of the GIS layers were processed in ArcGIS Pro. Land Use / Land Cover (LULC) was produced using the Mosaic to Raster tool, combining four downloaded raster tiles from ESRI Sentinel-2 Land Cover Explorer. This layer was projected into the UTM 45 N system and resampled to a raster cell size of 30 m, with a processing extent covering only the Singrauli mines region. This processed LULC layer was used as a snap raster for the remaining data.</p>
   <p>Distance to reservoir and distance to substation were generated using the distance accumulation tool in ArcGIS Pro. Slope and Aspect were created using the surface parameters tools, with a digital elevation model as the input.</p>
   <div class="scroll"><table class="left src-tbl">
    <tr><th>GIS Criteria</th><th>ArcGIS Pro Processing Tools</th><th>Data Source</th></tr>
-   <tr><td>GHI <span class="src-unit">(kWh/m²/day)</span></td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">Global Solar Atlas, World Bank. (2019). <em>India: Solar irradiation and PV power potential maps</em> [Data set]. Solar GIS. <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">https://globalsolaratlas.info/download/india</a> <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">globalsolaratlas.info</a></td></tr>
-   <tr><td>Distance to Reservoir <span class="src-unit">(meters)</span></td><td class="src-tools"><span class="tool">KML to Polygon</span><span class="tool">Distance Accumulation</span></td><td class="src-cite">Central Water Commission. (2025). <em>Reservoir</em> [Data set]. National Water Data Portal. Government of India. <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">https://nwdp.nwic.gov.in/dataset/reservoir</a> <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">National Water Data Portal</a></td></tr>
-   <tr><td>Mine Water Availability <span class="src-unit">(Lakh kilo liters/yr)</span></td><td class="src-tools"><span class="tool">NA</span></td><td class="src-cite">Ministry of Coal Sustainable Development Cell. (2021). <em>Status Report on Mine Water Utilization.</em> Government of India.</td></tr>
-   <tr><td>Average Annual Precipitation (1981 – 2010) <span class="src-unit">(millimeters)</span></td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">Swiss Federal Institute for Forest, Snow, and Landscape Research WSL. (2026). Average annual precipitation [Data set]. ESRI. ArcGIS Online. <a href="https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a" target="_blank" rel="noopener">https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a</a></td></tr>
-   <tr><td>Soil Type</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">International Soil Reference and Information Centre. (2025). World soil groups – World Reference Base (WRB) [Map]. ESRI. ArcGIS Hub. <a href="https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about" target="_blank" rel="noopener">https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about</a></td></tr>
-   <tr><td>Annual PM 2.5 <span class="src-unit">(µg/m³)</span></td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">van Donkelaar, A., Hammer, M. S., Bindle, L., Brauer, M., Brook, J. R., Garay, M. J., Hsu, N. C., Kalashnikova, O. V., Kahn, R. A., Lee, C., Levy, R. C., Lyapustin, A., Sayer, A. M., &amp; Martin, R. V. (2025). Global Annual PM2.5 Grids from MODIS, MISR, SeaWiFS and VIIRS Aerosol Optical Depth (AOD), 1998–2022, V5.GL.04. NASA Earthdata. <a href="https://doi.org/10.7927/as2r-9p42" target="_blank" rel="noopener">https://doi.org/10.7927/as2r-9p42</a></td></tr>
+   <tr><td>GHI <span class="src-unit">(kWh/m²/day)</span></td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">Global Solar Atlas, World Bank. (2019). <em>India: Solar irradiation and PV power potential maps</em> [Data set]. <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">https://globalsolaratlas.info/download/india</a> <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">globalsolaratlas.info</a></td></tr>
    <tr><td>Slope <span class="src-unit">(degrees)</span></td><td class="src-tools"><span class="tool">Project</span><span class="tool">Slope</span></td><td class="src-cite">European Space Agency (2024). <em>Copernicus Global Digital Elevation Model</em>. Distributed by OpenTopography. <a href="https://doi.org/10.5069/G9028PQB" target="_blank" rel="noopener">https://doi.org/10.5069/G9028PQB</a>. Accessed 2026‑12‑09.</td></tr>
    <tr><td>Aspect <span class="src-unit">(degrees)</span></td><td class="src-tools"><span class="tool">Project</span><span class="tool">Aspect</span></td><td class="src-cite">European Space Agency (2024). <em>Copernicus Global Digital Elevation Model</em>. Distributed by OpenTopography. <a href="https://doi.org/10.5069/G9028PQB" target="_blank" rel="noopener">https://doi.org/10.5069/G9028PQB</a>. Accessed 2026‑12‑09.</td></tr>
-   <tr><td>Land Use / Land Cover</td><td class="src-tools"><span class="tool">Mosaic to New Raster</span><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">ESRI. (2025). <em>Sentinel‑2 Land Cover Explorer</em>. ArcGIS Living Atlas of the World. <a href="https://livingatlas.arcgis.com/landcoverexplorer/" target="_blank" rel="noopener">https://livingatlas.arcgis.com/landcoverexplorer/</a></td></tr>
+   <tr><td>Wind Speed <span class="src-unit">(meters/second)</span></td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">Global Wind Atlas, World Bank. (2025). <em>India.</em> [Data set]. <a href="https://globalwindatlas.info/en/download/gis-files" target="_blank" rel="noopener">https://globalwindatlas.info/en/download/gis-files</a></td></tr>
    <tr><td>Distance to Substation <span class="src-unit">(meters)</span></td><td class="src-tools"><span class="tool">Project</span><span class="tool">Merge</span><span class="tool">Distance Accumulation</span></td><td class="src-cite">OpenStreetMap contributors. (2026). Overpass Turbo. <a href="https://overpass-turbo.eu/index.html" target="_blank" rel="noopener">https://overpass-turbo.eu/index.html</a></td></tr>
+   <tr><td>Soil Type</td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">International Soil Reference and Information Centre. (2025). World soil groups – World Reference Base (WRB) [Map]. ESRI. ArcGIS Hub. <a href="https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about" target="_blank" rel="noopener">https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about</a></td></tr>
+   <tr><td>Annual PM 2.5 <span class="src-unit">(µg/m³)</span></td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">van Donkelaar, A., Hammer, M. S., Bindle, L., Brauer, M., Brook, J. R., Garay, M. J., Hsu, N. C., Kalashnikova, O. V., Kahn, R. A., Lee, C., Levy, R. C., Lyapustin, A., Sayer, A. M., &amp; Martin, R. V. (2025). Global Annual PM2.5 Grids from MODIS, MISR, SeaWiFS and VIIRS Aerosol Optical Depth (AOD), 1998–2022, V5.GL.04. NASA Earthdata. <a href="https://doi.org/10.7927/as2r-9p42" target="_blank" rel="noopener">https://doi.org/10.7927/as2r-9p42</a></td></tr>
+   <tr><td>Land Use / Land Cover</td><td class="src-tools"><span class="tool">Mosaic to New Raster</span><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">ESRI. (2025). <em>Sentinel‑2 Land Cover Explorer</em>. ArcGIS Living Atlas of the World. <a href="https://livingatlas.arcgis.com/landcoverexplorer/" target="_blank" rel="noopener">https://livingatlas.arcgis.com/landcoverexplorer/</a></td></tr>
+   <tr><td>Distance to Reservoir <span class="src-unit">(meters)</span></td><td class="src-tools"><span class="tool">KML to Polygon</span><span class="tool">Distance Accumulation</span></td><td class="src-cite">Central Water Commission. (2025). <em>Reservoir</em> [Data set]. National Water Data Portal. Government of India. <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">https://nwdp.nwic.gov.in/dataset/reservoir</a> <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">National Water Data Portal</a></td></tr>
+   <tr><td>Mine Water Availability <span class="src-unit">(Lakh kilo liters/yr)</span></td><td class="src-tools"><span class="tool">NA</span></td><td class="src-cite">Ministry of Coal Sustainable Development Cell. (2021). <em>Status Report on Mine Water Utilization.</em> Government of India.</td></tr>
+   <tr><td>Average Annual Precipitation (1981 – 2010) <span class="src-unit">(millimeters/yr)</span></td><td class="src-tools"><span class="tool">Project Raster</span><span class="tool">Resample</span></td><td class="src-cite">Swiss Federal Institute for Forest, Snow, and Landscape Research WSL. (2026). Average annual precipitation [Data set]. ESRI. ArcGIS Online. <a href="https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a" target="_blank" rel="noopener">https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a</a></td></tr>
   </table></div>
   <p>Each spatial criteria layer was projected into UTM 45 N. Then, each layer was resampled to raster cell size of 30 m.</p>
   <p>Active mining regions were manually drawn as polygons based on Google Earth Engine imagery. These areas indicate regions where mining is ongoing, and therefore this land cannot be closed or repurposed yet.</p>
@@ -276,54 +557,63 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <div class="cat-cols" id="cat-rules"></div>
   <template id="active-card"><div class="rule"><h3>Active mining</h3><p class="small" style="margin:0">Active mining regions were identified using Google Earth Engine imagery. These areas are exclusionary criteria in the results</p></div></template>
   <h3>Step 4: Criteria Weights</h3>
-  <p>Adding weights to each criteria incorporates the relative importance of different spatial considerations. As a default, this model assigns equal weight to all criteria. Changing the criteria weight will change the site suitability results.</p>
-  <div class="sec" style="margin-top:22px"><h4>Criteria weights</h4><button id="reset-w">Reset equal weights</button></div>
-  <p class="small">Adjust the relative weights for criteria based on importance. </p>
-  <div id="weights"></div>
+  <p>Adding weights to each criteria incorporates the relative importance of different spatial considerations. Based on input from Agri-PV experts, this model aims to weigh the 11 criteria based on importance to viable Agri-PV generation. As a default, this model assigns equal weight to all criteria. In the Results tab, users can change the criteria weights and see the influence of these weights on site suitability results.</p>
   <h3>Step 5: Final Suitability Score</h3>
   <p>The final suitability score is a weighted sum of all GIS criteria, on a continuous scale of 1 – 3. For this study, we considered a final score of below 2 as unsuitable, and a score above 2 as suitable for Agri-PV.</p>
   <p>LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis. Active mining is similarly used as an exclusionary criteria, where active mining regions identified through remote imagery are scored as unsuitable.</p>
   <p>Based on the final suitability scores, approximate areas of unsuitable (scores 1 – 2) and suitable (2 – 3) are calculated in hectares. This area estimate supports analysis on capacity generation opportunities and job potential from Agri-PV plans in each mine.</p>
+  <p>Continuous land parcels are advantageous for construction. Therefore, the model includes two optional assumptions for the results: A) a minimum land area required for suitable Agri-PV land parcels and B) a minimum land width for suitable Agri-PV land parcels. These optional controls would eliminate areas that are too small, too fragmented, or too thin for practical Agri-PV construction from the suitability results. The thresholds for the continuous areas can be changed in increments of 0.09 ha and continuous width can be changed in increments of 30 m (based on the raster cell size) in the assumption section.</p>
+ <details class="page-refs"><summary>References</summary><ul class="refs">
+  <li>Almeida, N., Tyagi, A., Roy, S., Tourani, D., Girolkar, P., &amp; Pujari, R. (2026). Driving Energy Transition: Workforce, Skills, and Gender in India&#8217;s Renewable Energy Sector. CEEW – NRDC.</li>
+  <li>Anwarzai, M. A., &amp; Nagasaka, K. (2017). Utility-scale implementable potential of wind and solar energies for Afghanistan using GIS multi-criteria decision analysis. <em>Renewable and Sustainable Energy Reviews</em>, <em>71</em>, 150–160. <a href="https://doi.org/10.1016/j.rser.2016.12.048" target="_blank" rel="noopener">https://doi.org/10.1016/j.rser.2016.12.048</a></li>
+  <li>Bhatta, G., Lohani, S. P., KC, M., Bhandari, R., Palit, D., &amp; Anderson, T. (2025). Harnessing solar PV potential for decarbonization in Nepal: A GIS based assessment of ground-mounted, rooftop, and agrivoltaic solar systems for Nepal. <em>Energy for Sustainable Development</em>, <em>85</em>, 101618. <a href="https://doi.org/10.1016/j.esd.2024.101618" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2024.101618</a></li>
+  <li>Central Water Commission. (2025). <em>Reservoir</em> [Data set]. National Water Data Portal. Government of India. <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">https://nwdp.nwic.gov.in/dataset/reservoir</a> <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">National Water Data Portal</a></li>
+  <li>Cook, D., &amp; Pétursson, J. G. (2025). The role of GIS mapping in multi-criteria decision analysis in informing the location and design of renewable energy projects—A systematic review. <em>Energy Strategy Reviews</em>, <em>59</em>, 101765. <a href="https://doi.org/10.1016/j.esr.2025.101765" target="_blank" rel="noopener">https://doi.org/10.1016/j.esr.2025.101765</a></li>
+  <li>Elkadeem, M. R., Zainali, S., Lu, S. M., Younes, A., Abido, M. A., Amaducci, S., Croci, M., Zhang, J., Landelius, T., Stridh, B., &amp; Campana, P. E. (2024). Agrivoltaic systems potentials in Sweden: A geospatial-assisted multi-criteria analysis. In <em>APPLIED ENERGY</em> (Vol. 356). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.apenergy.2023.122108" target="_blank" rel="noopener">https://doi.org/10.1016/j.apenergy.2023.122108</a></li>
+  <li>ESRI. (2025). <em>Sentinel‑2 Land Cover Explorer</em>. ArcGIS Living Atlas of the World. <a href="https://livingatlas.arcgis.com/landcoverexplorer/" target="_blank" rel="noopener">https://livingatlas.arcgis.com/landcoverexplorer/</a></li>
+  <li>European Space Agency (2024). <em>Copernicus Global Digital Elevation Model</em>. Distributed by OpenTopography. <a href="https://doi.org/10.5069/G9028PQB" target="_blank" rel="noopener">https://doi.org/10.5069/G9028PQB</a>. Accessed 2026‑12‑09.</li>
+  <li>Ghamari, M., Ramasamy, M., &amp; Sundaram, S. (2026). Agrivoltaics in India: A promising nexus of solar energy and agriculture for sustainable development. <em>Solar Energy, 309</em>, 114438. <a href="https://doi.org/10.1016/j.solener.2026.114438" target="_blank" rel="noopener">https://doi.org/10.1016/j.solener.2026.114438</a></li>
+  <li>Giri, S., Holt, O. S., Tully, G., Miller, A., Yellishetty, M., Whittle, D., &amp; Bach, P. M. (2025). Assessing repurposing options for abandoned mines and quarries in Victoria, Australia using spatial MCDA. In <em>RESOURCES CONSERVATION AND RECYCLING</em> (Vol. 218). ELSEVIER. <a href="https://doi.org/10.1016/j.resconrec.2025.108254" target="_blank" rel="noopener">https://doi.org/10.1016/j.resconrec.2025.108254</a></li>
+  <li>Global Solar Atlas, World Bank. (2019). <em>India: Solar irradiation and PV power potential maps</em> [Data set]. <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">https://globalsolaratlas.info/download/india</a> <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">globalsolaratlas.info</a></li>
+  <li>Global Wind Atlas, World Bank. (2025). <em>India.</em> [Data set]. <a href="https://globalwindatlas.info/en/download/gis-files" target="_blank" rel="noopener">https://globalwindatlas.info/en/download/gis-files</a></li>
+  <li>International Soil Reference and Information Centre. (2025). World soil groups – World Reference Base (WRB) [Map]. ESRI. ArcGIS Hub. <a href="https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about" target="_blank" rel="noopener">https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about</a></li>
+  <li>Jeet, S., Verma, R., Bhagat, S., Bhanwaria, R., Tabassum, S., &amp; Yadav, G. K. (2025). Physicochemical properties of soil and plant geometry in oil yield, quality and economics of lemongrass in rainfed Bundelkhand region, India. <em>Journal of Scientific &amp; Industrial Research, 84</em>(2), 136–147. <a href="https://doi.org/10.56042/jsir.v84i02.9598" target="_blank" rel="noopener">https://doi.org/10.56042/jsir.v84i02.9598</a></li>
+  <li>Malczewski, J., &amp; Rinner, C. (2015). <em>Multicriteria Decision Analysis in Geographic Information Science / by Jacek Malczewski, Claus Rinner.</em> (1st ed. 2015.). Springer Berlin Heidelberg. <a href="https://doi.org/10.1007/978-3-540-74757-4" target="_blank" rel="noopener">https://doi.org/10.1007/978-3-540-74757-4</a></li>
+  <li>Manimuthu, S., Partheeban, P., Vijayakumar, G., Hemamalini, R. R., &amp; Bisane, M. G. (2026). A multi-criteria GIS–AHP framework for optimizing agrivoltaic energy production and land use efficiency in semi-arid regions. <em>Renewable Energy</em>, <em>273</em>, 126085. <a href="https://doi.org/10.1016/j.renene.2026.126085" target="_blank" rel="noopener">https://doi.org/10.1016/j.renene.2026.126085</a></li>
+  <li>Marrou, H., Guilioni, L., Dufour, L., Dupraz, C., &amp; Wery, J. (2013). Microclimate under agrivoltaic systems: Is crop growth rate affected in the partial shade of solar panels? <em>Agricultural and Forest Meteorology, 177</em>, 117–132. <a href="https://doi.org/10.1016/j.agrformet.2013.04.012" target="_blank" rel="noopener">https://doi.org/10.1016/j.agrformet.2013.04.012</a></li>
+  <li>Mehta, K., &amp; Betz, F. (2026). Agri-photovoltaics in India: Geospatial suitability for sustainable water–energy–food nexus solutions. <em>Energy for Sustainable Development</em>, <em>91</em>, 101915. <a href="https://doi.org/10.1016/j.esd.2025.101915" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2025.101915</a></li>
+  <li>Metropolitan Stock Exchange of India. (2026). <em>Historical data for RBI reference rate</em> [Data set]. <a href="https://www.msei.in/markets/currency/historical-data/rbireferenceratearchives" target="_blank" rel="noopener">https://www.msei.in/markets/currency/historical-data/rbireferenceratearchives</a></li>
+  <li>Ministry of Coal Sustainable Development Cell. (2021). <em>Status Report on Mine Water Utilization.</em> Government of India.</li>
+  <li>Nath, K., Sarma, I., Gogoi, S., Borah, N., Kalita, P., &amp; Das, R. T. (2023). Effect of integrated nutrient management on growth and quality traits of lettuce (<em>Lactuca sativa</em>). <em>Indian Journal of Agricultural Sciences, 93</em>(8), 888–892. <a href="https://doi.org/10.56093/ijas.v93i8.136136" target="_blank" rel="noopener">https://doi.org/10.56093/ijas.v93i8.136136</a></li>
+  <li>OpenStreetMap contributors. (2026). Overpass Turbo. <a href="https://overpass-turbo.eu/index.html" target="_blank" rel="noopener">https://overpass-turbo.eu/index.html</a></li>
+  <li>Peer, Q. J. A., Ahmad, N., Kaur, J., Chesti, M. H., Ahmad, H. S., Bhat, A., &amp; Bhat, B. A. (2013). Study on economics of potato growing towards livelihood security. <em>African Journal of Agricultural Research, 8</em>(45), 5639–5644. <a href="https://doi.org/10.5897/AJAR2013.7644" target="_blank" rel="noopener">https://doi.org/10.5897/AJAR2013.7644</a></li>
+  <li>Reher, T., Lavaert, C., Ottoy, S., Martens, J. A., Van Orshoven, J., Cappelle, J., Diels, J., &amp; van de Poel, B. (2025). Room for renewables: A GIS-based agrivoltaics site suitability analysis in urbanized landscapes. In <em>AGRICULTURAL SYSTEMS</em> (Vol. 224). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.agsy.2025.104266" target="_blank" rel="noopener">https://doi.org/10.1016/j.agsy.2025.104266</a></li>
+  <li>Scherfler, M., D’Silva, F., &amp; Patel, R. (2025). Energy Co-Benefits Of Agrivoltaics Systems - An Assessment For India. <em>Auroville Consulting.</em> <a href="https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/" target="_blank" rel="noopener">https://www.aurovilleconsulting.com/agrivoltaics-energy-benefits-india/</a></li>
+  <li>Shinde, S. E., Shelke, R. D., &amp; Bodakhe, G. M. (2020). Economics of ginger production in Aurangabad district of Maharashtra. <em>International Journal of Current Microbiology and Applied Sciences, 9</em>(12), 549–554. <a href="https://doi.org/10.20546/ijcmas.2020.912.066" target="_blank" rel="noopener">https://doi.org/10.20546/ijcmas.2020.912.066</a></li>
+  <li>Singh D. K., Chinnusamy V., Jay Prakash Singh, Birinchi Bora., Mamtha Prabhakar., Kajal Meshram, Vinit Yadav, Kaur, S. (2025). AgriPV: For Net Zero Emission, Energy Security and Enhancing Farmers Income, Centre of Excellence for AgriPV in India, <em>ICAR – Indian Agricultural Research Institute</em>, New Delhi-110012, India.</li>
+  <li>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL. (2026). Average annual precipitation [Data set]. ESRI. ArcGIS Online. <a href="https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a" target="_blank" rel="noopener">https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a</a></li>
+  <li>Tomar, J. M. S., Barh, A., Rawat, D., Kaushal, R., Annepu, S. K., Varshney, V. K., &amp; Madhu, M. (2025). Assessment of performance and diversity of lemongrass cultivars (<em>Cymbopogon</em> spp.) cultivated in the foot hills of Himalayan riverbeds. <em>Frontiers in Agronomy, 7</em>, Article 1657329. <a href="https://doi.org/10.3389/fagro.2025.1657329" target="_blank" rel="noopener">https://doi.org/10.3389/fagro.2025.1657329</a></li>
+  <li>van Donkelaar, A., Hammer, M. S., Bindle, L., Brauer, M., Brook, J. R., Garay, M. J., Hsu, N. C., Kalashnikova, O. V., Kahn, R. A., Lee, C., Levy, R. C., Lyapustin, A., Sayer, A. M., &amp; Martin, R. V. (2025). Global Annual PM2.5 Grids from MODIS, MISR, SeaWiFS and VIIRS Aerosol Optical Depth (AOD), 1998–2022, V5.GL.04. NASA Earthdata. <a href="https://doi.org/10.7927/as2r-9p42" target="_blank" rel="noopener">https://doi.org/10.7927/as2r-9p42</a></li>
+  <li>Viraja, C. V., Thumar, V. M., &amp; Tandel, V. B. (2018). Cost structure and profitability of turmeric cultivation in Navsari district of South Gujarat. <em>International Journal of Chemical Studies, 6</em>(5), 1486–1488.</li>
+  <li>Yadav, S., Tiwari, A.K., Malik, H., &amp; Dortch, R. (2026). Agri Photovoltaics Potential in India: Pathways for Sustainable Energy–Food Solutions. <em>TERI Report</em>. <em>New Delhi: The Energy and Resources Institute.</em></li>
+ </ul></details>
  </div>
 </section>
 
-<!-- REFERENCES -->
-<section id="view-references" class="doc" hidden>
- <div class="panel"><h2>References</h2>
-  <ul class="refs">
-   <li>Anwarzai, M. A., &amp; Nagasaka, K. (2017). Utility-scale implementable potential of wind and solar energies for Afghanistan using GIS multi-criteria decision analysis. <em>Renewable and Sustainable Energy Reviews</em>, <em>71</em>, 150–160. <a href="https://doi.org/10.1016/j.rser.2016.12.048" target="_blank" rel="noopener">https://doi.org/10.1016/j.rser.2016.12.048</a></li>
-   <li>Bhatta, G., Lohani, S. P., KC, M., Bhandari, R., Palit, D., &amp; Anderson, T. (2025). Harnessing solar PV potential for decarbonization in Nepal: A GIS based assessment of ground-mounted, rooftop, and agrivoltaic solar systems for Nepal. <em>Energy for Sustainable Development</em>, <em>85</em>, 101618. <a href="https://doi.org/10.1016/j.esd.2024.101618" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2024.101618</a></li>
-   <li>Central Water Commission. (2025). <em>Reservoir</em> [Data set]. National Water Data Portal. Government of India. <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">https://nwdp.nwic.gov.in/dataset/reservoir</a> <a href="https://nwdp.nwic.gov.in/dataset/reservoir" target="_blank" rel="noopener">National Water Data Portal</a></li>
-   <li>Cook, D., &amp; Pétursson, J. G. (2025). The role of GIS mapping in multi-criteria decision analysis in informing the location and design of renewable energy projects—A systematic review. <em>Energy Strategy Reviews</em>, <em>59</em>, 101765. <a href="https://doi.org/10.1016/j.esr.2025.101765" target="_blank" rel="noopener">https://doi.org/10.1016/j.esr.2025.101765</a></li>
-   <li>Elkadeem, M. R., Zainali, S., Lu, S. M., Younes, A., Abido, M. A., Amaducci, S., Croci, M., Zhang, J., Landelius, T., Stridh, B., &amp; Campana, P. E. (2024). Agrivoltaic systems potentials in Sweden: A geospatial-assisted multi-criteria analysis. In <em>APPLIED ENERGY</em> (Vol. 356). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.apenergy.2023.122108" target="_blank" rel="noopener">https://doi.org/10.1016/j.apenergy.2023.122108</a></li>
-   <li>ESRI. (2025). <em>Sentinel‑2 Land Cover Explorer</em>. ArcGIS Living Atlas of the World. <a href="https://livingatlas.arcgis.com/landcoverexplorer/" target="_blank" rel="noopener">https://livingatlas.arcgis.com/landcoverexplorer/</a></li>
-   <li>European Space Agency (2024). <em>Copernicus Global Digital Elevation Model</em>. Distributed by OpenTopography. <a href="https://doi.org/10.5069/G9028PQB" target="_blank" rel="noopener">https://doi.org/10.5069/G9028PQB</a>. Accessed 2026‑12‑09.</li>
-   <li>Giri, S., Holt, O. S., Tully, G., Miller, A., Yellishetty, M., Whittle, D., &amp; Bach, P. M. (2025). Assessing repurposing options for abandoned mines and quarries in Victoria, Australia using spatial MCDA. In <em>RESOURCES CONSERVATION AND RECYCLING</em> (Vol. 218). ELSEVIER. <a href="https://doi.org/10.1016/j.resconrec.2025.108254" target="_blank" rel="noopener">https://doi.org/10.1016/j.resconrec.2025.108254</a></li>
-   <li>Global Solar Atlas, World Bank. (2019). <em>India: Solar irradiation and PV power potential maps</em> [Data set]. Solar GIS. <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">https://globalsolaratlas.info/download/india</a> <a href="https://globalsolaratlas.info/download/india" target="_blank" rel="noopener">globalsolaratlas.info</a></li>
-   <li>International Soil Reference and Information Centre. (2025). World soil groups – World Reference Base (WRB) [Map]. ESRI. ArcGIS Hub. <a href="https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about" target="_blank" rel="noopener">https://hub.arcgis.com/maps/esri::world-soil-groups-world-reference-base-wrb/about</a></li>
-   <li>Malczewski, J., &amp; Rinner, C. (2015). <em>Multicriteria Decision Analysis in Geographic Information Science / by Jacek Malczewski, Claus Rinner.</em> (1st ed. 2015.). Springer Berlin Heidelberg. <a href="https://doi.org/10.1007/978-3-540-74757-4" target="_blank" rel="noopener">https://doi.org/10.1007/978-3-540-74757-4</a></li>
-   <li>Manimuthu, S., Partheeban, P., Vijayakumar, G., Hemamalini, R. R., &amp; Bisane, M. G. (2026). A multi-criteria GIS–AHP framework for optimizing agrivoltaic energy production and land use efficiency in semi-arid regions. <em>Renewable Energy</em>, <em>273</em>, 126085. <a href="https://doi.org/10.1016/j.renene.2026.126085" target="_blank" rel="noopener">https://doi.org/10.1016/j.renene.2026.126085</a></li>
-   <li>Mehta, K., &amp; Betz, F. (2026). Agri-photovoltaics in India: Geospatial suitability for sustainable water–energy–food nexus solutions. <em>Energy for Sustainable Development</em>, <em>91</em>, 101915. <a href="https://doi.org/10.1016/j.esd.2025.101915" target="_blank" rel="noopener">https://doi.org/10.1016/j.esd.2025.101915</a></li>
-   <li>Ministry of Coal Sustainable Development Cell. (2021). <em>Status Report on Mine Water Utilization.</em> Government of India.</li>
-   <li>OpenStreetMap contributors. (2026). Overpass Turbo. <a href="https://overpass-turbo.eu/index.html" target="_blank" rel="noopener">https://overpass-turbo.eu/index.html</a></li>
-   <li>Reher, T., Lavaert, C., Ottoy, S., Martens, J. A., Van Orshoven, J., Cappelle, J., Diels, J., &amp; van de Poel, B. (2025). Room for renewables: A GIS-based agrivoltaics site suitability analysis in urbanized landscapes. In <em>AGRICULTURAL SYSTEMS</em> (Vol. 224). ELSEVIER SCI LTD. <a href="https://doi.org/10.1016/j.agsy.2025.104266" target="_blank" rel="noopener">https://doi.org/10.1016/j.agsy.2025.104266</a></li>
-   <li>Singh D. K., Chinnusamy V., Jay Prakash Singh, Birinchi Bora., Mamtha Prabhakar., Kajal Meshram, Vinit Yadav, Kaur, S. (2025). AgriPV: For Net Zero Emission, Energy Security and Enhancing Farmers Income, Centre of Excellence for AgriPV in India, <em>ICAR – Indian Agricultural Research Institute</em>, New Delhi-110012, India.</li>
-   <li>Swiss Federal Institute for Forest, Snow, and Landscape Research WSL. (2026). Average annual precipitation [Data set]. ESRI. ArcGIS Online. <a href="https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a" target="_blank" rel="noopener">https://www.arcgis.com/home/item.html?id=6a542534e322458383831a3811090c1a</a></li>
-   <li>van Donkelaar, A., Hammer, M. S., Bindle, L., Brauer, M., Brook, J. R., Garay, M. J., Hsu, N. C., Kalashnikova, O. V., Kahn, R. A., Lee, C., Levy, R. C., Lyapustin, A., Sayer, A. M., &amp; Martin, R. V. (2025). Global Annual PM2.5 Grids from MODIS, MISR, SeaWiFS and VIIRS Aerosol Optical Depth (AOD), 1998–2022, V5.GL.04. NASA Earthdata. <a href="https://doi.org/10.7927/as2r-9p42" target="_blank" rel="noopener">https://doi.org/10.7927/as2r-9p42</a></li>
-  </ul>
- </div>
-</section>
 
 <script>
 'use strict';
+const LAYOUT='standard'; // build_dashboard.py also writes a copy with LAYOUT='parameters' (separate Set Parameters tab)
+const FIN=false; // build_dashboard.py sets this to true for the financial-model versions (Set Parameters + financial model, and side panel)
+if(!FIN)document.querySelectorAll('.fin-only').forEach(e=>e.remove());
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117]};
-const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc];const BG=[214,220,214];
+const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117],suit:[0,119,187],unsuit:[243,154,85]};
+const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
-const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)'];
-const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000};
+const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)','Unsuitable (parcel below minimum size or width)'];
+const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000,windHigh:20,windLow:40};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -342,6 +632,7 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
    case'reservoir':if(x>=0)s=x<q.resLow?3:x<=q.resHigh?2:1;break;
    case'rain':if(x>=0)s=x<q.rainLow?1:x<=q.rainHigh?2:3;break;
    case'minewater':if(x>=0)s=x<q.mwLow?1:x<=q.mwHigh?2:3;break;
+   case'wind':if(x>=0)s=x<q.windHigh?3:x<=q.windLow?2:1;break;
    case'pm25':if(x>=0)s=x<=q.pmHigh?3:x<=q.pmLow?2:1;break;
    case'slope':if(x>=0)s=x<=q.slopeHigh?3:x<=q.slopeMed?2:1;break;
    case'aspect':if(x===-1||(x>=0&&x<=360))s=(x===-1||(x>=q.aspStart&&x<=q.aspEnd))?3:1;break;
@@ -354,14 +645,47 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
   if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
- results=mineIds.map(summ);union=summ(null);
- D.criteria.forEach((c,j)=>$('wp-'+j).textContent=fmt(sum?100*weights[j]/sum:0,2)+'%');
+ kindBase.set(kind);applyParcels(false);
+ syncWeights();
  updateAll();}
 
-function summ(ids){const c=[0,0,0,0,0];
- if(ids)for(const i of ids)c[kind[i]]++;else for(let i=0;i<D.count;i++)c[kind[i]]++;
+
+/* ---------- minimum parcel width and area (within each mine) ----------
+   1) width: a suitable cell is kept only if it lies inside a solid k x k block of suitable cells (opening with a square);
+   2) area: the remaining cells must form a group of at least minCells cells joined by their sides. */
+let kindBase,keepMine=[],keepAny,cellAt,minCells=0,blockK=0;
+function parcelCells(){const ha=+$('min-parcel').value;return $('use-area').checked&&ha>0?Math.ceil(ha/D.cellHa-1e-6):0}
+function setupParcels(){const g=D.grid;cellAt=new Int32Array(g.w*g.h).fill(-1);for(let i=0;i<D.count;i++)cellAt[rows[i]*g.w+cols[i]]=i;
+ kindBase=new Uint8Array(D.count);keepAny=new Uint8Array(D.count);keepMine=mineIds.map(()=>new Uint8Array(D.count));}
+function applyParcels(redraw){minCells=parcelCells();blockK=$('use-width').checked?Math.round(+$('min-width').value):0;const k=blockK,suit=i=>{const v=kindBase[i];return v===1||v===2};keepAny.fill(0);
+ mineIds.forEach((ids,m)=>{const keep=keepMine[m];keep.fill(0);
+  let r0=1e9,r1=-1,c0=1e9,c1=-1;for(const i of ids){const r=rows[i],c=cols[i];if(r<r0)r0=r;if(r>r1)r1=r;if(c<c0)c0=c;if(c>c1)c1=c}
+  const W=c1-c0+1,H=r1-r0+1,A=new Uint8Array(W*H);for(const i of ids)if(suit(i))A[(rows[i]-r0)*W+cols[i]-c0]=1;
+  let B=A;
+  if(k>1){const pre=(src,dst)=>{for(let r=0;r<H;r++){let run=0;for(let c=0;c<W;c++){run+=src[r*W+c];dst[(r+1)*(W+1)+c+1]=dst[r*(W+1)+c+1]+run}}};
+   const P=new Int32Array((W+1)*(H+1));pre(A,P);const O=new Uint8Array(W*H);
+   for(let r=0;r+k<=H;r++)for(let c=0;c+k<=W;c++)if(P[(r+k)*(W+1)+c+k]-P[r*(W+1)+c+k]-P[(r+k)*(W+1)+c]+P[r*(W+1)+c]===k*k)O[r*W+c]=1;
+   const Q=new Int32Array((W+1)*(H+1));pre(O,Q);B=new Uint8Array(W*H);
+   for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(!A[r*W+c])continue;const ra=Math.max(0,r-k+1),ca=Math.max(0,c-k+1),rb=Math.min(r,H-k),cb=Math.min(c,W-k);
+    if(rb>=ra&&cb>=ca&&Q[(rb+1)*(W+1)+cb+1]-Q[ra*(W+1)+cb+1]-Q[(rb+1)*(W+1)+ca]+Q[ra*(W+1)+ca]>0)B[r*W+c]=1}}
+  const lab=new Int32Array(W*H),q=new Int32Array(W*H),ok=[0];let nl=0;
+  for(let x=0;x<W*H;x++){if(!B[x]||lab[x])continue;nl++;let qh=0,qt=0;q[qt++]=x;lab[x]=nl;
+   while(qh<qt){const y=q[qh++],r=(y/W)|0,c=y-r*W;
+    if(r>0&&B[y-W]&&!lab[y-W]){lab[y-W]=nl;q[qt++]=y-W}if(r<H-1&&B[y+W]&&!lab[y+W]){lab[y+W]=nl;q[qt++]=y+W}
+    if(c>0&&B[y-1]&&!lab[y-1]){lab[y-1]=nl;q[qt++]=y-1}if(c<W-1&&B[y+1]&&!lab[y+1]){lab[y+1]=nl;q[qt++]=y+1}}
+   ok.push(qt>=minCells?1:0)}
+  for(const i of ids){const x=(rows[i]-r0)*W+cols[i]-c0;if(B[x]&&ok[lab[x]]){keep[i]=1;keepAny[i]=1}}});
+ results=mineIds.map((ids,m)=>summ(ids,keepMine[m]));union=summ(null,keepAny);setViewKind();
+ const ac=Math.ceil(+$('min-parcel').value/D.cellHa-1e-6),aw=Math.round(+$('min-width').value);
+ const info=$('parcel-info');if(info)info.textContent=ac>0?`(${ac} grid cell${ac>1?'s':''} × 0.09 ha = ${fmt(ac*D.cellHa,2)} ha)`:'(no minimum)';
+ const wi=$('width-info');if(wi)wi.textContent=aw>1?`(${aw} × ${aw} grid cells)`:'(no minimum)';
+ for(const[c,r]of[['use-area','min-parcel'],['use-width','min-width']]){const on=$(c).checked;$(r).closest('.assume-item').classList.toggle('off',!on)}
+ if(redraw)updateAll();}
+function setViewKind(){const km=selected<0?null:keepMine[selected],mm=selected<0?null:mineMask[selected];for(let i=0;i<D.count;i++){const k=kindBase[i],kept=km&&mm[i]?km[i]:keepAny[i];kind[i]=(k===1||k===2)&&!kept?5:k}}
+function summ(ids,keep){const c=[0,0,0,0,0,0];const kk=i=>{const k=kindBase[i];return(k===1||k===2)&&keep&&!keep[i]?5:k};
+ if(ids)for(const i of ids)c[kk(i)]++;else for(let i=0;i<D.count;i++)c[kk(i)]++;
  const N=ids?ids.length:D.count,h=D.cellHa,t=N*h;
- return{N,c,total:t,valid:(c[0]+c[1]+c[2])*h,low:c[0]*h,medium:c[1]*h,high:c[2]*h,unknown:c[3]*h,excluded:c[4]*h};}
+ return{N,c,total:t,valid:(c[0]+c[1]+c[2])*h,low:c[0]*h,medium:c[1]*h,high:c[2]*h,unknown:c[3]*h,excluded:(c[4]+c[5])*h,small:c[5]*h};}
 const pct=(a,t)=>t?100*a/t:0;
 const dens=()=>+$('density').value;
 const jobsPMW=()=>+$('job-years').value;
@@ -372,24 +696,88 @@ function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?'Results Total: 11 Mines':D.mines[selected].name,d=dens();
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
- $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Jobs/Years');
- $('uns-a').innerHTML=kv(fmt(uns),'Hectares');
+ $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Job-years');
+ $('uns-a').innerHTML=kv(fmt(uns),'Hectares');renderCrops(suit);
+ {const J=suit*d*jobsPMW(),ag=J*2/5.5,pv=J*3.5/5.5,f=v=>fmt(v,0);
+  $('jb-ag').innerHTML=kv(f(ag),'FTE Job-years');$('jb-pv').innerHTML=kv(f(pv),'FTE Job-years');
+  $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
 
- $('dens-out').textContent=d.toFixed(2);}
+ $('dens-out').value=d.toFixed(2);}
 
 function rowObj(t,name,i){const d=dens();return{i,name,total:t.total,valid:t.valid,low:t.low,lowP:pct(t.low,t.total),medium:t.medium,mediumP:pct(t.medium,t.total),high:t.high,highP:pct(t.high,t.total),excluded:t.excluded,unknown:t.unknown,mwM:t.medium*d,mwH:t.high*d};}
 function rowHtml(r,isUnion){return `<td>${isUnion?'<b>Union (overlaps once)</b>':`<button data-m="${r.i}">${esc(r.name)}</button>`}</td><td>${fmt(r.total)}</td><td>${fmt(r.valid)}</td><td>${fmt(r.low)}</td><td>${fmt(r.lowP,1)}%</td><td>${fmt(r.medium)}</td><td>${fmt(r.mediumP,1)}%</td><td>${fmt(r.high)}</td><td>${fmt(r.highP,1)}%</td><td>${fmt(r.excluded)}</td><td>${fmt(r.unknown)}</td><td>${fmt(r.mwM,1)}</td><td>${fmt(r.mwH,1)}</td>`;}
 function renderTable(){}
 
-function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %','Medium ha','Medium %','High ha','High %','Unsuitable ha','Unclassified ha','Medium MW','High MW','FTE Jobs/Years'];
+function csvText(){const head=['Mine','Total ha','Evaluated ha','Low ha','Low %','Medium ha','Medium %','High ha','High %','Unsuitable ha','Unclassified ha','Medium MW','High MW','FTE Job-years'];
  const line=r=>[r.name,r.total,r.valid,r.low,r.lowP,r.medium,r.mediumP,r.high,r.highP,r.excluded,r.unknown,r.mwM,r.mwH,(r.mwM+r.mwH)*jobsPMW()].map((v,k)=>k?(+v).toFixed(4):'"'+v+'"').join(',');
  return [head.join(','),...D.mines.map((m,i)=>line(rowObj(results[i],m.name,i))),line(rowObj(union,'Union (overlaps once)',-1)),
-  `"Weights: ${D.criteria.map((c,j)=>c.label+'='+weights[j]).join('; ')}; density=${dens()} MW/ha; FTE jobs/years per MW=${jobsPMW()}"`].join('\n');}
+  `"Weights: ${D.criteria.map((c,j)=>c.label+'='+weights[j]).join('; ')}; density=${dens()} MW/ha; FTE job-years per MW=${jobsPMW()}"`].join('\n');}
 $('copy-csv').onclick=async()=>{const b=$('copy-csv');try{await navigator.clipboard.writeText(csvText());b.textContent='Copied ✓'}catch(e){b.textContent='Copy blocked by browser'}setTimeout(()=>b.textContent='Copy summary as CSV',1800)};
 
 /* ---------- weights & rules UI ---------- */
-function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><output id="wp-${j}">—</output></span><input id="w-${j}" type="range" min="0" max="50" step="1" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
- D.criteria.forEach((c,j)=>$('w-'+j).oninput=e=>{weights[j]=+e.target.value;schedule(calculate)});}
+/* Weights are edited as a draft (one at a time, no automatic rescaling); Run applies them once they total 100%. */
+let wDraft=null;
+const WHOLE=LAYOUT==='parameters'||LAYOUT==='sidepanel'; // Set Parameters and side panel versions: whole-number weights, boxes start blank (equal weights)
+const wBlank=()=>D.criteria.map(()=>NaN);
+const wTotal=()=>wDraft.reduce((a,w)=>a+(isFinite(w)?w:0),0),wOK=()=>WHOLE?wDraft.every(isFinite)&&wTotal()===100:Math.abs(wTotal()-100)<0.05;
+const wFmt=w=>!isFinite(w)?'':WHOLE?String(w):w.toFixed(2);
+function setWeight(j,p,fromSlider){wDraft[j]=isFinite(p)?Math.min(100,Math.max(0,WHOLE?Math.round(p):p)):NaN;if(!fromSlider)$('w-'+j).value=isFinite(wDraft[j])?wDraft[j]:0;$('wp-'+j).value=wFmt(wDraft[j]);wState()}
+function syncWeights(){if(!wDraft)wDraft=WHOLE?wBlank():weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=isFinite(w)?w:0;$('wp-'+k).value=wFmt(w)});wState()}
+function setupFinBoxes(boxA,mk){const fi=document.querySelector('.fin-item'),boxF=document.createElement('div');boxF.className='param-box fin-box';boxA.after(boxF);
+  const hd=document.createElement('div');hd.className='sec';hd.innerHTML='<h2>Financial Assumptions</h2>';const rb=$('reset-fin'),rw=rb.parentElement;hd.appendChild(rb);rw.remove();fi.querySelector('h3').remove();
+  boxF.append(hd,...fi.childNodes);fi.remove();
+  const fr=document.createElement('div');fr.className='fin-results';mk.after(fr);fr.appendChild(document.querySelector('.stat.fin'));}
+function setupSidePanelLayout(){
+ document.body.classList.add('sidepanel');
+ const start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
+ let n=start;const nodes=[];while(n){nodes.push(n);if(n===stop)break;n=n.nextElementSibling}
+ const ai=nodes.indexOf($('reset-a').closest('.sec'));
+ const top=document.createElement('div');top.className='param-top';
+ const boxA=document.createElement('div'),boxW=document.createElement('div');boxA.className=boxW.className='param-box';top.append(boxA,boxW);
+ nodes.slice(ai).forEach(x=>boxA.appendChild(x));nodes.slice(0,ai).forEach(x=>boxW.appendChild(x));
+ const ra=document.createElement('div');ra.className='run-all';ra.innerHTML='<button id="run-all">Run</button><button id="run-equal">Run by Equal Weights</button>';boxW.appendChild(ra);
+ const selSec=$('mine-sel').closest('.sec');selSec.before(top);selSec.style.marginTop='22px';
+ $('run-w').hidden=true;$('w-status').hidden=true;$('reset-w').textContent='Reset';
+ const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
+ const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
+ stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
+ const am=$('use-active').closest('label'),amh=am.previousElementSibling,ami=document.createElement('div');ami.className='assume-item';ami.append(amh,am);boxA.querySelector('.assume-row').appendChild(ami);
+ const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(ra,$('w-total'),boxW.querySelector('.w-note'),$('run-equal'));boxW.querySelector('.w-run').hidden=true;
+ if(FIN)setupFinBoxes(boxA,mk);
+ const toMap=()=>requestAnimationFrame(()=>selSec.scrollIntoView({behavior:'smooth',block:'start'}));
+ $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();toMap()};
+ $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();toMap()};}
+function setupParamsLayout(){
+ document.body.classList.add('params');
+ const mp=[...document.querySelectorAll('#view-methods p')].find(x=>x.textContent.includes('In the Results tab, users can change the criteria weights'));
+ if(mp)mp.innerHTML=mp.innerHTML.replace('In the Results tab, users can change the criteria weights','In the Set Parameters tab, users can change the criteria weights');
+ [['introduction','#methods','Methods'],['methods','#parameters','Set Parameters']].forEach(([v,h,t])=>{const r=document.querySelector('#view-'+v+' .page-refs'),d=document.createElement('div');d.className='next-page';d.innerHTML='<a class="next-btn" href="'+h+'">'+t+' →</a>';r.before(d)});
+ addEventListener('hashchange',()=>scrollTo(0,0));
+ const res=$('nav-results')||document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('beforebegin','<a href="#parameters">Set Parameters</a>\n ');
+ VIEWS.splice(VIEWS.indexOf('suitability'),0,'parameters');
+ const sec=document.createElement('section');sec.id='view-parameters';sec.hidden=true;
+ sec.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2>Set Parameters</h2></div><div id="param-body"></div><div class="run-all"><button id="run-all">Run</button><button id="run-equal">Run by Equal Weights</button></div></div>';
+ $('view-suitability').before(sec);
+ const body=$('param-body'),start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
+ let n=start;const nodes=[];while(n){nodes.push(n);if(n===stop)break;n=n.nextElementSibling}
+ const aStart=$('reset-a').closest('.sec'),ai=nodes.indexOf(aStart);
+ const boxA=document.createElement('div'),boxW=document.createElement('div');boxA.className=boxW.className='param-box';body.append(boxA,boxW);
+ nodes.slice(ai).forEach(x=>boxA.appendChild(x));nodes.slice(0,ai).forEach(x=>boxW.appendChild(x));boxW.appendChild(sec.querySelector('.run-all'));$('run-w').hidden=true;$('w-status').hidden=true;
+ const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
+ const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
+ stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
+ $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};
+ $('reset-w').textContent='Reset';
+ if(FIN)setupFinBoxes(boxA,mk);
+ const am=$('use-active').closest('label'),amh=am.previousElementSibling,ami=document.createElement('div');ami.className='assume-item';ami.append(amh,am);boxA.querySelector('.assume-row').appendChild(ami);
+ const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(boxW.querySelector('.run-all'),$('w-total'),boxW.querySelector('.w-note'),$('run-equal'));boxW.querySelector('.w-run').hidden=true;
+ $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();location.hash='#suitability';scrollTo(0,0)};}
+function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
+ $('w-total').textContent='Total: '+fmt(t,WHOLE?0:2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
+ $('w-status').textContent=!ok?'':changed?'Press Run to update the results.':'Results are up to date.';}
+function runWeights(){if(!wOK())return;const t=wTotal();weights=wDraft.map(w=>w*100/t);wDraft=weights.slice();syncWeights();calculate()}
+function buildWeights(){$('weights').innerHTML=D.criteria.map((c,j)=>`<label class="wc"><span class="wl"><span>${esc(c.label)}</span><span class="numwrap"><input type="number" class="num-in" id="wp-${j}" min="0" max="100" step="${WHOLE?1:0.01}"${WHOLE?' inputmode="numeric" placeholder=""':''} aria-label="${esc(c.label)} weight (%)">%</span></span><input id="w-${j}" type="range" min="0" max="100" step="${WHOLE?1:0.01}" value="${weights[j]}" aria-label="${esc(c.label)} weight"></label>`).join('');
+ D.criteria.forEach((c,j)=>{$('w-'+j).oninput=e=>setWeight(j,+e.target.value,true);$('wp-'+j).onchange=e=>{const v=parseFloat(e.target.value);if(isFinite(v))setWeight(j,v);else if(WHOLE&&e.target.value.trim()==='')setWeight(j,NaN);else syncWeights()};if(WHOLE)$('wp-'+j).onkeydown=e=>{if(['.',',','e','E','+','-'].includes(e.key))e.preventDefault()}});syncWeights();}
 let timer;function schedule(f){clearTimeout(timer);timer=setTimeout(f,40)}
 
 const NUM=[
@@ -400,9 +788,10 @@ const NUM=[
  {key:'pm25',bands:[['High · 3','PM 2.5 ≤ {pmHigh}'],['Medium · 2','{pmHigh} < PM 2.5 ≤ {pmLow}'],['Low · 1','PM 2.5 > {pmLow}']]},
  {key:'slope',bands:[['High · 3','0 ≤ slope ≤ {slopeHigh}'],['Medium · 2','{slopeHigh} < slope ≤ {slopeMed}'],['Low · 1','slope > {slopeMed}']]},
  {key:'aspect',bands:[['High · 3','{aspStart}° to {aspEnd}° inclusive, or flat (−1)'],['Low · 1','all other directions']]},
+ {key:'wind',bands:[['High · 3','wind < {windHigh}'],['Medium · 2','{windHigh} ≤ wind ≤ {windLow}'],['Low · 1','wind > {windLow}']]},
  {key:'substation',bands:[['High · 3','0 ≤ d ≤ {sub}'],['Low · 1','d > {sub}']]}];
-const PAIRS=[['ghiLow','ghiHigh'],['resLow','resHigh'],['rainLow','rainHigh'],['mwLow','mwHigh'],['pmHigh','pmLow'],['slopeHigh','slopeMed'],['aspStart','aspEnd']];
-const UNITS={ghi:'kWh/m²/day',reservoir:'meters',rain:'millimeters',minewater:'Lakh kilo liters/yr',pm25:'µg/m³',slope:'degrees',substation:'meters',aspect:'degrees'};
+const PAIRS=[['ghiLow','ghiHigh'],['resLow','resHigh'],['rainLow','rainHigh'],['mwLow','mwHigh'],['pmHigh','pmLow'],['slopeHigh','slopeMed'],['aspStart','aspEnd'],['windHigh','windLow']];
+const UNITS={ghi:'kWh/m²/day',reservoir:'meters',rain:'millimeters/yr',minewater:'Lakh kilo liters/yr',pm25:'µg/m³',slope:'degrees',substation:'meters',aspect:'degrees',wind:'meters/second'};
 function buildRules(){
  $('num-rules').innerHTML='<tr><th>Criteria</th><th>Low · 1</th><th>Medium · 2</th><th>High · 3</th></tr>'+NUM.slice().sort((a,b)=>D.criteria.findIndex(c=>c.key===a.key)-D.criteria.findIndex(c=>c.key===b.key)).map(sp=>{const c=D.criteria.find(c=>c.key===sp.key);
   const cell=lvl=>{const b=sp.bands.find(([n])=>n.startsWith(lvl));return b?`<td class="s${['Low','Medium','High'].indexOf(lvl)+1}" data-l="${b[0]}">${b[1].replace(/\{(\w+)\}/g,(_,k)=>`<input type="number" step="any" data-lim="${k}" value="${limits[k]}" aria-label="${esc(c.label)} ${k}">`)}</td>`:'<td class="na">—</td>'};
@@ -418,12 +807,89 @@ function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name
  const sp=NUM.find(s=>s.key===c.key);return sp.bands.map(([n,t])=>n.split(' ')[0]+': '+t.replace(/\{(\w+)\}/g,(_,k)=>limits[k])).join('; ');}
 function renderRulesTable(){if(!$('rules-table'))return;$('rules-table').innerHTML='<tr><th>Criterion</th><th>File</th><th>Weight</th><th>Rule</th></tr>'+D.criteria.map((c,j)=>{const sum=weights.reduce((a,b)=>a+b,0);return `<tr><td>${esc(c.label)}</td><td><small>${esc(c.file)}</small></td><td>${fmt(sum?100*weights[j]/sum:0,2)}%</td><td>${esc(ruleText(c))}</td></tr>`}).join('');}
 function renderReclassStatus(){}
-$('reset-w').onclick=()=>{weights=D.criteria.map(c=>c.defaultWeight);D.criteria.forEach((c,j)=>$('w-'+j).value=weights[j]);calculate()};
+const CROPS=FIN?[{"name": "Pigeon pea (arhar)", "why": "Tested on NCL mine spoil: 0.92 tonnes of grain per hectare at Jayant without irrigation (Singh, Singh & Jha, 1995). It fixes nitrogen and grows in low-phosphorus spoil.", "pct": 22.0, "tph": 0.83, "rpt": 84500, "pv": false}, {"name": "Pearl millet (bajra)", "why": "Tested on NCL mine spoil: 1.76 tonnes of grain per hectare at Jayant (Singh, Singh & Jha, 1995). It is sun-loving, so it suits the open strips between panel rows.", "pct": 17.6, "tph": 1.5, "rpt": 29000, "pv": false}, {"name": "Green gram (moong)", "why": "Reported as performing satisfactorily on Singrauli mine spoil (Singh, Singh & Jha, 1995). No yield was measured there, so 0.6 tonnes per hectare is an assumption.", "pct": 8.8, "tph": 0.54, "rpt": 87800, "pv": false}, {"name": "Black gram (urad)", "why": "Reported as performing satisfactorily on Singrauli mine spoil (Singh, Singh & Jha, 1995). No yield was measured there, so 0.6 tonnes per hectare is an assumption.", "pct": 8.8, "tph": 0.54, "rpt": 82000, "pv": false}, {"name": "Dinanath grass (fodder)", "why": "Tested on NCL mine spoil: 6.3 tonnes of dry matter per hectare at Jayant with a half dose of fertiliser (Singh, Singh & Jha, 1995). Shade slowed its growth in the study, so the yield is reduced by 30%.", "pct": 8.8, "tph": 4.41, "rpt": 4000, "pv": false}, {"name": "Stylo (legume fodder)", "why": "Tested on NCL mine spoil: 6.3 tonnes per hectare in 10 months at Bina (Singh, Singh & Jha, 1995). It covers spoil quickly and adds nitrogen.", "pct": 4.4, "tph": 5.04, "rpt": 5000, "pv": false}, {"name": "Turmeric", "why": "Turmeric is also listed as a C3 plant, viable for low light saturation. Ghamari et al. (2026) consider this another highly viable crop for Agri-PV in India.", "pct": 8.8, "tph": 19, "rpt": 18000, "pv": false}, {"name": "Lemongrass", "why": "Researchers have identified lemongrass as an economically viable crop especially for degraded lands, where other crops may not be sustained (Tomar et al., 2025). However, lemongrass is a C4 plant species and is not as tolerant to shade, so cultivation may require additional testing and construction considerations.", "pct": 8.8, "tph": 21.25, "rpt": 9300, "pv": false}, {"name": "Ginger", "why": "Ginger is a C3 plant and listed as highly suitable for Agri-PV due to low light saturation and high economic value per area (Ghamari et al., 2026).", "pct": 0.0, "tph": 11.4, "rpt": 49300, "pv": false}, {"name": "Lettuce", "why": "Ghamari et al. (2026) find that lettuce is highly adaptable to shaded environments. Case examples show that lettuce yields increase under the shade of PV panels or remain the same (Ghamari et al., 2026; Marrou et al., 2013).", "pct": 0.0, "tph": 20, "rpt": 10000, "pv": false}, {"name": "Potatoes", "why": "Potatoes are viable crops in the two agroeconomic regions encompassing the Singrauli mines (the Eastern Plateau and Hills Region, as well as the Middle Gangetic Plain Region). Yet, Ghamari et al. (2026) note that potato yields may face delayed flowering and changes to production due to shade, meaning this crop may require additional testing and construction considerations.", "pct": 0.0, "tph": 17, "rpt": 10000, "pv": false}, {"name": "Solar PV Panels Only (No crop or agriculture cultivation)", "why": "The Singrauli region has an average GHI ranging from 4.5 - 5.5 (kWh/m²/day), which is promising for solar power generation. In areas where crop cultivation is not possible, solar panels could still provide a viable electricity generation option. Panels should be built away from shaded regions and coal dumps.", "pct": null, "tph": null, "rpt": null, "pv": true}]:[{"name": "Lettuce", "why": "Ghamari et al. (2026) find that lettuce is highly adaptable to shaded environments. Case examples show that lettuce yields increase under the shade of PV panels or remain the same (Ghamari et al., 2026; Marrou et al., 2013).", "pct": 15.0, "tph": 20, "rpt": 10000, "pv": false}, {"name": "Ginger", "why": "Ginger is a C3 plant and listed as highly suitable for Agri-PV due to low light saturation and high economic value per area (Ghamari et al., 2026).", "pct": 15.0, "tph": 12, "rpt": 49300, "pv": false}, {"name": "Turmeric", "why": "Turmeric is also listed as a C3 plant, viable for low light saturation. Ghamari et al. (2026) consider this another highly viable crop for Agri-PV in India.", "pct": 15.0, "tph": 20, "rpt": 11550, "pv": false}, {"name": "Lemongrass", "why": "Researchers have identified lemongrass as an economically viable crop especially for degraded lands, where other crops may not be sustained (Tomar et al., 2025). However, lemongrass is a C4 plant species and is not as tolerant to shade, so cultivation may require additional testing and construction considerations.", "pct": 15.0, "tph": 25, "rpt": 9300, "pv": false}, {"name": "Potatoes", "why": "Potatoes are viable crops in the two agroeconomic regions encompassing the Singrauli mines (the Eastern Plateau and Hills Region, as well as the Middle Gangetic Plain Region). Yet, Ghamari et al. (2026) note that potato yields may face delayed flowering and changes to production due to shade, meaning this crop may require additional testing and construction considerations.", "pct": 15.0, "tph": 20, "rpt": 5490, "pv": false}, {"name": "Solar PV Panels Only (No crop or agriculture cultivation)", "why": "The Singrauli region has an average GHI ranging from 4.5 - 5.5 (kWh/m²/day), which is promising for solar power generation. In areas where crop cultivation is not possible, solar panels could still provide a viable electricity generation option. Panels should be built away from shaded regions and coal dumps.", "pct": null, "tph": null, "rpt": null, "pv": true}];
+let crops=CROPS.map(c=>({...c,auto:c.pv?true:undefined}));let cropSuit=0;
+function buildCrops(){const h=x=>esc(String(x??''));
+ $('crop-tbl').innerHTML='<tr><th>Agri-PV Crop type</th><th>Reason for Inclusion in Agri-PV Analysis</th><th>What percentage of suitable land should be dedicated to this crop use?</th><th>Area of Cultivation (Derived from suitable area GIS analysis)</th><th>Tonnes/ha</th><th>Rupees/tonne</th><th>Results: Commercial Value (Indian Rupee)</th><th>Results: Commercial Value (USD)</th></tr>'+
+ crops.map((c,i)=>`<tr${c.pv?' class="pv-row"':''}><td><b>${h(c.name)}</b></td><td class="why">${h(c.why)}</td>`+
+  `<td class="num"><span class="numwrap"><input type="number" class="num-in" data-k="pct" data-i="${i}" ${c.pv?'id="cp-pv-in"':''} min="0" max="100" step="0.1" value="${c.pct??''}">%</span></td>`+
+  `<td class="num" id="cp-area-${i}"></td>`+
+  (c.pv?'<td class="num">—</td><td class="num">—</td>':`<td class="num"><input type="number" class="num-in" data-k="tph" data-i="${i}" min="0" step="0.1" value="${c.tph??''}"></td><td class="num"><input type="number" class="num-in" data-k="rpt" data-i="${i}" min="0" step="1" value="${c.rpt??''}" ></td>`)+
+  `<td class="num" id="cp-inr-${i}"></td><td class="num" id="cp-usd-${i}"></td></tr>`).join('')+
+  '<tr class="tot-row"><td><b>Total</b></td><td></td><td class="num" id="cp-pct-tot"></td><td class="num" id="cp-area-tot"></td><td></td><td></td><td class="num" id="cp-inr-tot"></td><td class="num" id="cp-usd-tot"></td></tr>';
+ $('crop-tbl').querySelectorAll('input').forEach(e=>e.oninput=()=>{const c=crops[+e.dataset.i],v=e.value===''?null:Math.max(0,+e.value);if(c.pv){c.auto=v==null;c.pct=v}else c[e.dataset.k]=v;renderCrops()});}
+function renderCrops(suit){if(suit!=null)cropSuit=suit;const rate=+$('inr-usd').value||0;
+ const used=crops.filter(c=>!c.pv).reduce((a,c)=>a+(c.pct||0),0);let tA=0,tI=0,any=false,tP=0;
+ crops.forEach((c,i)=>{if(c.pv&&c.auto!==false){c.pct=Math.max(0,+(100-used).toFixed(4));const el=$('cp-pv-in');if(el&&document.activeElement!==el)el.value=c.pct}
+  const pct=c.pct||0,a=cropSuit*pct/100;tA+=a;tP+=pct;
+  $('cp-area-'+i).textContent=fmt(a)+' ha';
+  const ok=!c.pv&&c.tph!=null&&c.rpt!=null,inr=ok?a*c.tph*c.rpt:null;if(ok){tI+=inr;any=true}
+  $('cp-inr-'+i).textContent=inr==null?'—':'₹'+fmt(inr,0);$('cp-usd-'+i).textContent=inr==null||!rate?'—':'$'+fmt(inr/rate,0);});
+ $('cp-pct-tot').textContent=fmt(tP,1)+'%';$('cp-area-tot').textContent=fmt(tA)+' ha';
+ $('cp-inr-tot').textContent=any?'₹'+fmt(tI,0):'—';$('cp-usd-tot').textContent=any&&rate?'$'+fmt(tI/rate,0):'—';
+ $('crop-area-note').textContent='Suitable area used: '+fmt(cropSuit)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';
+ const w=$('crop-warn'),off=Math.abs(tP-100)>0.05;w.hidden=!off;w.textContent=off?'Percentages add up to '+fmt(tP,1)+'%, not 100%. Areas are calculated as entered.':'';renderFinance();}
+$('inr-usd').oninput=()=>renderCrops();
+$('reset-crops').onclick=()=>{crops=CROPS.map(c=>({...c,auto:c.pv?true:undefined}));$('inr-usd').value=$('inr-usd').defaultValue;buildCrops();renderCrops()};
+/* Financial results: same method as the project's Excel financial model; yearly cost lines per MW are taken from it (INR lakh). Crop income comes from the crop table. */
+const FINV={gen:[1.0,0.996,0.99202,0.98805,0.9841,0.98016,0.97624,0.97233,0.96844,0.96457,0.96071,0.95687,0.95304,0.94923,0.94543,0.94165,0.93788,0.93413,0.9304,0.92667,0.92297,0.91928,0.9156,0.91194,0.90829],om:[5.196,5.412,5.64,5.881,6.135,6.403,6.686,6.985,7.3,7.633,7.984,8.355,8.746,9.159,9.596,10.056,10.542,11.055,11.597,12.169,12.773,13.411,14.084,14.795,15.545],cropf:[0.8247,0.9579,1.1025,1.1576,1.2155,1.2763,1.3401,1.4071,1.4775,1.5513,1.6289,1.7103,1.7959,1.8857,1.9799,2.0789,2.1829,2.292,2.4066,2.5269,2.6533,2.786,2.9253,3.0715,3.2251],repl:[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,8.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]};
+function finIrr(cf){const f=r=>cf.reduce((a,c,t)=>a+c/Math.pow(1+r,t),0);let lo=-0.95,hi=3;if(f(lo)*f(hi)>0)return null;for(let k=0;k<80;k++){const m=(lo+hi)/2;if(f(lo)*f(m)<=0)hi=m;else lo=m}return(lo+hi)/2}
+function finCalc(suitHa,dens,p,cropPerHa){const mw=suitHa*p.land*dens,crop=suitHa*p.land*cropPerHa,capex=mw*p.capex*100,debt=p.debt*capex,inv=capex+debt*p.int*0.375,eq=inv-debt;
+ let open=debt,tsum=0,lcf=0,cum=-eq,pay=null,np5=0;const cf=[-eq];let gen1=0,self1=0;
+ for(let t=1;t<=25;t++){const gen=mw*FINV.gen[t-1]*p.yld/100,self=gen*p.self,grid=gen-self,recv=self*(1-p.loss)*(1-p.bank*p.bankc);
+  const isave=recv*p.dtar*Math.pow(1+p.desc,t-1),isale=grid*p.star,om=mw*FINV.om[t-1],oa=self*p.oac;
+  const ebitda=isave+isale+crop*FINV.cropf[t-1]*(1-p.farm)-om-oa,dep=inv*0.95/25,dint=open*p.int,drep=t<=p.ten?debt/p.ten:0;
+  const tdep=0.4*(inv-tsum);tsum+=tdep;const ti=isave+isale-om-oa-dint-tdep,tax=p.tax*Math.max(0,lcf+ti);lcf=Math.min(0,lcf+ti);
+  if(t<=5)np5+=ebitda-dep-dint-tax;const cash=ebitda-tax-dint-drep-mw*FINV.repl[t-1];cf.push(cash);
+  if(pay==null&&cum<0&&cum+cash>=0)pay=t;cum+=cash;open-=drep;if(t===1){gen1=gen;self1=self}}
+ return{mw,inv:inv/100,gen1:gen1/100,self1:self1/100,crop:crop/100,np5:np5/100,irr:eq>0.5?finIrr(cf):null,npv:cf.reduce((a,c,t)=>a+c/Math.pow(1+p.disc,t),0)/100,pay}}
+const FIN_IN=[
+ ['land','Share of suitable land used','%',100,1,100,1,0],
+ ['capex','Capital cost','₹ crore per MW',4.09,1,10,0.01,0],
+ ['self','Electricity used by Coal India itself; the rest is sold to the grid','%',100,0,100,1,0],
+ ['dtar','Distribution company energy charge avoided by self-use','₹ per kWh',7.44,0,20,0.01,0],
+ ['star','Price for electricity sold to the grid','₹ per kWh',2.73,0,20,0.01,0],
+ ['debt','Loan share of project cost; 0 = Coal India’s own funds','%',0,0,95,1,0],
+ ['int','Loan interest rate','%',8.5,0,25,0.1,0],
+ ['disc','Required return (discount rate for NPV)','%',8,0,30,0.1,0],
+ ['farm','Farming cost as a share of crop sales','%',75,0,100,1,0],
+ ['desc','Yearly rise in the distribution company charge','%',2.4,0,10,0.1,1],
+ ['oac','Open-access charge on self-use power','₹ per kWh',0.98,0,5,0.01,1],
+ ['loss','Grid loss on self-use power','%',17.63,0,40,0.01,1],
+ ['bank','Share of self-use power banked with the distribution company','%',30,0,100,1,1],
+ ['bankc','Banking charge','%',8,0,50,0.1,1],
+ ['yld','Electricity per kW of solar in Year 1','kWh',1528,800,2200,1,1],
+ ['ten','Loan tenure (repayment period)','years',18,1,25,1,1],
+ ['tax','Income-tax rate','%',25.17,0,50,0.01,1],
+ ['buys','Electricity NCL buys from the grid in a year','crore units',80,0.1,100000,1,1]];
+function buildFin(){for(const g of [0,1])$(g?'fin-more':'fin-key').innerHTML=FIN_IN.filter(f=>f[7]===g).map(f=>`<label><span>${f[1]} <em class="u">(${f[2]})</em></span><input type="number" class="num-in" id="fin-${f[0]}" min="${f[4]}" max="${f[5]}" step="${f[6]}" value="${f[3]}"></label>`).join('');
+ FIN_IN.forEach(f=>$('fin-'+f[0]).oninput=()=>renderFinance());
+ $('reset-fin').onclick=()=>{FIN_IN.forEach(f=>$('fin-'+f[0]).value=f[3]);renderFinance()};
+ if(LAYOUT==='parameters'){const more=$('fin-more');$('fin-key').append(...more.children);more.closest('details').remove()}}
+function finInputs(){const v={};FIN_IN.forEach(f=>{let x=parseFloat($('fin-'+f[0]).value);if(!isFinite(x))x=f[3];x=Math.min(f[5],Math.max(f[4],x));v[f[0]]=f[2]==='%'?x/100:x});return v}
+function renderFinance(){if(!$('fin-kpi')||!results||!union)return;const p=finInputs(),t=selected<0?union:results[selected],suit=t.medium+t.high;
+ const cropPct=crops.reduce((a,c)=>a+(c.pv?0:c.pct||0),0),cph=crops.reduce((a,c)=>a+(!c.pv&&c.tph!=null&&c.rpt!=null?(c.pct||0)/100*c.tph*c.rpt:0),0)/1e5;
+ const f=finCalc(suit,dens(),p,cph),pc=x=>x==null?'—':fmt(x*100,1)+'%';
+ $('fin-kpi').innerHTML=[['Investment (₹ crore)',fmt(f.inv,0)],['Electricity, Year 1 (crore units)',fmt(f.gen1,1)],['Crop sales per year (₹ crore)',fmt(f.crop,1)],['Net profit, Years 1–5 (₹ crore)',fmt(f.np5,0)],['IRR (25 years)',pc(f.irr)],['NPV (₹ crore)',fmt(f.npv,0)],['Payback (years)',f.pay==null?'> 25':f.pay]].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+ const w=$('fin-warn'),over=f.self1>p.buys+1e-9;w.hidden=!over;w.textContent=over?'Note: the plant would send '+fmt(f.self1,1)+' crore units a year to Coal India, more than the '+fmt(p.buys,0)+' crore units NCL buys in a year (a financial assumption). NCL could not use all of it itself, so lower the self-use share or the share of land used.':'';
+ $('fin-crop-note').textContent='Link to Financial Results: with this crop table, '+fmt(cropPct,1)+'% of the land used is cropped and crop sales are ₹'+fmt(f.crop,1)+' crore a year at full yield. After farming costs ('+fmt(p.farm*100,0)+'% of sales, a financial assumption), the rest is added to the income of the solar plant. Changing a crop’s percentage, tonnes per hectare or price changes the net profit, IRR and NPV shown with the selected mine.';}
+if(FIN)buildFin();
+for(const id of ['use-area','use-width'])$(id).onchange=()=>{if(ready)applyParcels(true)};
+$('min-width').oninput=e=>{const k=Math.round(+e.target.value);$('width-out').value=k>1?k*30:0;if(ready)schedule(()=>applyParcels(true))};
+$('width-out').onchange=e=>{const R=$('min-width');const v=parseFloat(e.target.value);let c=isFinite(v)?(v>0?Math.max(2,Math.ceil(v/30-1e-6)):0):+R.value;c=Math.min(+R.max,Math.max(0,c));R.value=c;R.dispatchEvent(new Event('input'))};
+$('min-parcel').oninput=e=>{$('parcel-out').value=(+e.target.value).toFixed(2);if(ready)schedule(()=>applyParcels(true))};
+$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','min-parcel','min-width']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
+ const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}
+ for(const id of ['use-area','use-width']){const b=$(id);if(b.checked!==b.defaultChecked){b.checked=b.defaultChecked;b.dispatchEvent(new Event('change'))}}};
+$('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=WHOLE?wBlank():weights.slice();syncWeights();calculate()};
+$('run-w').onclick=runWeights;
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
-$('job-years').oninput=e=>{$('jobs-out').textContent=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
+for(const[n,r]of[['dens-out','density'],['water-out','mine-water'],['jobs-out','job-years'],['parcel-out','min-parcel']]){
+ $(n).onchange=e=>{const R=$(r);let v=parseFloat(e.target.value);if(!isFinite(v))v=+R.value;v=Math.min(+R.max,Math.max(+R.min,v));R.value=v;R.dispatchEvent(new Event('input'));e.target.value=n==='dens-out'?v.toFixed(2):n==='jobs-out'||n==='parcel-out'?v.toFixed(2):v;};}
+$('job-years').oninput=e=>{$('jobs-out').value=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
 function applyMineWater(){const j=D.criteria.findIndex(c=>c.key==='minewater');if(j<0)return;raw[j].fill(+$('mine-water').value);reclass(j)}
-$('mine-water').oninput=e=>{$('water-out').textContent=(+e.target.value).toLocaleString('en-IN');applyMineWater();calculate()};
+$('mine-water').oninput=e=>{$('water-out').value=+e.target.value;applyMineWater();calculate()};
 $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop()};
 
 /* ---------- map ---------- */
@@ -436,13 +902,13 @@ function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canv
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
 function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L==='onlyS'?1:L==='onlyU'?0:-1;
  for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;
-  if(L==='final')c=SU(kind[i])?COL.high:COL.low;else if(only>=0){if(+SU(kind[i])===only)c=only?COL.high:COL.low;else{c=BG;a=110}}
+  if(L==='final')c=SU(kind[i])?COL.suit:COL.unsuit;else if(only>=0){if(+SU(kind[i])===only)c=only?COL.suit:COL.unsuit;else{c=BG;a=110}}
   else{const s=S[i*K+(+L)];c=s===0?COL.unc:s===4?COL.exc:CLS[s-1]}
   if(dim&&!mineMask[selected][i])a=Math.round(a*.25);
   const p=pixK[n]*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=a}
  offCtx.putImageData(img,0,0);needPixels=false;legend();}
 function legend(){const L=$('layer-sel').value;const sw=(c,t)=>`<span><span class="sw" style="background:rgb(${c})"></span>${t}</span>`;
- $('legend').innerHTML=L==='final'?sw(COL.high,'Suitable')+sw(COL.low,'Unsuitable'):L==='onlyS'?sw(COL.high,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.low,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
+ $('legend').innerHTML=L==='final'?sw(COL.suit,'Suitable')+sw(COL.unsuit,'Unsuitable'):L==='onlyS'?sw(COL.suit,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.unsuit,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
 function draw(){if(drawReq)return;drawReq=true;requestAnimationFrame(()=>{drawReq=false;render()})}
 function tagLabel(g,text,x,y,fs){g.save();g.font=`600 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
  const w=g.measureText(text).width+fs*.9,h=fs*1.55,r=h/2;g.beginPath();g.moveTo(x-w/2+r,y-h/2);g.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);g.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);g.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);g.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);g.closePath();
@@ -452,7 +918,7 @@ function outlines(g,tx,ty,s,lw,hl){D.mines.forEach((m,i)=>{g.beginPath();for(con
 function render(){if(!ready)return;const dpr=devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight;if(!W)return;
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}
  if(needPixels)paint();
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#e9eee6';ctx.fillRect(0,0,W,H);
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  ctx.imageSmoothingEnabled=false;ctx.drawImage(off,view.tx,view.ty,D.disp.w*view.s,D.disp.h*view.s);
  if($('show-outlines').checked||popMines)outlines(ctx,view.tx,view.ty,view.s,1.4,popMines);
  if($('show-names').checked){const fs=W<560?Math.max(8,Math.min(12,view.s*5)):12;D.mines.forEach(m=>tagLabel(ctx,m.name,view.tx+m.dlabel[0]*view.s,view.ty+m.dlabel[1]*view.s,fs))}
@@ -468,14 +934,14 @@ let fitted=false;function fit(){if(typeof hidePop==='function')hidePop();const W
  const s=Math.min(W/(x1-x0),H/(y1-y0));view={s,tx:(W-(x1-x0)*s)/2-x0*s,ty:(H-(y1-y0)*s)/2-y0*s};draw();}
 function hidePop(){if(popMines){popMines=null;$('mine-pop').hidden=true}}
 function zoom(f,cx=canvas.clientWidth/2,cy=canvas.clientHeight/2){hidePop();view.tx=cx-(cx-view.tx)*f;view.ty=cy-(cy-view.ty)*f;view.s*=f;draw()}
-canvas.addEventListener('wheel',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();zoom(e.deltaY<0?1.2:1/1.2,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const ptrs=new Map();let drag=null,pinch=null;
 let popMines=null,popAt=null;
 function minesAt(gx,gy){return D.mines.map((m,k)=>{let inside=false;for(const r of m.drings){for(let a=0,b=r.length-1;a<r.length;b=a++){const[xa,ya]=r[a],[xb,yb]=r[b];if((ya>gy)!==(yb>gy)&&gx<(xb-xa)*(gy-ya)/(yb-ya)+xa)inside=!inside}}return inside?k:-1}).filter(k=>k>=0)}
 function renderPop(){const el=$('mine-pop');if(!popMines||!popMines.length){el.hidden=true;return}const d=dens();
  el.innerHTML='<button class="pop-x" aria-label="Close">×</button>'+popMines.map(k=>{const t=results[k],suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
-  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4><dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Jobs/Years</dt><dd>${fmt(suit*d*jobsPMW(),0)}</dd></dl></div>`}).join('');
+  return `<div class="pop-mine"><h4>${esc(D.mines[k].name)}</h4>${selected===k?'':`<button class="pop-sel" data-k="${k}">Show results for this mine</button>`}<dl><dt>Suitable</dt><dd>${fmt(suit)} ha</dd><dt>Unsuitable</dt><dd>${fmt(uns)} ha</dd><dt>Indicative capacity</dt><dd>${fmt(suit*d,1)} MW</dd><dt>FTE Job-years</dt><dd>${fmt(suit*d*jobsPMW(),0)}</dd></dl></div>`}).join('');
  el.hidden=false;el.querySelector('.pop-x').onclick=()=>{popMines=null;el.hidden=true;draw()};
+ el.querySelectorAll('.pop-sel').forEach(b=>b.onclick=()=>{popMines=null;el.hidden=true;selectMine(+b.dataset.k)});
  const W=canvas.clientWidth,H=canvas.clientHeight,pw=el.offsetWidth,ph=el.offsetHeight,top=canvas.offsetTop;
  let x=popAt[0]+14,y=popAt[1]+14;if(x+pw>W-8)x=popAt[0]-pw-14;if(x<8)x=8;if(y+ph>H-8)y=Math.max(8,H-ph-8);el.style.left=x+'px';el.style.top=(top+y)+'px';}
 function showMinePop(cx,cy){const r=canvas.getBoundingClientRect(),gx=(cx-r.left-view.tx)/view.s,gy=(cy-r.top-view.ty)/view.s;
@@ -487,8 +953,7 @@ canvas.onpointerdown=e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  drag={x:e.clientX,y:e.clientY,tx:view.tx,ty:view.ty,moved:false,touch:e.pointerType==='touch'};
  if(!drag.touch){canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'}};
 canvas.onpointermove=e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&ptrs.size===2){e.preventDefault();const st=pinchState(),r=canvas.getBoundingClientRect(),f=st.d/pinch.d,cx=pinch.mx-r.left,cy=pinch.my-r.top;
-  hidePop();view.s=pinch.s*f;view.tx=cx-(cx-pinch.tx)*f+(st.mx-pinch.mx);view.ty=cy-(cy-pinch.ty)*f+(st.my-pinch.my);draw();return}
+ if(pinch&&ptrs.size===2){e.preventDefault();return}
  if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>(drag.touch?10:3))drag.moved=true;
  if(!drag.touch&&drag.moved){hidePop();view.tx=drag.tx+dx;view.ty=drag.ty+dy;draw()}};
 function endPtr(e,tap){ptrs.delete(e.pointerId);canvas.style.cursor='grab';
@@ -503,7 +968,7 @@ function inspect(i){inspected=i;const g=D.grid,x=g.X0+(g.c0+cols[i]+.5)*30,y=g.Y
  const rv=D.criteria.map((c,j)=>{const v=raw[j][i];let t;if(!Number.isFinite(v))t='NoData';else if(c.type==='category'){const cat=c.categories.find(x=>x.code===v);t=cat?cat.name:'code '+v}else t=fmt(v,c.key==='ghi'?3:c.key==='slope'?2:1)+' '+c.unit;
   const s=S[i*K+j];return `<tr><td>${esc(c.label)}</td><td style="text-align:left">${esc(t)}</td><td>${s===0?'unscored':s===4?'unsuitable':s}</td><td>${weights[j]?'':'<small>weight 0</small>'}</td></tr>`}).join('');
  el.innerHTML=`<b>Cell at UTM 45N ${fmt(x,0)} E, ${fmt(y,0)} N${ll?` (${ll[1].toFixed(4)}°N, ${ll[0].toFixed(4)}°E)`:''}</b> · ${esc(ms)} · <b>${CLSNAME[kind[i]]}</b>${kind[i]<3?' · score '+score[i].toFixed(3):''}<div class="scroll"><table style="max-width:720px"><tr><th>Criterion</th><th style="text-align:left">Raw value</th><th>Score</th><th></th></tr>${rv}</table></div>`;}
-function selectMine(i){selected=i;$('mine-sel').value=i;needPixels=true;cmNeed=true;drawClassMaps();updateSummary();renderTable();renderReclassStatus();fit()}
+function selectMine(i){selected=i;$('mine-sel').value=i;setViewKind();needPixels=true;cmNeed=true;drawClassMaps();updateSummary();renderTable();renderReclassStatus();fit()}
 $('mine-sel').onchange=e=>selectMine(+e.target.value);
 $('layer-sel').onchange=()=>{needPixels=true;draw()};
 ['show-outlines','show-names'].forEach(id=>$(id).onchange=()=>{draw();drawClassMaps()});
@@ -511,9 +976,9 @@ $('fit').onclick=fit;$('zin').onclick=()=>zoom(1.4);$('zout').onclick=()=>zoom(1
 new ResizeObserver(()=>draw()).observe(canvas);
 
 /* ---------- class maps ---------- */
-const CM=[{name:'Suitable',kinds:[1,2],col:COL.high},{name:'Unsuitable',kinds:[4,0,3],col:COL.low}];
+const CM=[{name:'Suitable',desc:'High and Medium Suitability',kinds:[1,2],col:COL.suit},{name:'Unsuitable',desc:'Low Suitability and Excluded Land',kinds:[4,0,3,5],col:COL.unsuit}];
 let cmOff=[],cmNeed=true;
-function buildClassMaps(){$('cm-grid').innerHTML=CM.map((m,q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${m.col})"></span>${m.name}</h3><strong id="cm-a-${q}">—</strong></div><canvas id="cm-${q}" aria-label="${m.name} map"></canvas></div>`).join('');
+function buildClassMaps(){$('cm-grid').innerHTML=CM.map((m,q)=>`<div class="cm"><div class="cm-head"><h3><span class="sw" style="background:rgb(${m.col})"></span>${m.name} <span class="paren">(${m.desc})</span></h3><strong id="cm-a-${q}">—</strong></div><canvas id="cm-${q}" aria-label="${m.name} map"></canvas></div>`).join('');
  CM.forEach((m,q)=>{const o=document.createElement('canvas');o.width=D.disp.w;o.height=D.disp.h;cmOff.push(o);
   new ResizeObserver(()=>drawClassMaps(true)).observe($('cm-'+q))});}
 function paintClassMaps(){const dim=selected>=0;
@@ -527,19 +992,20 @@ function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMap
  CM.forEach((m,q)=>{const n=m.name,cv=$('cm-'+q),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
   $('cm-a-'+q).textContent=fmt(areas[q])+' ha';
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
-  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#e9eee6';g.fillRect(0,0,W,H);
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#fff';g.fillRect(0,0,W,H);
   const sc=Math.min(W/(x1-x0),H/(y1-y0)),tx=(W-(x1-x0)*sc)/2-x0*sc,ty=(H-(y1-y0)*sc)/2-y0*sc;
   g.imageSmoothingEnabled=false;g.drawImage(cmOff[q],tx,ty,D.disp.w*sc,D.disp.h*sc);outlines(g,tx,ty,sc,.9);
   if($('show-names').checked)D.mines.forEach(m=>{if(selected>=0&&m!==D.mines[selected])return;tagLabel(g,m.name,tx+m.dlabel[0]*sc,ty+m.dlabel[1]*sc,W<560?8:10)});
   if(areas[q]===0){g.font='600 12px system-ui,sans-serif';g.textAlign='center';const msg='No '+n.toLowerCase().replace(' (land cover / active mining)','')+' cells under current settings';
    const w=g.measureText(msg).width+20;g.fillStyle='rgba(255,255,255,.95)';g.fillRect(W-w-10,H-40,w,30);g.strokeStyle='#193c34';g.lineWidth=1;g.strokeRect(W-w-10,H-40,w,30);g.fillStyle='#193c34';g.fillText(msg,W-w/2-10,H-20)}});}
 /* ---------- routing ---------- */
-const VIEWS=['introduction','methods','suitability','references'];
+const VIEWS=['introduction','methods','suitability'];
 function route(){const h=location.hash.slice(1)==='reclassification'?'methods':location.hash.slice(1),v=VIEWS.includes(h)?h:'introduction';
- VIEWS.forEach(n=>$('view-'+n).hidden=n!==v);$('workspace').hidden=v!=='suitability';
+ VIEWS.forEach(n=>$('view-'+n).hidden=n!==v);$('workspace').hidden=v!=='suitability'&&v!=='parameters';
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='suitability'&&ready)requestAnimationFrame(()=>{if(!fitted)fit();else draw();drawClassMaps()});}
 addEventListener('hashchange',route);
+$('cm-det').tagName==='DETAILS'&&$('cm-det').addEventListener('toggle',()=>{if($('cm-det').open)requestAnimationFrame(()=>{cmNeed=true;drawClassMaps()})});
 
 async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
@@ -550,8 +1016,9 @@ async function init(){try{
  dispIds=await unpack(D.disp.ids,Int32Array);
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
- weights=D.criteria.map(c=>c.defaultWeight);catScores=defaultCats();
- setupMap();buildClassMaps();buildWeights();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
+ weights=D.criteria.map(()=>100/K);catScores=defaultCats();
+ setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();else if(LAYOUT==='sidepanel')setupSidePanelLayout();
+else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();if(LAYOUT==='sidepanel')document.querySelectorAll('#weights input[type=number]').forEach(x=>{x.addEventListener('wheel',()=>{if(document.activeElement===x)x.blur()},{passive:true})});buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>

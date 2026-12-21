@@ -41,6 +41,7 @@ S = {
     "aspect": num(r["aspect"], lambda x: np.where((x == -1) | ((x >= 113) & (x <= 248)), 3, 1)),
     "lulc": cat(r["lulc"], {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}),  # Sentinel-2 class order; 4 = unsuitable
     "substation": num(r["substation"], lambda x: np.where(x <= 3000, 3, 1)),
+    "wind": num(r["wind"], lambda x: np.where(x < 20, 3, np.where(x <= 40, 2, 1))),
 }
 A = np.stack(list(S.values()), 1)
 
@@ -73,9 +74,48 @@ kind[unsuitable] = 4
 v = ~unsuitable & ~unclassified
 kind[v] = np.where(score[v] >= 2.5, 2, np.where(score[v] >= 2, 1, 0))
 
+# Minimum parcel width and area, measured within each mine:
+# 1) width: keep suitable (medium/high) cells inside a solid BLOCK x BLOCK square of suitable cells (binary opening);
+# 2) area: remaining cells must form a group of at least MIN_CELLS cells joined by their sides.
+from scipy import ndimage
+# Dashboard default: both restrictions off. Set APPLY_PARCELS=1 to check them switched on.
+APPLY = os.environ.get("APPLY_PARCELS") == "1"
+BLOCK = 3 if APPLY else 0                   # 3 cells = 90 m
+MIN_PARCEL_HA = 5.0 if APPLY else 0.0
+MIN_CELLS = int(np.ceil(MIN_PARCEL_HA / 0.09 - 1e-9))
+col = np.round((N["XC"] - N["XC"].min()) / 30).astype(int)
+row = np.round((N["YC"].max() - N["YC"]) / 30).astype(int)
+suit = (kind == 1) | (kind == 2)
+
+
+def kept_in(ids):
+    ids = np.asarray(ids)
+    s_ = ids[suit[ids]]
+    grid = np.zeros((row.max() + 1, col.max() + 1), bool)
+    grid[row[s_], col[s_]] = True
+    if BLOCK > 1:
+        grid = ndimage.binary_opening(grid, structure=np.ones((BLOCK, BLOCK), bool))
+    lab, _ = ndimage.label(grid)            # default structure = sides only
+    big = np.bincount(lab.ravel()) >= max(MIN_CELLS, 1)
+    big[0] = False
+    return set(s_[big[lab[row[s_], col[s_]]]].tolist())
+
+
+mine_keep = [kept_in(ids) for ids in M["mine_cells"]]
+any_keep = set().union(*mine_keep)
+print(f"Minimum parcel: width {BLOCK} cells ({BLOCK * 30} m), area {MIN_PARCEL_HA} ha = {MIN_CELLS} cells, within each mine")
+
+
+def view(ids, keep):
+    k = kind[np.array(ids)].copy()
+    small = np.array([suit[i] and i not in keep for i in ids])
+    k[small] = 4
+    return k
+
+
 print(f"{'Mine':17s} {'Total':>9s} {'Eval':>9s} {'Low':>7s} {'Medium':>9s} {'High':>9s} "
       f"{'Unsuit.':>8s} {'Unclass.':>8s} {'MedMW':>7s} {'HighMW':>7s}")
-for name, ids in list(zip(M["names"], M["mine_cells"])) + [("UNION", list(range(n)))]:
-    c = np.bincount(kind[np.array(ids)], minlength=5) * 0.09
+for name, ids, keep in list(zip(M["names"], M["mine_cells"], mine_keep)) + [("UNION", list(range(n)), any_keep)]:
+    c = np.bincount(view(ids, keep), minlength=5) * 0.09
     print(f"{name:17s} {len(ids) * .09:9.2f} {c[:3].sum():9.2f} {c[0]:7.2f} {c[1]:9.2f} {c[2]:9.2f} "
           f"{c[4]:8.2f} {c[3]:8.2f} {c[1] * .42:7.1f} {c[2] * .42:7.1f}")
