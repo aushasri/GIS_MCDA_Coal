@@ -865,7 +865,8 @@ const FIN_IN=[
  ['buys','Electricity NCL buys from the grid in a year','crore units',80,0.1,100000,1,1]];
 function buildFin(){for(const g of [0,1])$(g?'fin-more':'fin-key').innerHTML=FIN_IN.filter(f=>f[7]===g).map(f=>`<label><span>${f[1]} <em class="u">(${f[2]})</em></span><input type="number" class="num-in" id="fin-${f[0]}" min="${f[4]}" max="${f[5]}" step="${f[6]}" value="${f[3]}"></label>`).join('');
  FIN_IN.forEach(f=>$('fin-'+f[0]).oninput=()=>renderFinance());
- $('reset-fin').onclick=()=>{FIN_IN.forEach(f=>$('fin-'+f[0]).value=f[3]);renderFinance()};}
+ $('reset-fin').onclick=()=>{FIN_IN.forEach(f=>$('fin-'+f[0]).value=f[3]);renderFinance()};
+ if(LAYOUT==='parameters'){const more=$('fin-more');$('fin-key').append(...more.children);more.closest('details').remove()}}
 function finInputs(){const v={};FIN_IN.forEach(f=>{let x=parseFloat($('fin-'+f[0]).value);if(!isFinite(x))x=f[3];x=Math.min(f[5],Math.max(f[4],x));v[f[0]]=f[2]==='%'?x/100:x});return v}
 function renderFinance(){if(!$('fin-kpi')||!results||!union)return;const p=finInputs(),t=selected<0?union:results[selected],suit=t.medium+t.high;
  const cropPct=crops.reduce((a,c)=>a+(c.pv?0:c.pct||0),0),cph=crops.reduce((a,c)=>a+(!c.pv&&c.tph!=null&&c.rpt!=null?(c.pct||0)/100*c.tph*c.rpt:0),0)/1e5;
