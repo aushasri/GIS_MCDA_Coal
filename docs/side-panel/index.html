@@ -202,7 +202,7 @@ td{font-variant-numeric:tabular-nums}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
 .fin-glance tr.fin-all td{border-top:2px solid #1F4E3D}.fin-note{margin:4px 0 0;color:var(--muted)}.fin-sticky.fin-nostick{position:static;box-shadow:none}
 .fin-param .fin-tbl td.fin-inp input,.fin-param .fin-tbl td.fin-inp select{background:#fff;border:1px solid #bdcfc3;border-radius:5px}
-.fin-tbl td.fin-res{text-align:center;color:#1F4E3D;font-weight:400;white-space:nowrap}
+.fin-tbl td.fin-res{text-align:center;color:#1F4E3D;font-weight:400;white-space:normal}
 /* Set Parameters tab: black text in the financial tables */
 .fin-param .fin-tbl td,.fin-param .fin-tbl td input,.fin-param .fin-tbl td select{color:#000!important}
 .fin-tbl td.fin-unit{text-align:center;color:var(--muted);white-space:nowrap}
@@ -214,7 +214,8 @@ td{font-variant-numeric:tabular-nums}
 .fin-tbl td.fin-inp select{text-align-last:center;cursor:pointer}.fin-tbl td.fin-inp input{text-align:center}.fin-tbl td[style*='text-align:left'].fin-inp input,.fin-tbl td[style*='text-align:left'].fin-inp select{text-align:left;text-align-last:left}
 .fin-tbl td.fin-inp:focus-within{outline:2px solid #0077BB;outline-offset:-2px}
 .fin-tbl td.fin-linked{font-style:italic}
-.fin-ctl td:nth-child(1){width:24%}.fin-ctl td:nth-child(2){width:13%}.fin-ctl td:nth-child(3){width:7%}.fin-ctl td:nth-child(4){width:14%}.fin-ctl td:nth-child(5){width:8%}
+.fin-ctl td:nth-child(1){width:23%}.fin-ctl td:nth-child(2){width:19%;min-width:210px}.fin-ctl td:nth-child(3){width:7%}.fin-ctl td:nth-child(4){width:10%}.fin-ctl td:nth-child(5){width:8%}
+.fin-tbl td.fin-inp select{white-space:normal;overflow:visible;text-overflow:clip;min-width:0;padding-right:22px}
 .fin-det td:nth-child(1){width:28%}.fin-det td:nth-child(2){width:8%}.fin-det td:nth-child(3),.fin-det td:nth-child(4){width:15%}
 .fin-pl td:nth-child(1){width:34%}
 #fin-glance td:first-child{white-space:nowrap}
