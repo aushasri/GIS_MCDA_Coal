@@ -196,7 +196,7 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-sc td:first-child{width:24%}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
@@ -923,7 +923,7 @@ function finSync(){if(!FM||!results||!union)return;
  D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
  FM.set('Dashboard!C12',selected<0?FM_ALL:D.mines[selected].name);FM.set('Dashboard!C16',dens());FM.set('Inputs!B14',jobsPMW());
- finDirty=true;if(!$('view-financial').hidden||!$('view-suitability').hidden||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
+ finDirty=true;if(!$('view-financial').hidden||!$('view-suitability').hidden||!$('view-methods').hidden||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
 function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  const res=document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('afterend','\n <a href="#financial">Financial Results</a>');VIEWS.push('financial');
  const sec=document.createElement('section');sec.id='view-financial';sec.hidden=true;$('view-suitability').after(sec);
@@ -939,7 +939,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-pl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-pl" id="fin-pl"></table></div></div>
   <div class="panel"><details class="page-refs fin-inputs"><summary>Crop data</summary><div class="fin-bar" id="fin-cp-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-cp"></table></div><div class="fin-bar" id="fin-cc-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-cc"></table></div></details></div>
   <div class="panel"><details class="page-refs fin-inputs"><summary>Water</summary><div class="fin-bar" id="fin-w-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-w"></table></div></details></div>
-  <div class="panel"><details class="page-refs fin-inputs"><summary>All model inputs</summary><p class="small" id="fin-in-note"></p><div class="fin-scroll"><table class="fin-tbl" id="fin-in"></table></div></details></div>`;
+  <div class="panel"><details class="page-refs fin-inputs"><summary>All model inputs</summary><div class="fin-scroll"><table class="fin-tbl" id="fin-in"></table></div></details></div>`;
  const ms=$('fin-mine');ms.innerHTML=$('mine-sel').innerHTML;ms.onchange=e=>selectMine(+e.target.value);
  $('fin-reset').onclick=()=>{FM.reset();finSync();renderFinTab()};
  const onEdit=finOnEdit=e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;let v=el.value;
@@ -966,7 +966,10 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   const extra=document.createElement('div');extra.className='fin-crop-extra';cp.querySelector('.crop-note').before(extra);
   ['fin-cp','fin-w'].forEach(id=>{const p=$(id).closest('.panel');extra.appendChild($(id).closest('details'));p.remove()});
   $('reset-crops').hidden=true;$('crop-warn').hidden=true;}
- addEventListener('hashchange',()=>{if(['#financial','#parameters','#suitability'].includes(location.hash)&&finDirty)renderFinTab()});}
+ /* Methods: the workbook's input list becomes Step 6: Financial Modeling */
+ {const mv=$('view-methods'),ref=mv.querySelector('.next-page')||mv.querySelector('.page-refs'),d=$('fin-in').closest('details'),pn=d.closest('.panel'),st=document.createElement('div');
+  st.className='fin-step6';st.innerHTML='<h3>Step 6: Financial Modeling</h3>';st.appendChild(d);ref.before(st);pn.remove();st.addEventListener('change',onEdit);}
+ addEventListener('hashchange',()=>{if(['#financial','#parameters','#suitability','#methods'].includes(location.hash)&&finDirty)renderFinTab()});}
 /* Commercial Crops table from the financial model: one row per crop (Dashboard crop mix rows 53-60, Crops sheet rows 12-19) */
 function finCrops(){if(!FM||!$('crop-tbl'))return;const rate=+$('inr-usd').value||0,inp=(k,pct)=>{const raw=FM.raw(k);if(!finEditable(k)||(!/^Dashboard!/.test(k)&&(FM_STY[k]||[])[0]!=='#FFF2CC'))return esc(finShow(k));
   const dv=FM_DV[k];if(dv)return`<select class="num-in" data-k="${k}">${dv.map(o=>`<option${String(raw)===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
@@ -1010,7 +1013,7 @@ function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt
  const pos=FM_ROW_POS[sh]||{},order=[];for(let r=r1;r<=r2;r++)order.push(r);order.sort((a,b)=>(pos[a]??a)-(pos[b]??b));
  for(const r of order){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
   const al=c=>left.has(c)?'left':'center';
-  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(colPct(c)&&!/%/.test(h))h+=' (%)';else if(!U&&dataRows.some(r=>finX(sh+'!'+c+r)))h+=' (x)';return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Calculated</th>`:'')}).join('')}</tr>`);continue}
+  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(!opt.plainHead){if(colPct(c)&&!/%/.test(h))h+=' (%)';else if(!U&&dataRows.some(r=>finX(sh+'!'+c+r)))h+=' (x)';}return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Calculated</th>`:'')}).join('')}</tr>`);continue}
   const lab=FMG(keys[0]),rest=keys.slice(1).filter(k=>FM.raw(k)!=null||FM.isFormula(k));
   if(!rest.length){rows.push(`<tr class="fin-sub"><td colspan="${cols.length+(U?1:0)+(RES?1:0)}"${finSty(keys[0],'left')}>${esc(fmtX(lab))}</td></tr>`);continue}
   rows.push(`<tr>${cols.map((c,i)=>{const k=keys[i],cell=i===0?`<td${finSty(k,'left')}>${esc(fmtX(lab))}</td>`:finCell(k,al(c),edit(k));
@@ -1065,7 +1068,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  $('fin-cp-h').textContent=fmtX(FMG('Crops!A10'));finGrid('fin-cp','Crops',11,23,['A','C','D','E','I','J','K','L','H','N','Q'],{head:[11],left:['C','D','E','Q'],edit:yellow});
  $('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc','Crops',27,39,['A','B','C','D','E','G','H','F','I','J','K','L','M','Q'],{head:[27],left:['Q'],edit:yellow});
  $('fin-w-h').textContent=fmtX(FMG('Water!A1'));finGrid('fin-w','Water',4,16,['A','B','C','D','E','F'],{head:[4],left:['F'],edit:yellow});
- $('fin-in-note').textContent=fmtX(FMG('Inputs!A2'));finGrid('fin-in','Inputs',3,135,['A','B','C','G','D'],{head:[3],left:['C','D'],edit:k=>/^Inputs!B/.test(k)});
+ finGrid('fin-in','Inputs',3,135,['A','B','C','G','D'],{head:[3],left:['C','D'],plainHead:true,edit:k=>/^Inputs!B/.test(k)});
  const yrs=[];for(let c=3;c<=28;c++)yrs.push(String(FMG(S+'!'+finCol(c)+'123')));
  const row=r=>{const v=[];for(let c=3;c<=28;c++){const x=FMG(S+'!'+finCol(c)+r);v.push(typeof x==='number'?x:NaN)}return v};
  const m1=String(FMG(S+'!B124')),m2=String(FMG(S+'!B125'));
