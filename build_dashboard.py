@@ -115,9 +115,10 @@ def main():
         out.replace(flag, "const LAYOUT='parameters';", 1).replace(fin_flag, "const FIN=true;", 1))
     print(f"Dashboard (Set Parameters + financial model) written to {os.path.relpath(OUT_FIN, ROOT)}")
 
-    # Third version: criteria weights and assumptions at the top of the Results tab.
+    # Third version: criteria weights, assumptions and the financial model at the top of the Results tab.
     os.makedirs(os.path.dirname(OUT_SIDE), exist_ok=True)
-    open(OUT_SIDE, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='sidepanel';", 1))
+    open(OUT_SIDE, "w", encoding="utf-8").write(
+        out.replace(flag, "const LAYOUT='sidepanel';", 1).replace(fin_flag, "const FIN=true;", 1))
     print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
 
 

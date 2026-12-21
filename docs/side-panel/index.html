@@ -605,7 +605,7 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
 <script>
 'use strict';
 const LAYOUT='sidepanel'; // build_dashboard.py also writes a copy with LAYOUT='parameters' (separate Set Parameters tab)
-const FIN=false; // build_dashboard.py sets this to true for the financial-model copy of the Set Parameters version
+const FIN=true; // build_dashboard.py sets this to true for the financial-model versions (Set Parameters + financial model, and side panel)
 if(!FIN)document.querySelectorAll('.fin-only').forEach(e=>e.remove());
 const $=id=>document.getElementById(id);
 const fmt=(x,d=2)=>Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -724,6 +724,10 @@ const wTotal=()=>wDraft.reduce((a,w)=>a+(isFinite(w)?w:0),0),wOK=()=>WHOLE?wDraf
 const wFmt=w=>!isFinite(w)?'':WHOLE?String(w):w.toFixed(2);
 function setWeight(j,p,fromSlider){wDraft[j]=isFinite(p)?Math.min(100,Math.max(0,WHOLE?Math.round(p):p)):NaN;if(!fromSlider)$('w-'+j).value=isFinite(wDraft[j])?wDraft[j]:0;$('wp-'+j).value=wFmt(wDraft[j]);wState()}
 function syncWeights(){if(!wDraft)wDraft=WHOLE?wBlank():weights.slice();wDraft.forEach((w,k)=>{$('w-'+k).value=isFinite(w)?w:0;$('wp-'+k).value=wFmt(w)});wState()}
+function setupFinBoxes(boxA,mk){const fi=document.querySelector('.fin-item'),boxF=document.createElement('div');boxF.className='param-box fin-box';boxA.after(boxF);
+  const hd=document.createElement('div');hd.className='sec';hd.innerHTML='<h2>Financial Assumptions</h2>';const rb=$('reset-fin'),rw=rb.parentElement;hd.appendChild(rb);rw.remove();fi.querySelector('h3').remove();
+  boxF.append(hd,...fi.childNodes);fi.remove();
+  const fr=document.createElement('div');fr.className='fin-results';mk.after(fr);fr.appendChild(document.querySelector('.stat.fin'));}
 function setupSidePanelLayout(){
  document.body.classList.add('sidepanel');
  const start=$('reset-w').closest('.sec'),stop=$('use-active').closest('label');
@@ -739,7 +743,8 @@ function setupSidePanelLayout(){
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
  const am=$('use-active').closest('label'),amh=am.previousElementSibling,ami=document.createElement('div');ami.className='assume-item';ami.append(amh,am);boxA.querySelector('.assume-row').appendChild(ami);
- const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(ra,$('w-total'),boxW.querySelector('.w-note'));boxW.querySelector('.w-run').hidden=true;
+ const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(ra,$('w-total'),boxW.querySelector('.w-note'),$('run-equal'));boxW.querySelector('.w-run').hidden=true;
+ if(FIN)setupFinBoxes(boxA,mk);
  const toMap=()=>requestAnimationFrame(()=>selSec.scrollIntoView({behavior:'smooth',block:'start'}));
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();toMap()};
  $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();toMap()};}
@@ -764,12 +769,9 @@ function setupParamsLayout(){
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};
  $('reset-w').textContent='Reset';
- if(FIN){const fi=document.querySelector('.fin-item'),boxF=document.createElement('div');boxF.className='param-box fin-box';boxA.after(boxF);
-  const hd=document.createElement('div');hd.className='sec';hd.innerHTML='<h2>Financial Assumptions</h2>';const rb=$('reset-fin'),rw=rb.parentElement;hd.appendChild(rb);rw.remove();fi.querySelector('h3').remove();
-  boxF.append(hd,...fi.childNodes);fi.remove();
-  const fr=document.createElement('div');fr.className='fin-results';mk.after(fr);fr.appendChild(document.querySelector('.stat.fin'));}
+ if(FIN)setupFinBoxes(boxA,mk);
  const am=$('use-active').closest('label'),amh=am.previousElementSibling,ami=document.createElement('div');ami.className='assume-item';ami.append(amh,am);boxA.querySelector('.assume-row').appendChild(ami);
- const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(boxW.querySelector('.run-all'),$('w-total'),boxW.querySelector('.w-note'));boxW.querySelector('.w-run').hidden=true;
+ const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(boxW.querySelector('.run-all'),$('w-total'),boxW.querySelector('.w-note'),$('run-equal'));boxW.querySelector('.w-run').hidden=true;
  $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();location.hash='#suitability';scrollTo(0,0)};}
 function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
  $('w-total').textContent='Total: '+fmt(t,WHOLE?0:2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
@@ -863,7 +865,8 @@ const FIN_IN=[
  ['buys','Electricity NCL buys from the grid in a year','crore units',80,0.1,100000,1,1]];
 function buildFin(){for(const g of [0,1])$(g?'fin-more':'fin-key').innerHTML=FIN_IN.filter(f=>f[7]===g).map(f=>`<label><span>${f[1]} <em class="u">(${f[2]})</em></span><input type="number" class="num-in" id="fin-${f[0]}" min="${f[4]}" max="${f[5]}" step="${f[6]}" value="${f[3]}"></label>`).join('');
  FIN_IN.forEach(f=>$('fin-'+f[0]).oninput=()=>renderFinance());
- $('reset-fin').onclick=()=>{FIN_IN.forEach(f=>$('fin-'+f[0]).value=f[3]);renderFinance()};}
+ $('reset-fin').onclick=()=>{FIN_IN.forEach(f=>$('fin-'+f[0]).value=f[3]);renderFinance()};
+ if(LAYOUT==='parameters'){const more=$('fin-more');$('fin-key').append(...more.children);more.closest('details').remove()}}
 function finInputs(){const v={};FIN_IN.forEach(f=>{let x=parseFloat($('fin-'+f[0]).value);if(!isFinite(x))x=f[3];x=Math.min(f[5],Math.max(f[4],x));v[f[0]]=f[2]==='%'?x/100:x});return v}
 function renderFinance(){if(!$('fin-kpi')||!results||!union)return;const p=finInputs(),t=selected<0?union:results[selected],suit=t.medium+t.high;
  const cropPct=crops.reduce((a,c)=>a+(c.pv?0:c.pct||0),0),cph=crops.reduce((a,c)=>a+(!c.pv&&c.tph!=null&&c.rpt!=null?(c.pct||0)/100*c.tph*c.rpt:0),0)/1e5;
