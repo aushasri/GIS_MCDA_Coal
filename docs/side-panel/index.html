@@ -202,7 +202,7 @@ td{font-variant-numeric:tabular-nums}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
 .fin-glance tr.fin-all td{border-top:2px solid #1F4E3D}.fin-note{margin:4px 0 0;color:var(--muted)}.fin-sticky.fin-nostick{position:static;box-shadow:none}
 .fin-param .fin-tbl td.fin-inp input,.fin-param .fin-tbl td.fin-inp select{background:#fff;border:1px solid #bdcfc3;border-radius:5px}
-.fin-tbl td.fin-res{text-align:center;color:#1F4E3D;font-weight:400;white-space:normal}
+.fin-tbl td.fin-res{text-align:center;color:#1F4E3D;font-weight:400;white-space:normal}.fin-res-v{white-space:nowrap}
 /* Set Parameters tab: black text in the financial tables */
 .fin-param .fin-tbl td,.fin-param .fin-tbl td input,.fin-param .fin-tbl td select{color:#000!important}
 .fin-tbl td.fin-unit{text-align:center;color:var(--muted);white-space:nowrap}
@@ -229,7 +229,7 @@ td{font-variant-numeric:tabular-nums}
 @media(max-width:900px){.fin-charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.fin-sticky{position:static}}
 .run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
-.run-bar .run-all{flex-direction:row;align-items:center;margin:0}.run-bar .w-note{margin:0}
+.run-bar .run-all{flex-direction:column;align-items:stretch;gap:8px;margin:0}.run-bar{align-items:flex-start}.run-bar>#w-total,.run-bar>.w-note{margin:0;min-height:42px;display:flex;align-items:center}.run-bar .w-note{margin:0}
 .run-all{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:22px 0 4px}
 #run-equal{padding:8px 18px;font-weight:700;font-size:14px;background:#fff;border:1px solid #0077BB;color:#0077BB}#run-equal:hover{background:#eef6fb}
 #run-all{padding:10px 34px;font-weight:700;font-size:15px;background:#0077BB;border-color:#0077BB;color:#fff}
@@ -795,7 +795,7 @@ function setupSidePanelLayout(){
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
  stats.before(mk);mk.append(mcol,stats);let m=msec;const mn=[];while(m){mn.push(m);if(m.matches('p.small'))break;m=m.nextElementSibling}mn.forEach(x=>mcol.appendChild(x));msec.style.marginTop='0';
  const am=$('use-active').closest('label'),amh=am.previousElementSibling,ami=document.createElement('div');ami.className='assume-item';ami.append(amh,am);boxA.querySelector('.assume-row').appendChild(ami);
- const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(ra,$('w-total'),boxW.querySelector('.w-note'),$('run-equal'));boxW.querySelector('.w-run').hidden=true;
+ const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);ra.appendChild($('run-equal'));bar.append(ra,$('w-total'),boxW.querySelector('.w-note'));boxW.querySelector('.w-run').hidden=true;
  const toMap=()=>requestAnimationFrame(()=>selSec.scrollIntoView({behavior:'smooth',block:'start'}));
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();toMap()};
  $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();toMap()};}
@@ -821,7 +821,7 @@ function setupParamsLayout(){
  $('run-all').onclick=()=>{if(!wOK())return;if(wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9))runWeights();location.hash='#suitability';scrollTo(0,0)};
  $('reset-w').textContent='Reset';
  const am=$('use-active').closest('label'),amh=am.previousElementSibling,ami=document.createElement('div');ami.className='assume-item';ami.append(amh,am);boxA.querySelector('.assume-row').appendChild(ami);
- const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);bar.append(boxW.querySelector('.run-all'),$('w-total'),boxW.querySelector('.w-note'),$('run-equal'));boxW.querySelector('.w-run').hidden=true;
+ const bar=document.createElement('div');bar.className='run-bar';boxW.appendChild(bar);const ra2=boxW.querySelector('.run-all');ra2.appendChild($('run-equal'));bar.append(ra2,$('w-total'),boxW.querySelector('.w-note'));boxW.querySelector('.w-run').hidden=true;
  $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();location.hash='#suitability';scrollTo(0,0)};}
 function wState(){const t=wTotal(),ok=wOK(),changed=wDraft.some((w,k)=>Math.abs(w-weights[k])>1e-9);
  $('w-total').textContent='Total: '+fmt(t,WHOLE?0:2)+'%';$('w-total').className=ok?'w-ok':'w-bad';$('run-w').disabled=!ok||!changed;if($('run-all'))$('run-all').disabled=!ok;
@@ -997,7 +997,7 @@ function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt
   if(!rest.length){rows.push(`<tr class="fin-sub"><td colspan="${cols.length+(U?1:0)+(RES?1:0)}"${finSty(keys[0],'left')}>${esc(fmtX(lab))}</td></tr>`);continue}
   rows.push(`<tr>${cols.map((c,i)=>{const k=keys[i],cell=i===0?`<td${finSty(k,'left')}>${esc(fmtX(lab))}</td>`:finCell(k,al(c),edit(k));
    const rk=FM_RESULT[keys[1]];
-   return cell+(U&&c===U.after?`<td class="fin-unit">${esc(finUnit(lab,keys[Math.max(1,cols.indexOf(U.after))],U.def))}</td>`:'')+(RES&&c===RES?`<td class="fin-res">${rk?esc(rk[0]+' '+finShow(rk[1])+(finPct(rk[1])?'%':'')):''}</td>`:'')}).join('')}</tr>`)}
+   return cell+(U&&c===U.after?`<td class="fin-unit">${esc(finUnit(lab,keys[Math.max(1,cols.indexOf(U.after))],U.def))}</td>`:'')+(RES&&c===RES?`<td class="fin-res">${rk?esc(rk[0])+'<br><span class="fin-res-v">'+esc(finShow(rk[1])+(finPct(rk[1])?'%':''))+'</span>':''}</td>`:'')}).join('')}</tr>`)}
  finNoFill=false;
  $(id).innerHTML=rows.join('')}
 function finSvg(id,title,cats,series,kind){const W=520,H=250,L=58,Rt=10,T=12,B=kind==='hbar'?12:34,el=$(id);
