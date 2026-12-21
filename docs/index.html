@@ -212,7 +212,7 @@ td{font-variant-numeric:tabular-nums}
 .fin-tbl td.fin-inp select{text-align-last:center;cursor:pointer}.fin-tbl td.fin-inp input{text-align:center}.fin-tbl td[style*='text-align:left'].fin-inp input,.fin-tbl td[style*='text-align:left'].fin-inp select{text-align:left;text-align-last:left}
 .fin-tbl td.fin-inp:focus-within{outline:2px solid #0077BB;outline-offset:-2px}
 .fin-tbl td.fin-linked{font-style:italic}
-.fin-ctl td:nth-child(1){width:24%}.fin-ctl td:nth-child(2){width:13%}.fin-ctl td:nth-child(3){width:7%}.fin-ctl td:nth-child(4){width:8%}.fin-ctl td:nth-child(5){width:13%}
+.fin-ctl td:nth-child(1){width:24%}.fin-ctl td:nth-child(2){width:13%}.fin-ctl td:nth-child(3){width:7%}.fin-ctl td:nth-child(4){width:14%}.fin-ctl td:nth-child(5){width:8%}
 .fin-det td:nth-child(1){width:28%}.fin-det td:nth-child(2){width:8%}.fin-det td:nth-child(3),.fin-det td:nth-child(4){width:15%}
 .fin-pl td:nth-child(1){width:34%}
 #fin-glance td:first-child{white-space:nowrap}
@@ -902,8 +902,8 @@ const FM_ROW_POS={}; // optional display order per sheet, e.g. {Dashboard:{16:17
 // Ginger, Lettuce and Potato are not offered in the dashboard (left at "No")
 const finPct=k=>(FM_FMT[k]||'').includes('%');
 const FM_NOFILL=new Set(['#FFF2CC','#F8CBAD']); // input-cell fills (yellow, orange): not shown on the Set Parameters tab, where inputs are boxed instead
-/* Read-outs shown in a Result column beside the input they come from (their own rows 23, 29, 35 are hidden) */
-const FM_RESULT={'Dashboard!C22':['Debt : equity','Dashboard!C23'],'Dashboard!C28':['Sold to the local grid','Dashboard!C29'],'Dashboard!C34':['In use','Dashboard!C35']};
+/* Read-outs shown in a Calculated column (between Unit and Typical range) beside the input they come from (their own rows 23, 29, 35 are hidden) */
+const FM_RESULT={'Dashboard!C22':['Debt : equity =','Dashboard!C23'],'Dashboard!C28':['Sold to the local grid:','Dashboard!C29'],'Dashboard!C34':['In use:','Dashboard!C35']};
 /* Cell look: the workbook's fill, font colour and bold; one font size; text aligned by column */
 let finNoFill=false;
 function finSty(k,align){const st=FM_STY[k]||[],css=[];const[fill,col,b]=st;
@@ -928,12 +928,12 @@ function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt
  const pos=FM_ROW_POS[sh]||{},order=[];for(let r=r1;r<=r2;r++)order.push(r);order.sort((a,b)=>(pos[a]??a)-(pos[b]??b));
  for(const r of order){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
   const al=c=>left.has(c)?'left':'center';
-  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(colPct(c)&&!/%/.test(h))h+=' (%)';return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Result</th>`:'')}).join('')}</tr>`);continue}
+  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(colPct(c)&&!/%/.test(h))h+=' (%)';return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Calculated</th>`:'')}).join('')}</tr>`);continue}
   const lab=FMG(keys[0]),rest=keys.slice(1).filter(k=>FM.raw(k)!=null||FM.isFormula(k));
   if(!rest.length){rows.push(`<tr class="fin-sub"><td colspan="${cols.length+(U?1:0)+(RES?1:0)}"${finSty(keys[0],'left')}>${esc(fmtX(lab))}</td></tr>`);continue}
   rows.push(`<tr>${cols.map((c,i)=>{const k=keys[i],cell=i===0?`<td${finSty(k,'left')}>${esc(fmtX(lab))}</td>`:finCell(k,al(c),edit(k));
    const rk=FM_RESULT[keys[1]];
-   return cell+(U&&c===U.after?`<td class="fin-unit">${esc(finUnit(lab,keys[Math.max(1,cols.indexOf(U.after))],U.def))}</td>`:'')+(RES&&c===RES?`<td class="fin-res">${rk?esc(rk[0]+': '+finShow(rk[1])+(finPct(rk[1])?'%':'')):''}</td>`:'')}).join('')}</tr>`)}
+   return cell+(U&&c===U.after?`<td class="fin-unit">${esc(finUnit(lab,keys[Math.max(1,cols.indexOf(U.after))],U.def))}</td>`:'')+(RES&&c===RES?`<td class="fin-res">${rk?esc(rk[0]+' '+finShow(rk[1])+(finPct(rk[1])?'%':'')):''}</td>`:'')}).join('')}</tr>`)}
  finNoFill=false;
  $(id).innerHTML=rows.join('')}
 function finSvg(id,title,cats,series,kind){const W=520,H=250,L=58,Rt=10,T=12,B=kind==='hbar'?12:34,el=$(id);
@@ -974,7 +974,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  $('fin-glance-h').textContent=t('A4');finGlance();
  const yellow=k=>finEditable(k)&&(FM_STY[k]||[])[0]==='#FFF2CC';
  const inParams=LAYOUT==='parameters';
- finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'D',noFill:inParams});
+ finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'C',noFill:inParams});
  finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k),noFill:inParams});
  $('fin-crop-h').textContent=t('A51');finGrid('fin-crop',S,52,64,['B','C','D','E','F','G','H'],{head:[52],left:['H'],edit:k=>/^Dashboard![CD](5[3-9]|6[0-3])$/.test(k)});
  $('fin-det-h').textContent=t('A66');finGrid('fin-det',S,67,87,['B','C','D','E'],{head:[67],left:['E'],unit:{after:'B',def:'INR crore'}});
