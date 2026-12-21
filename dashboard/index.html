@@ -326,11 +326,6 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
       <input id="density" type="range" min="0.10" max="1.50" step="0.01" value="0.42"></label>
      </div>
      <div class="assume-item">
-      <h3>Mine water availability</h3>
-      <label class="wc assume"><span class="wl"><span>Average mine water available per annum (Lakh Kilo Liters) <span class="cite">(Ministry of Coal, 2021)</span></span><span class="numwrap"><input type="number" class="num-in" id="water-out" min="0" max="2100" step="1" value="180" aria-label="Mine water availability"></span></span>
-      <input id="mine-water" type="range" min="0" max="2100" step="1" value="180"></label>
-     </div>
-     <div class="assume-item">
       <h3>FTE Job-years Per MW</h3>
       <label class="wc assume"><span class="wl"><span>FTE Job-years per MW <span class="cite">(Scherfler et al., 2025)</span></span><span class="numwrap"><input type="number" class="num-in" id="jobs-out" min="0" max="25" step="0.01" value="5.50" aria-label="FTE Job-years per MW"></span></span>
       <input id="job-years" type="range" min="0" max="25" step="0.01" value="5.5"></label>
@@ -613,7 +608,7 @@ const COL={low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208
 const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc,COL.exc];const BG=[214,220,214];
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)','Unsuitable (parcel below minimum size or width)'];
-const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:700,mwHigh:1400,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000,windHigh:20,windLow:40};
+const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:15,mwHigh:30,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000,windHigh:20,windLow:40};
 let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
@@ -878,18 +873,16 @@ for(const id of ['use-area','use-width'])$(id).onchange=()=>{if(ready)applyParce
 $('min-width').oninput=e=>{const k=Math.round(+e.target.value);$('width-out').value=k>1?k*30:0;if(ready)schedule(()=>applyParcels(true))};
 $('width-out').onchange=e=>{const R=$('min-width');const v=parseFloat(e.target.value);let c=isFinite(v)?(v>0?Math.max(2,Math.ceil(v/30-1e-6)):0):+R.value;c=Math.min(+R.max,Math.max(0,c));R.value=c;R.dispatchEvent(new Event('input'))};
 $('min-parcel').oninput=e=>{$('parcel-out').value=(+e.target.value).toFixed(2);if(ready)schedule(()=>applyParcels(true))};
-$('reset-a').onclick=()=>{for(const id of ['density','mine-water','job-years','min-parcel','min-width']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
+$('reset-a').onclick=()=>{for(const id of ['density','job-years','min-parcel','min-width']){const e=$(id);e.value=e.defaultValue;e.dispatchEvent(new Event('input'))}
  const c=$('use-active');if(c.checked!==c.defaultChecked){c.checked=c.defaultChecked;c.dispatchEvent(new Event('change'))}
  for(const id of ['use-area','use-width']){const b=$(id);if(b.checked!==b.defaultChecked){b.checked=b.defaultChecked;b.dispatchEvent(new Event('change'))}}};
 $('reset-w').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=WHOLE?wBlank():weights.slice();syncWeights();calculate()};
 $('run-w').onclick=runWeights;
 $('reset-r').onclick=()=>{limits={...DEF_LIM};catScores=defaultCats();buildRules();for(let j=0;j<K;j++)reclass(j);calculate()};
 $('use-active').onchange=e=>{useActive=e.target.checked;calculate()};
-for(const[n,r]of[['dens-out','density'],['water-out','mine-water'],['jobs-out','job-years'],['parcel-out','min-parcel']]){
+for(const[n,r]of[['dens-out','density'],['jobs-out','job-years'],['parcel-out','min-parcel']]){
  $(n).onchange=e=>{const R=$(r);let v=parseFloat(e.target.value);if(!isFinite(v))v=+R.value;v=Math.min(+R.max,Math.max(+R.min,v));R.value=v;R.dispatchEvent(new Event('input'));e.target.value=n==='dens-out'?v.toFixed(2):n==='jobs-out'||n==='parcel-out'?v.toFixed(2):v;};}
 $('job-years').oninput=e=>{$('jobs-out').value=(+e.target.value).toFixed(2);updateSummary();if(popMines)renderPop()};
-function applyMineWater(){const j=D.criteria.findIndex(c=>c.key==='minewater');if(j<0)return;raw[j].fill(+$('mine-water').value);reclass(j)}
-$('mine-water').oninput=e=>{$('water-out').value=+e.target.value;applyMineWater();calculate()};
 $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop()};
 
 /* ---------- map ---------- */
@@ -1018,7 +1011,7 @@ async function init(){try{
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(()=>100/K);catScores=defaultCats();
  setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();else if(LAYOUT==='sidepanel')setupSidePanelLayout();
-else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();if(LAYOUT==='sidepanel')document.querySelectorAll('#weights input[type=number]').forEach(x=>{x.addEventListener('wheel',()=>{if(document.activeElement===x)x.blur()},{passive:true})});buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);applyMineWater();ready=true;route();calculate();fit();
+else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();if(LAYOUT==='sidepanel')document.querySelectorAll('#weights input[type=number]').forEach(x=>{x.addEventListener('wheel',()=>{if(document.activeElement===x)x.blur()},{passive:true})});buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
 </script>
