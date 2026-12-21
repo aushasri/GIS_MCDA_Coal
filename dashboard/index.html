@@ -846,8 +846,8 @@ let FM=null,finDirty=true;
    take the tariff from the mine's state (the settings of the workbook's Mine_Results sheet), so picking a mine changes the results */
 const FM_START={'Dashboard!C13':'Full mine','Dashboard!C34':'Auto (state of mine)'};
 const FMG=k=>FM.get(k),FMERR=v=>v&&typeof v==='object'&&'code' in v;
-/* Workbook notes shown without the "ask NCL" prompts */
-const finClean=t=>t.replace(/^ask NCL( per mine)?$/i,'').replace(/\s*[–-]\s*ASK NCL\./g,'.').replace(/^ASK NCL\.\s*/,'').replace(/ Ask NCL \/ the transmission utility\./,' Ask the transmission utility.');
+/* Workbook notes shown without the "ask NCL" prompts; "crore units" (1 unit = 1 kWh) shown as "crore kWh" */
+const finClean=t=>t.replace(/crore units/g,'crore kWh').replace(/^ask NCL( per mine)?$/i,'').replace(/\s*[–-]\s*ASK NCL\./g,'.').replace(/^ASK NCL\.\s*/,'').replace(/ Ask NCL \/ the transmission utility\./,' Ask the transmission utility.');
 function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(typeof v==='boolean')return v?'TRUE':'FALSE';if(typeof v==='string')return finClean(v);
  f=f||'General';if(f==='General'){const a=Math.abs(v);return String(a!==0&&(a<1e-4||a>=1e11)?v.toPrecision(6):+v.toPrecision(10))}
  const secs=f.split(';');let sec=secs[0],x=v;if(v<0&&secs[1]){sec=secs[1];x=-v}else if(v===0&&secs[2])sec=secs[2];
@@ -921,7 +921,7 @@ function finCell(k,align,edit){const raw=FM.raw(k),dv=FM_DV[k];
  return`<td class="fin-inp"${finSty(k,align)}><input type="text" data-k="${k}" value="${esc(String(raw))}"></td>`}
 /* Unit of a value: % for percentages, x for ratios, otherwise the unit in brackets in the label */
 function finUnit(lab,k,def){if(finPct(k))return'%';const f=FM_FMT[k]||'';if(/"x"/.test(f))return'x';
- const m=/\(([^()]*(MWp|MW|ha|hectares|years|INR[^()]*|crore units|kWh[^()]*|multiplier|units|km|kL[^()]*|mm[^()]*|m|t\/ha|°|deg|Wp)[^()]*)\)/.exec(String(lab||''));if(m)return m[1];return typeof FMG(k)==='number'?def||'':''}
+ const m=/\(([^()]*(MWp|MW|ha|hectares|years|INR[^()]*|crore units|kWh[^()]*|multiplier|units|km|kL[^()]*|mm[^()]*|m|t\/ha|°|deg|Wp)[^()]*)\)/.exec(String(lab||''));if(m)return finClean(m[1]);return typeof FMG(k)==='number'?def||'':''}
 const finCol=n=>n<=26?String.fromCharCode(64+n):'A'+String.fromCharCode(38+n);
 /* Render rows r1..r2 of a sheet. cols: column letters; left: columns aligned left (labels, notes);
    edit: which cells take input; unit: {after:'C',def:'INR crore'} adds a Unit column after that column */
@@ -965,7 +965,7 @@ function finGlance(){const sites=selected<0?[...D.mines.map(m=>m.name),FM_ALL]:[
  const H='background:#1F4E3D;color:#fff;font-weight:700;text-align:center',V='background:#E2EFDA;color:#006100;font-weight:700;text-align:center';
  const irr=v=>typeof v==='number'?`<td style="${V};color:${v>=hurdle?'#006100':'#C00000'}">${fmtX(v*100,'0.0')}</td>`:`<td style="${V}">${esc(fmtX(v))}</td>`;
  const sub=['5-yr net profit (INR crore)','IRR (25 yrs) (%)','NPV (INR crore)','Payback (years)'];
- $('fin-glance').innerHTML=`<tr><th rowspan="2" style="${H}">Mine</th><th rowspan="2" style="${H}">Suitable land (ha)</th><th rowspan="2" style="${H}">Solar capacity (MWp)</th><th rowspan="2" style="${H}">Investment needed (INR crore)</th><th rowspan="2" style="${H}">Electricity, Year 1 (crore units)</th><th colspan="4" style="${H}">${esc(h1)}</th><th colspan="4" style="${H}">${esc(h2)}</th></tr>
+ $('fin-glance').innerHTML=`<tr><th rowspan="2" style="${H}">Mine</th><th rowspan="2" style="${H}">Suitable land (ha)</th><th rowspan="2" style="${H}">Solar capacity (MWp)</th><th rowspan="2" style="${H}">Investment needed (INR crore)</th><th rowspan="2" style="${H}">Electricity, Year 1 (crore kWh)</th><th colspan="4" style="${H}">${esc(h1)}</th><th colspan="4" style="${H}">${esc(h2)}</th></tr>
   <tr>${[0,1].map(()=>sub.map(x=>`<th style="${H}">${x}</th>`).join('')).join('')}</tr>`+
   rows.map(r=>`<tr${r.n===FM_ALL?' class="fin-all"':''}><td style="font-weight:700;text-align:left">${esc(r.n)}</td>${[[r.land,'#,##0.00'],[r.mw,'#,##0.0'],[r.inv,'#,##0'],[r.el,'#,##0.00']].map(([v,f])=>`<td style="${V}">${esc(num(v,f))}</td>`).join('')}
    ${r.m.map(m=>`<td style="${V}">${esc(num(m.p5,'#,##0;\\(#,##0\\)'))}</td>${irr(m.irr)}<td style="${V}">${esc(num(m.npv,'#,##0;\\(#,##0\\)'))}</td><td style="${V}">${esc(num(m.pay,'0'))}</td>`).join('')}</tr>`).join('');
