@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
-.stat.suit{border-top-color:#0077BB}.stat.cult{grid-column:1/-1}.stat.unsuit{border-top-color:#F39A55}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
+.stat.suit{border-top-color:#0077BB}.stat.cult{grid-column:1/-1}.soc-tot{grid-column:1/-1;max-width:760px}.stat.unsuit{border-top-color:#F39A55}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
 .stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
 .stat strong{margin:10px 0 4px}
@@ -694,7 +694,7 @@ function updateSummary(){const t=selected<0?union:results[selected],name=selecte
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
  $('suit-a').innerHTML=kv(fmt(suit),'Hectares');$('suit-mw').innerHTML=kv(fmt(suit*d,1),'MW Solar Capacity');$('suit-jobs').innerHTML=kv(fmt(suit*d*jobsPMW(),0),'FTE Job-years');
- $('uns-a').innerHTML=kv(fmt(uns),'Hectares');renderCrops(suit);
+ $('uns-a').innerHTML=kv(fmt(uns),'Hectares');if($('soc-mine'))$('soc-mine').value=selected;renderCrops(suit);
  {const J=suit*d*jobsPMW(),ag=J*2/5.5,pv=J*3.5/5.5,f=v=>fmt(v,0);
   $('jb-ag').innerHTML=kv(f(ag),'FTE Job-years');$('jb-pv').innerHTML=kv(f(pv),'FTE Job-years');
   $('jb-con').textContent=f(pv*.45);$('jb-om').textContent=f(pv*.26);$('jb-bd').textContent=f(pv*.18);$('jb-des').textContent=f(pv*.11);$('jb-pv2').textContent=f(pv);}
@@ -858,7 +858,7 @@ function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(type
  let s=Math.abs(x).toFixed(dec);if(/#,|0,0|,0/.test(m?m[0]:'')){const[i,d]=s.split('.');s=i.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d?'.'+d:'')}
  if(x<0&&+s.replace(/,/g,'')!==0)s='-'+s;let out=sec.replace(m[0],'\u0002');let i=0;out=out.replace(/\u0001/g,()=>lit[i++]).replace('\u0002',s);return out}
 const fmtK=k=>fmtX(FMG(k),FM_FMT[k]);
-const FM_ALL='All 11 mines',FM_LINKED={'Dashboard!C12':'Follows the mine selected on the Technical Results tab.','Dashboard!C16':'Set in Assumptions (Capacity assumption).','Inputs!B14':'Set in Assumptions (FTE Job-years Per MW).'};
+const FM_ALL='All 11 mines',FM_LINKED={'Dashboard!C12':'Follows the mine selected on the Techno-economic Results tab.','Dashboard!C16':'Set in Assumptions (Capacity assumption).','Inputs!B14':'Set in Assumptions (FTE Job-years Per MW).'};
 function finSync(){if(!FM||!results||!union)return;
  D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
@@ -898,10 +898,16 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
    const tw=document.createElement('div');tw.className='fin-scroll fin-tech';tw.innerHTML='<table class="fin-tbl fin-ctl" id="fin-ctl-t"></table>';tw.addEventListener('change',onEdit);bA.appendChild(tw);
    while(bW.firstChild)bA.appendChild(bW.firstChild);bW.remove()}
   $('param-body').append(box)}
- /* With a Financial Results tab, Results is the Technical Results tab */
- const rl=document.querySelector('nav a[href="#suitability"]');if(rl)rl.textContent='Technical Results';
+ /* With a Financial Results tab, Results is the Techno-economic Results tab */
+ const rl=document.querySelector('nav a[href="#suitability"]');if(rl)rl.textContent='Techno-economic Results';
+ /* FTE jobs get their own Socioeconomic Results tab (after Financial Results) */
+ {const fl=document.querySelector('nav a[href="#financial"]');fl.insertAdjacentHTML('afterend','\n <a href="#socio">Socioeconomic Results</a>');VIEWS.push('socio');
+  const sc=document.createElement('section');sc.id='view-socio';sc.hidden=true;$('view-financial').after(sc);
+  sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div><div class="stats"><div class="stat suit soc-tot"><h3 class="stat-h">FTE Job-years</h3></div></div></div>';
+  sc.querySelector('.soc-tot').appendChild($('suit-jobs'));const jp=$('jb-ag').closest('.panel');jp.style.marginTop='16px';sc.appendChild(jp);
+  const sm=$('soc-mine');sm.innerHTML=$('mine-sel').innerHTML;sm.value=selected;sm.onchange=e=>selectMine(+e.target.value);}
  /* Crops: the model's crop mix is combined with the Commercial Crops table, and Crop data and Water move with it,
-    to one place on the Technical Results tab right below the maps */
+    to one place on the Techno-economic Results tab right below the maps */
  {const cp=$('crop-tbl').closest('.panel'),cm=$('cm-det').closest('.panel');cm.after(cp);cp.addEventListener('change',onEdit);
   const cs=$('fin-crop').closest('.fin-scroll'),pan=cs.closest('.panel');$('fin-crop-h').remove();cs.remove();if(pan&&!pan.querySelector('table'))pan.remove();
   const extra=document.createElement('div');extra.className='fin-crop-extra';cp.querySelector('.crop-note').before(extra);
@@ -1148,7 +1154,7 @@ function drawClassMaps(){if(!ready||!cmOff.length)return;if(cmNeed)paintClassMap
 /* ---------- routing ---------- */
 const VIEWS=['introduction','methods','suitability'];
 function route(){const h=location.hash.slice(1)==='reclassification'?'methods':location.hash.slice(1),v=VIEWS.includes(h)?h:'introduction';
- VIEWS.forEach(n=>$('view-'+n).hidden=n!==v);$('workspace').hidden=v!=='suitability'&&v!=='parameters'&&v!=='financial';
+ VIEWS.forEach(n=>$('view-'+n).hidden=n!==v);$('workspace').hidden=v!=='suitability'&&v!=='parameters'&&v!=='financial'&&v!=='socio';
  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(v==='suitability'&&ready)requestAnimationFrame(()=>{if(!fitted)fit();else draw();drawClassMaps()});}
 addEventListener('hashchange',route);
