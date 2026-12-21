@@ -194,10 +194,7 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:1300px){.sidepanel .param-top .assume-row,.params #param-body .assume-row{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px 18px}.sidepanel .param-top .assume-item .wl>span:first-child,.params #param-body .assume-item .wl>span:first-child{min-width:0}.sidepanel .param-top .assume-item .cite,.params #param-body .assume-item .cite{white-space:normal}.sidepanel .param-top .assume-item .num-in,.params #param-body .assume-item .num-in{width:62px}}
 @media(min-width:901px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 18px}.sidepanel .param-top #weights .wc,.params #param-body #weights .wc{margin:6px 0}.sidepanel .param-top #weights .wl,.params #param-body #weights .wl{flex-wrap:wrap;gap:2px 6px;align-items:flex-end;min-height:44px}.sidepanel .param-top #weights .wl>span:first-child,.params #param-body #weights .wl>span:first-child{flex:1 0 100%}}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.fin-page{padding:18px 20px}
-.fin-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.fin-title{color:#1F4E3D;font-size:20px;margin:0 0 4px}.fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
-.fin-top-ctl{display:flex;gap:10px;align-items:center}
+.fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
 .fin-sticky{position:sticky;top:0;z-index:5;background:var(--card);padding-bottom:6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.25)}
 .fin-scroll{overflow-x:auto}
@@ -215,17 +212,15 @@ td{font-variant-numeric:tabular-nums}
 .fin-det td:nth-child(1){width:30%}.fin-det td:nth-child(2),.fin-det td:nth-child(3){width:16%}
 .fin-pl td:nth-child(1){width:34%}
 #fin-glance td:first-child{white-space:nowrap}
-.fin-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,38%);gap:22px;align-items:start}
-.fin-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
+.fin-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:16px}
 .fin-charts figure{margin:0;border:1px solid #d0d7d3;padding:8px 10px 6px;background:#fff}
 .fin-charts figcaption{font-weight:700;font-size:14px;text-align:center;margin-bottom:2px;color:#222}
 .fin-charts svg{width:100%;height:auto;display:block}
 .fin-grid{stroke:#e3e9e5;stroke-width:1}.fin-zero{stroke:#9aa9a2}.fin-ax{font-size:11px;fill:#4a5a53}
 .fin-leg{display:flex;justify-content:center;gap:14px;font-size:12px;color:#4a5a53;margin-top:2px}.fin-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-.fin-inputs{margin-top:18px}
-@media(min-width:1700px){.fin-charts{grid-template-columns:repeat(2,minmax(0,1fr))}.fin-cols{grid-template-columns:minmax(0,1fr) minmax(560px,46%)}}
-@media(max-width:1100px){.fin-cols{grid-template-columns:minmax(0,1fr)}.fin-charts{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.fin-charts{grid-template-columns:minmax(0,1fr)}.fin-sticky{position:static}.fin-page{padding:12px}}
+.fin-inputs{margin-top:0}.fin-bar0{margin-top:0}.fin-sub-title{margin:2px 0 4px}
+@media(max-width:900px){.fin-charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.fin-sticky{position:static}}
 .run-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:10px}
 .run-bar .run-all{flex-direction:row;align-items:center;margin:0}.run-bar .w-note{margin:0}
 .run-all{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:22px 0 4px}
@@ -920,16 +915,16 @@ function finSync(){if(!FM||!results||!union)return;
 function setupFinancialTab(){FM=makeModel(FM_VALS,FM_FNS);
  const res=document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('afterend','\n <a href="#financial">Financial Results</a>');VIEWS.push('financial');
  const sec=document.createElement('section');sec.id='view-financial';sec.hidden=true;$('view-suitability').after(sec);
- sec.innerHTML=`<div class="panel fin-page"><div class="fin-top"><div><h2 class="fin-title" id="fin-title"></h2><p class="fin-sub-title" id="fin-head"></p></div>
-  <div class="fin-top-ctl"><select id="fin-mine" class="title-sel" aria-label="Mine"></select><button id="fin-reset">Reset financial model</button></div></div>
+ sec.innerHTML=`<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="fin-mine" class="title-sel" aria-label="Mine"></select></h2><button id="fin-reset">Reset financial model</button></div>
+  <p class="fin-sub-title" id="fin-head"></p>
   <div class="fin-sticky"><div class="fin-bar" id="fin-glance-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-glance"></table></div></div>
-  <div class="fin-cols"><div class="fin-left"><div class="fin-bar" id="fin-ctl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-ctl" id="fin-ctl"></table></div>
+  <div class="fin-charts"><figure id="fin-ch1"></figure><figure id="fin-ch2"></figure><figure id="fin-ch3"></figure><figure id="fin-ch4"></figure></div></div>
+  <div class="panel"><div class="fin-bar fin-bar0" id="fin-ctl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-ctl" id="fin-ctl"></table></div>
    <div class="fin-bar" id="fin-tar-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-tar"></table></div>
    <div class="fin-bar" id="fin-crop-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-crop"></table></div></div>
-  <div class="fin-charts"><figure id="fin-ch1"></figure><figure id="fin-ch3"></figure><figure id="fin-ch2"></figure><figure id="fin-ch4"></figure></div></div>
-  <div class="fin-bar" id="fin-det-h"></div><div class="fin-scroll"><table class="fin-tbl fin-det" id="fin-det"></table></div>
-  <div class="fin-bar" id="fin-pl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-pl" id="fin-pl"></table></div>
-  <details class="page-refs fin-inputs"><summary>All model inputs</summary><p class="small" id="fin-in-note"></p><div class="fin-scroll"><table class="fin-tbl" id="fin-in"></table></div></details></div>`;
+  <div class="panel"><div class="fin-bar fin-bar0" id="fin-det-h"></div><div class="fin-scroll"><table class="fin-tbl fin-det" id="fin-det"></table></div></div>
+  <div class="panel"><div class="fin-bar fin-bar0" id="fin-pl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-pl" id="fin-pl"></table></div></div>
+  <div class="panel"><details class="page-refs fin-inputs"><summary>All model inputs</summary><p class="small" id="fin-in-note"></p><div class="fin-scroll"><table class="fin-tbl" id="fin-in"></table></div></details></div>`;
  const ms=$('fin-mine');ms.innerHTML=$('mine-sel').innerHTML;ms.onchange=e=>selectMine(+e.target.value);
  $('fin-reset').onclick=()=>{FM.reset();finSync();renderFinTab()};
  sec.addEventListener('change',e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;let v=el.value;
@@ -969,7 +964,7 @@ function finSvg(id,title,cats,series,kind){const W=520,H=250,L=58,Rt=10,T=12,B=k
  const leg=series.length>1?`<div class="fin-leg">${series.map((s,j)=>`<span><i style="background:${col[j]}"></i>${esc(s.name)}</span>`).join('')}</div>`:'';
  el.innerHTML=`<figcaption>${esc(title)}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${g}</svg>${leg}`}
 function renderFinTab(){if(!FM)return;finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+k));
- $('fin-mine').value=selected;$('fin-title').textContent=t('A1');$('fin-head').textContent=t('A2');
+ $('fin-mine').value=selected;$('fin-head').textContent=t('A2');
  $('fin-glance-h').textContent=t('A4');finGrid('fin-glance',S,5,7,['B','C','D','E','F','G','H','I'],{head:[5]});
  $('fin-ctl-h').textContent=t('A9');finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],inputs:k=>/^Dashboard!C/.test(k)});
  $('fin-tar-h').textContent=t('A42');finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],inputs:k=>/^Dashboard![C-G](4[4-7])$/.test(k)});
