@@ -6,8 +6,8 @@ can be compared with the dashboard's Site suitability table.
 import json
 import os
 import numpy as np
-from gisio import BUILD_DIR, DATA_DIR as DATA, read_shp
-from input_files import ACTIVE_SHP
+from gisio import BUILD_DIR, DATA_DIR as DATA, read_shp, read_dbf
+from input_files import ACTIVE_SHP, MINES_SHP, MINE_WATER_FIELD
 
 N = np.load(f"{BUILD_DIR}/grid.npz")
 M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
@@ -29,12 +29,17 @@ def cat(x, mapping, unknown=0):
     return s
 
 
-MINE_WATER = 180.0   # dashboard default (Lakh kL per year), the same for every cell
+# Mine water availability (Lakh kL per year): each cell takes its mine's value from the attribute
+# table; where mines overlap, the highest value.
+_, _mrecs = read_dbf(os.path.join(DATA, MINES_SHP[:-4] + ".dbf"))
+water = np.full(n, -np.inf)
+for rec, ids in zip(_mrecs, M["mine_cells"]):
+    water[ids] = np.maximum(water[ids], float(rec[MINE_WATER_FIELD] or 0))
 S = {
     "ghi": num(r["ghi"], lambda x: np.where((x >= 0) & (x <= 7), np.where(x < 3, 1, np.where(x < 4, 2, 3)), 0)),
     "reservoir": num(r["reservoir"], lambda x: np.where(x < 500, 3, np.where(x <= 1000, 2, 1))),
     "rain": num(r["rain"], lambda x: np.where(x < 500, 1, np.where(x <= 1000, 2, 3))),
-    "minewater": np.full(n, 1 if MINE_WATER < 700 else 2 if MINE_WATER <= 1400 else 3),
+    "minewater": np.where(water < 15, 1, np.where(water <= 30, 2, 3)),
     "soil": cat(r["soil"], {5: 1, 6: 3, 16: 1, 18: 3, 20: 3, 24: 1, 29: 3}),
     "pm25": num(r["pm25"], lambda x: np.where(x <= 5, 3, np.where(x <= 15, 2, 1))),
     "slope": num(r["slope"], lambda x: np.where(x <= 10, 3, np.where(x <= 15, 2, 1))),

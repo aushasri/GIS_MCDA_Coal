@@ -8,8 +8,8 @@ and the supplied land-cover legend.
 import json
 from collections import Counter
 import numpy as np
-from gisio import read_shp, path, pack, BUILD_DIR, ROOT
-from input_files import MINES_SHP
+from gisio import read_shp, read_dbf, path, pack, BUILD_DIR, ROOT
+from input_files import MINES_SHP, MINE_WATER_FIELD
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
 
@@ -31,9 +31,12 @@ LULC = {1: "Water", 2: "Trees", 3: "Flooded vegetation", 4: "Crops", 5: "Built a
 LULC_SCORE = {1: 4, 2: 4, 3: 4, 4: 3, 5: 2, 6: 3, 7: 1, 8: 2, 9: 3}
 SOIL = {5: ("Calcisols", 1), 6: ("Cambisols", 3), 11: ("Fluvisols", 0), 16: ("Leptosols", 1),
         18: ("Luvisols", 3), 20: ("Phaeozems", 3), 24: ("Regosols", 1), 29: ("Vertisols", 3)}
-# Order follows the Methods list. Mine water availability has no raster: every cell gets the value
-# set in the dashboard (Results > Assumptions, default 180 Lakh kL per year), scored with editable cut-offs.
-MINE_WATER_DEFAULT = 180.0
+# Order follows the Methods list. Mine water availability has no raster: every cell takes its mine's
+# value (Lakh kilo liters per year) from the mine shapefile's attribute table. Where mine polygons
+# overlap, a cell takes the highest of those mines' values.
+_, _mrecs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
+assert [r["Name"] for r in _mrecs] == M["names"], "mine order differs between step 1 and the attribute table"
+MINE_WATER = [float(r[MINE_WATER_FIELD] or 0) for r in _mrecs]
 crit = [
     dict(key="ghi", label="GHI", unit="kWh/m²/day", type="numeric"),
     dict(key="reservoir", label="Distance to reservoir", unit="m", type="numeric"),
@@ -52,8 +55,10 @@ crit = [
 raw = []
 for c in crit:
     if c["key"] == "minewater":
-        v = np.full(len(R), MINE_WATER_DEFAULT, np.float32)
-        info = dict(file="(dashboard assumption)")
+        v = np.full(len(R), np.nan, np.float32)
+        for cells, w in zip(M["mine_cells"], MINE_WATER):
+            v[cells] = np.fmax(v[cells], w)
+        info = dict(file=MINES_SHP + " (" + MINE_WATER_FIELD + ")")
     else:
         v = N["raw_" + c["key"]].astype(np.float32)
         info = M["info"][c["key"]]
