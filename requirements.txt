@@ -2,3 +2,4 @@ numpy
 Pillow
 tifffile
 matplotlib
+openpyxl

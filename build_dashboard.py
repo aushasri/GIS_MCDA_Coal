@@ -13,6 +13,7 @@ that opens in any web browser.
 import glob
 import os
 import runpy
+import subprocess
 import shutil
 import sys
 import zipfile
@@ -27,6 +28,7 @@ OUT = os.path.join(ROOT, "docs", "index.html")
 OUT_PARAMS = os.path.join(ROOT, "docs", "set-parameters", "index.html")
 OUT_SIDE = os.path.join(ROOT, "docs", "side-panel", "index.html")
 OUT_FIN = os.path.join(ROOT, "docs", "set-parameters-financial", "index.html")
+FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 
 
 def has_mines(folder):
@@ -106,19 +108,29 @@ def main():
     open(OUT_PARAMS, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='parameters';", 1))
     print(f"Dashboard (Set Parameters version) written to {os.path.relpath(OUT_PARAMS, ROOT)}")
 
-    # Fourth version: the Set Parameters version with the financial model.
+    # The financial-model versions also carry the compiled financial-model workbook
+    # (data/NCL_AgriPV_Financial_Model.xlsx) for the Financial Results tab.
     fin_flag = "const FIN=false;"
     if fin_flag not in out:
         sys.exit("dashboard/index.html is missing the FIN flag")
+    fin_js = os.path.join(BUILD, "fin_model_data.js")
+    os.makedirs(BUILD, exist_ok=True)
+    subprocess.run([sys.executable, os.path.join(SCRIPTS, "compile_fin_model.py"), FIN_XLSX, fin_js], check=True)
+    fin_code = (open(fin_js, encoding="utf-8").read() + "\n"
+                + open(os.path.join(ROOT, "dashboard", "fin_model_runtime.js"), encoding="utf-8").read())
+    fin_script = "<script>\n" + fin_code.replace("</", "<\\/") + "\n</script>\n"
+    fin_out = out.replace(marker, fin_script + marker, 1).replace(fin_flag, "const FIN=true;", 1)
+
+    # Fourth version: the Set Parameters version with the financial model.
     os.makedirs(os.path.dirname(OUT_FIN), exist_ok=True)
     open(OUT_FIN, "w", encoding="utf-8").write(
-        out.replace(flag, "const LAYOUT='parameters';", 1).replace(fin_flag, "const FIN=true;", 1))
+        fin_out.replace(flag, "const LAYOUT='parameters';", 1))
     print(f"Dashboard (Set Parameters + financial model) written to {os.path.relpath(OUT_FIN, ROOT)}")
 
     # Third version: criteria weights, assumptions and the financial model at the top of the Results tab.
     os.makedirs(os.path.dirname(OUT_SIDE), exist_ok=True)
     open(OUT_SIDE, "w", encoding="utf-8").write(
-        out.replace(flag, "const LAYOUT='sidepanel';", 1).replace(fin_flag, "const FIN=true;", 1))
+        fin_out.replace(flag, "const LAYOUT='sidepanel';", 1))
     print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
 
 
