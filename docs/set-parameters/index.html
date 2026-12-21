@@ -196,15 +196,15 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.crop-tbl td.why p{margin:0 0 6px}.crop-tbl td.why p:last-child{margin:0}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param{padding-top:2px}.fin-param-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-tech{margin:14px 0 4px}.crop-tbl td.why p{margin:0 0 6px}.crop-tbl td.why p:last-child{margin:0}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param,.param-box.fin-tech{padding-top:2px}.fin-param-h,.fin-tech-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
 .fin-glance tr.fin-all td{border-top:2px solid #1F4E3D}.fin-note{margin:4px 0 0;color:var(--muted)}.fin-sticky.fin-nostick{position:static;box-shadow:none}
-.fin-param .fin-tbl td.fin-inp input,.fin-param .fin-tbl td.fin-inp select{background:#fff;border:1px solid #bdcfc3;border-radius:5px}
+.fin-param .fin-tbl td.fin-inp input,.fin-param .fin-tbl td.fin-inp select,.fin-tech .fin-tbl td.fin-inp input,.fin-tech .fin-tbl td.fin-inp select{background:#fff;border:1px solid #bdcfc3;border-radius:5px}
 .fin-tbl td.fin-res{text-align:center;color:#1F4E3D;font-weight:400;white-space:normal}.fin-res-v{white-space:nowrap}
 /* Set Parameters tab: black text in the financial tables */
-.fin-param .fin-tbl td,.fin-param .fin-tbl td input,.fin-param .fin-tbl td select{color:#000!important}
+.fin-param .fin-tbl td,.fin-param .fin-tbl td input,.fin-param .fin-tbl td select,.fin-tech .fin-tbl td,.fin-tech .fin-tbl td input,.fin-tech .fin-tbl td select{color:#000!important}
 .fin-tbl td.fin-unit{text-align:center;color:var(--muted);white-space:nowrap}
 .fin-tbl th,.fin-tbl td{border:1px solid #d0d7d3;padding:5px 8px;text-align:left;vertical-align:middle}
 .fin-tbl th{vertical-align:middle;line-height:1.25}
@@ -894,8 +894,10 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   /* Assumptions and Criteria Weights in one box, "Technical Assumptions" */
   const [bA,bW]=[...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)')];
   if(bA&&bW){bA.querySelector('.sec h2').textContent='Technical Assumptions';const wh=bW.querySelector('.sec h2');wh.outerHTML='<h3 class="tech-sub">'+wh.innerHTML+'</h3>';
+   /* Size and land settings (share of suitable land used, share cultivated) sit in Technical Assumptions, above Criteria Weights */
+   const tw=document.createElement('div');tw.className='fin-scroll fin-tech';tw.innerHTML='<table class="fin-tbl fin-ctl" id="fin-ctl-t"></table>';tw.addEventListener('change',onEdit);bA.appendChild(tw);
    while(bW.firstChild)bA.appendChild(bW.firstChild);bW.remove()}
-  $('param-body').prepend(box)}
+  $('param-body').append(box)}
  /* With a Financial Results tab, Results is the Technical Results tab */
  const rl=document.querySelector('nav a[href="#suitability"]');if(rl)rl.textContent='Technical Results';
  /* Crops: the model's crop mix is combined with the Commercial Crops table, and Crop data and Water move with it,
@@ -946,7 +948,7 @@ function finUnit(lab,k,def){if(finPct(k))return'%';const f=FM_FMT[k]||'';if(/"x"
 const finCol=n=>n<=26?String.fromCharCode(64+n):'A'+String.fromCharCode(38+n);
 /* Render rows r1..r2 of a sheet. cols: column letters; left: columns aligned left (labels, notes);
    edit: which cells take input; unit: {after:'C',def:'INR crore'} adds a Unit column after that column */
-function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt.result,head=opt.head||[],edit=opt.edit||(()=>false),hide=opt.noHide?[]:FM_HIDE_ROWS[sh]||[],left=new Set([cols[0],...(opt.left||[])]),U=opt.unit,rows=[];
+function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt.result,head=opt.head||[],edit=opt.edit||(()=>false),hide=[...(opt.noHide?[]:FM_HIDE_ROWS[sh]||[]),...(opt.skip||[])],left=new Set([cols[0],...(opt.left||[])]),U=opt.unit,rows=[];
  const dataRows=[];for(let r=r1;r<=r2;r++)if(!head.includes(r))dataRows.push(r);
  const colPct=c=>!U&&dataRows.some(r=>finPct(sh+'!'+c+r)&&typeof FMG(sh+'!'+c+r)==='number');
  const pos=FM_ROW_POS[sh]||{},order=[];for(let r=r1;r<=r2;r++)order.push(r);order.sort((a,b)=>(pos[a]??a)-(pos[b]??b));
@@ -998,7 +1000,9 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  $('fin-glance-h').textContent=t('A4');finGlance();
  const yellow=k=>finEditable(k)&&(FM_STY[k]||[])[0]==='#FFF2CC';
  const inParams=LAYOUT==='parameters';
- finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'C',noFill:inParams});
+ {const o={head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'C',noFill:inParams};
+  if($('fin-ctl-t')){finGrid('fin-ctl-t',S,10,17,['B','C','D','E'],o);finGrid('fin-ctl',S,10,40,['B','C','D','E'],{...o,skip:[11,12,13,14,15,16,17]})}
+  else finGrid('fin-ctl',S,10,40,['B','C','D','E'],o);}
  finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k),noFill:inParams});
  finCrops();
  $('fin-det-h').textContent=t('A66');finGrid('fin-det',S,67,87,['B','C','D','E'],{head:[67],left:['E'],unit:{after:'B',def:'INR crore'}});
