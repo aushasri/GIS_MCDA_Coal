@@ -196,10 +196,11 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;background:var(--card);padding-bottom:6px;box-shadow:0 6px 8px -8px rgba(0,0,0,.25)}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}
 .fin-scroll{overflow-x:auto}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
+.fin-glance tr.fin-all td{border-top:2px solid #1F4E3D}.fin-note{margin:4px 0 0;color:var(--muted)}.fin-sticky.fin-nostick{position:static;box-shadow:none}
 .fin-tbl td.fin-unit{text-align:center;color:var(--muted);white-space:nowrap}
 .fin-tbl th,.fin-tbl td{border:1px solid #d0d7d3;padding:5px 8px;text-align:left;vertical-align:middle}
 .fin-tbl th{vertical-align:middle;line-height:1.25}
@@ -897,6 +898,9 @@ $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop(
    scripts/compile_fin_model.py and recalculated here cell by cell. Each mine's suitable land, the
    selected mine, MW per hectare and FTE job-years per MW come live from the dashboard. */
 let FM=null,finDirty=true;
+/* Dashboard start values that differ from the workbook: size the plant from the selected mine's suitable land and
+   take the tariff from the mine's state (the settings of the workbook's Mine_Results sheet), so picking a mine changes the results */
+const FM_START={'Dashboard!C13':'Full mine','Dashboard!C34':'Auto (state of mine)'};
 const FMG=k=>FM.get(k),FMERR=v=>v&&typeof v==='object'&&'code' in v;
 function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(typeof v==='boolean')return v?'TRUE':'FALSE';if(typeof v==='string')return v;
  f=f||'General';if(f==='General'){const a=Math.abs(v);return String(a!==0&&(a<1e-4||a>=1e11)?v.toPrecision(6):+v.toPrecision(10))}
@@ -913,13 +917,13 @@ function finSync(){if(!FM||!results||!union)return;
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
  FM.set('Dashboard!C12',selected<0?FM_ALL:D.mines[selected].name);FM.set('Dashboard!C16',dens());FM.set('Inputs!B14',jobsPMW());
  finDirty=true;if(!$('view-financial').hidden)renderFinTab()}
-function setupFinancialTab(){FM=makeModel(FM_VALS,FM_FNS);
+function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  const res=document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('afterend','\n <a href="#financial">Financial Results</a>');VIEWS.push('financial');
  const sec=document.createElement('section');sec.id='view-financial';sec.hidden=true;$('view-suitability').after(sec);
  sec.innerHTML=`<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="fin-mine" class="title-sel" aria-label="Mine"></select></h2><button id="fin-reset">Reset financial model</button></div>
-  <p class="fin-sub-title" id="fin-head"></p>
-  <div class="fin-sticky"><div class="fin-bar" id="fin-glance-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-glance"></table></div></div>
-  <div class="fin-charts"><figure id="fin-ch1"></figure><figure id="fin-ch2"></figure><figure id="fin-ch3"></figure><figure id="fin-ch4"></figure></div></div>
+  <p class="fin-sub-title" id="fin-head"></p></div>
+  <div class="panel fin-sticky"><div class="fin-bar fin-bar0" id="fin-glance-h"></div><div class="fin-scroll"><table class="fin-tbl fin-glance" id="fin-glance"></table></div></div>
+  <div class="panel"><p class="small fin-note fin-note0" id="fin-glance-note"></p><div class="fin-charts"><figure id="fin-ch1"></figure><figure id="fin-ch2"></figure><figure id="fin-ch3"></figure><figure id="fin-ch4"></figure></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-ctl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-ctl" id="fin-ctl"></table></div>
    <div class="fin-bar" id="fin-tar-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-tar"></table></div>
    <div class="fin-bar" id="fin-crop-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-crop"></table></div></div>
@@ -979,10 +983,27 @@ function finSvg(id,title,cats,series,kind){const W=520,H=250,L=58,Rt=10,T=12,B=k
  const leg=series.length>1?`<div class="fin-leg">${series.map((s,j)=>`<span><i style="background:${col[j]}"></i>${esc(s.name)}</span>`).join('')}</div>`:'';
  el.innerHTML=`<figcaption>${esc(title)}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${g}</svg>${leg}`}
 let finBusy=false;
+/* Results at a glance, combined with the workbook's Mine_Results table: one row per mine (each mine's own suitable land,
+   recalculated live) and the 11-mine total; with one mine picked, only that mine. */
+function finGlance(){const sites=selected<0?[...D.mines.map(m=>m.name),FM_ALL]:[D.mines[selected].name],cur=FM.raw('Dashboard!C12'),G=k=>FMG(k);
+ const hurdle=+G('Dashboard!C26')||0,num=(v,f)=>typeof v==='number'?fmtX(v,f):fmtX(v);
+ const rows=sites.map(n=>{FM.set('Dashboard!C12',n);return{n,land:G('Site_NCL!B21'),mw:G('Inputs!B5'),inv:G('Dashboard!C6'),el:G('Dashboard!H6'),
+  m:[6,7].map(r=>({p5:G('Dashboard!G'+r),irr:G('Dashboard!D'+r),npv:G('Dashboard!E'+r),pay:G('Dashboard!F'+r)}))}});
+ FM.set('Dashboard!C12',cur);
+ const self=+G('Dashboard!C28')||0,h1=`Model 1: ${fmtX(self*100,'0')}% self-use, ${fmtX(100-self*100,'0')}% sold to grid`,h2=String(FMG('Mine_Results!I4'));
+ const H='background:#1F4E3D;color:#fff;font-weight:700;text-align:center',V='background:#E2EFDA;color:#006100;font-weight:700;text-align:center';
+ const irr=v=>typeof v==='number'?`<td style="${V};color:${v>=hurdle?'#006100':'#C00000'}">${fmtX(v*100,'0.0')}</td>`:`<td style="${V}">${esc(fmtX(v))}</td>`;
+ const sub=['5-yr net profit (INR crore)','IRR (25 yrs) (%)','NPV (INR crore)','Payback (years)'];
+ $('fin-glance').innerHTML=`<tr><th rowspan="2" style="${H}">Mine</th><th rowspan="2" style="${H}">Suitable land (ha)</th><th rowspan="2" style="${H}">Solar capacity (MWp)</th><th rowspan="2" style="${H}">Investment needed (INR crore)</th><th rowspan="2" style="${H}">Electricity, Year 1 (crore units)</th><th colspan="4" style="${H}">${esc(h1)}</th><th colspan="4" style="${H}">${esc(h2)}</th></tr>
+  <tr>${[0,1].map(()=>sub.map(x=>`<th style="${H}">${x}</th>`).join('')).join('')}</tr>`+
+  rows.map(r=>`<tr${r.n===FM_ALL?' class="fin-all"':''}><td style="font-weight:700;text-align:left">${esc(r.n)}</td>${[[r.land,'#,##0.00'],[r.mw,'#,##0.0'],[r.inv,'#,##0'],[r.el,'#,##0.00']].map(([v,f])=>`<td style="${V}">${esc(num(v,f))}</td>`).join('')}
+   ${r.m.map(m=>`<td style="${V}">${esc(num(m.p5,'#,##0;\\(#,##0\\)'))}</td>${irr(m.irr)}<td style="${V}">${esc(num(m.npv,'#,##0;\\(#,##0\\)'))}</td><td style="${V}">${esc(num(m.pay,'0'))}</td>`).join('')}</tr>`).join('');
+ $('fin-glance').closest('.fin-sticky').classList.toggle('fin-nostick',rows.length>2);
+ $('fin-glance-note').innerHTML=[19,20,21,22].map(r=>esc(fmtX(FMG('Mine_Results!A'+r)))).filter(Boolean).map(x=>`<span>${x}</span>`).join(' ');}
 function renderFinTab(){if(!FM||finBusy)return;finBusy=true;try{renderFinTab0()}finally{finBusy=false}}
 function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+k));
  $('fin-mine').value=selected;$('fin-head').textContent=t('A2');
- $('fin-glance-h').textContent=t('A4');finGrid('fin-glance',S,5,7,['B','C','D','E','F','G','H','I'],{head:[5],left:['I']});
+ $('fin-glance-h').textContent=t('A4');finGlance();
  const yellow=k=>finEditable(k)&&(FM_STY[k]||[])[0]==='#FFF2CC';
  $('fin-ctl-h').textContent=t('A9');finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'}});
  $('fin-tar-h').textContent=t('A42');finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k)});
