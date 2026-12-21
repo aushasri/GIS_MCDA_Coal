@@ -873,7 +873,6 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   <div class="panel"><p class="small fin-note fin-note0" id="fin-glance-note"></p><div class="fin-charts"><figure id="fin-ch1"></figure><figure id="fin-ch2"></figure><figure id="fin-ch3"></figure><figure id="fin-ch4"></figure></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-ctl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-ctl" id="fin-ctl"></table></div>
    <div class="fin-bar" id="fin-tar-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-tar"></table></div>
-   <div class="fin-scroll fin-gap"><table class="fin-tbl fin-sc" id="fin-sc"></table></div>
    <div class="fin-bar" id="fin-crop-h"></div><div class="fin-scroll"><table class="fin-tbl" id="fin-crop"></table></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-det-h"></div><div class="fin-scroll"><table class="fin-tbl fin-det" id="fin-det"></table></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-pl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-pl" id="fin-pl"></table></div></div>
@@ -890,7 +889,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  $('fin-ctl-h').outerHTML='<div class="sec fin-param-h" style="margin-top:0"><h2>Financial Assumptions</h2></div>';$('fin-tar-h').remove();$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
  /* Set Parameters version: the model's controls and tariff table (its inputs) go on the Set Parameters tab */
  if(LAYOUT==='parameters'&&$('param-body')){const box=document.createElement('div');box.className='param-box fin-param';box.addEventListener('change',onEdit);$('param-body').appendChild(box);
-  ['fin-ctl','fin-tar','fin-sc'].forEach(id=>box.appendChild($(id).closest('.fin-scroll')));$('fin-crop-h').classList.add('fin-bar0');$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
+  ['fin-ctl','fin-tar'].forEach(id=>box.appendChild($(id).closest('.fin-scroll')));$('fin-crop-h').classList.add('fin-bar0');$('fin-tar').closest('.fin-scroll').classList.add('fin-gap');
   box.insertAdjacentHTML('afterbegin','<div class="sec fin-param-h"><h2>Financial Assumptions</h2></div>');const oh=document.querySelector('#view-financial .fin-param-h');if(oh)oh.remove();
   /* Assumptions and Criteria Weights in one box, "Technical Assumptions" */
   const [bA,bW]=[...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)')];
@@ -1001,7 +1000,6 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  const inParams=LAYOUT==='parameters';
  finGrid('fin-ctl',S,10,40,['B','C','D','E'],{head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'C',noFill:inParams});
  finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k),noFill:inParams});
- finGrid('fin-sc','Inputs',124,130,['A','B','C','D','E'],{head:[124],edit:k=>/^Inputs![BCD]/.test(k),noHide:true,noFill:LAYOUT==='parameters'});$('fin-sc').insertAdjacentHTML('afterbegin',`<tr class="fin-sub"><td colspan="5" style="text-align:left;font-weight:700">${esc(fmtX(FMG('Inputs!A123')).replace(/^\d+\.\s*/,''))}</td></tr>`);
  finCrops();
  $('fin-det-h').textContent=t('A66');finGrid('fin-det',S,67,87,['B','C','D','E'],{head:[67],left:['E'],unit:{after:'B',def:'INR crore'}});
  $('fin-pl-h').textContent=t('A89');finGrid('fin-pl',S,90,120,['B','C','D','E','F','G','H'],{head:[90,106]});
