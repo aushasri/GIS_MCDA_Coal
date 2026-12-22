@@ -11,12 +11,12 @@ UTM_ZONE = 44
 
 # Mine boundaries: polygon shapefile with a "Name" field (one polygon per mine) and each
 # mine's mine water availability (Lakh kilo liters per year) in MINE_WATER_FIELD
-MINES_SHP = "Mine_Boundaries_UTM_44N_Water.shp"
+MINES_SHP = "Mines_Final_UTM.shp"
 MINE_WATER_FIELD = "Water_LKL_"
 
 # Active mining polygons (exclusionary: cells whose centre is inside are scored Unsuitable).
 # Duplicated or overlapping polygons are counted once.
-ACTIVE_SHP = "ActiveMiningShapefile.shp"
+ACTIVE_SHP = "ActiveMining12_22.shp"
 
 # The criterion rasters (GeoTIFF, WGS 1984 UTM Zone 44N, 30 m cells).
 # Mine water availability has no raster: each cell takes its mine's value from MINE_WATER_FIELD.
@@ -27,7 +27,7 @@ RASTERS = {
     "soil": "WorldSoilGroup_Proj_Resample.tif",
     "pm25": "GWRPM25_Resample_4.tif",
     "slope": "Slope_Resample2.tif",
-    "aspect": "Aspect_Resample_5.tif",
+    "aspect": "Aspect_Nearest.tif",
     "lulc": "LULC_12_22.tif",
     "substation": "Distanc_Poly4_5.tif",
     "wind": "IND_windspeed__Proj_Resample_2.tif",
