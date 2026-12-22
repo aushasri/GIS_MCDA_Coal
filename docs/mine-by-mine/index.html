@@ -416,7 +416,14 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #m-tabs button.mt-2 i{background:var(--sun)}#m-tabs button.mt-3 i{background:var(--m2)}
 #story #m-tabs button:hover{border-color:var(--ink3)}
 @media (max-width:860px){#story #m-tabs button{font-size:15px;padding:7px 12px 7px 10px;gap:7px}#m-tabs button i{width:9px;height:9px}}
-
+/* version with the criteria weights beside the map: title on top, then map and weights, then the results bar */
+.mhead.mapw{grid-template-columns:minmax(0,1fr) 380px;gap:16px 28px;padding:6px 0 18px}
+.mapw .mhead-l{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 22px}
+.mapw .crumb{display:none}.mapw .mhead-l p{margin:0}.mapw .mhead-l .seg{margin-left:auto}
+.mapw .mhead-r,.mapw .adj{height:clamp(400px,calc(100vh - 340px),620px);min-height:0}
+.mapw .adj{position:static;max-height:none}
+@media (max-width:1100px){.mhead.mapw{grid-template-columns:minmax(0,1fr) 320px}}
+@media (max-width:860px){.mhead.mapw{grid-template-columns:minmax(0,1fr)}.mapw .mhead-r,.mapw #map-mine{height:320px!important}.mapw .adj{height:340px}.mapw .mhead-l .seg{margin-left:0}}
 </style>
 </head>
 <body>
@@ -1520,6 +1527,14 @@ const TABS=[['fin','Finance results'],['jobs','Jobs created'],['crops','Crops'],
 const H=(m,tab)=>'#/mine/'+(m<0?'all':m)+'/'+(tab||S.tab);
 const chev='<i class="chev"><\/i>';
 const mineOpts=()=>`<option value="-1">All 11 mines<\/option>`+D.mines.map((m,i)=>`<option value="${i}">${E(m.name)}<\/option>`).join('');
+/* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
+const MAP_WEIGHTS=false; // build_dashboard.py sets this to true for the version with the weights beside the map
+function landInputs(){
+  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="0.1" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="10" step="0.25" data-wr="${j}" aria-label="${E(c.label)}, importance"><\/div>`).join('');
+  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Drag a criterion to make it matter more or less, or type its share. Shares always add up to 100%.<\/p>${W}
+    <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
+    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}${lchk('use-width','Leave out parcels narrower than a minimum')}${lfld('min-width','Narrowest parcel kept',{unit:'m',nstep:30,min:0,max:600,step:30})}
+    <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
 function shell(){story.innerHTML=`<div class="wrap">
  <header class="top"><a class="brand" href="#/"><i><\/i>Agri-PV on NCL mine land<\/a>
   <nav class="nav" aria-label="Pages"><a href="#/mine/all/fin" data-p="mine">Mine by mine<\/a><a href="#/compare" data-p="compare">Compare mines<\/a><a href="#/method" data-p="method">Method and assumptions<\/a><\/nav><\/header>
@@ -1542,10 +1557,10 @@ function shell(){story.innerHTML=`<div class="wrap">
    <a class="door d3" href="#/method"><b>Method and assumptions<\/b><span>How the land was scored, and every number behind the results, open to change.<\/span><\/a>
   <\/section>
  <\/main>
- <section id="mhead" class="mhead" hidden>
+ <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><select id="mine-title" class="title-sel" aria-label="Mine">${mineOpts()}<\/select><p id="m-lede"><\/p>
    <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part is sold to the grid<\/button><\/span><\/div>
-  <div class="mhead-r"><div id="map-mine"><\/div><\/div>
+  <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
  <\/section>
  <div id="bar-sent"><\/div>
  <div id="bar" class="bar" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><div class="bar-2" id="bar-2"><\/div><\/div>
@@ -1557,7 +1572,6 @@ function buildMine(){
   const tab=(id,ans,adj)=>`<section class="tabp" id="t-${id}" hidden><div class="ch-h"><h2 id="h-${id}"><\/h2><p id="p-${id}"><\/p><\/div>${body(ans,adj)}<\/section>`;
   const acc=(id,ans,adj)=>`<details class="acc" id="acc-${id}"><summary><span class="acc-t" id="h-${id}"><\/span><span class="acc-s" id="p-${id}"><\/span>${chev}<\/summary><div class="acc-b">${body(ans,adj)}<\/div><\/details>`;
   const o=id=>`<div id="o-${id}" class="og"><\/div>`;
-  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="0.1" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="10" step="0.25" data-wr="${j}" aria-label="${E(c.label)}, importance"><\/div>`).join('');
   const model=`<div class="f"><span class="f-l">Who uses the electricity<\/span><span class="f-c"><span class="seg" data-model role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all<\/button><button type="button" data-m="1">Part sold<\/button><\/span><\/span><\/div>`;
   q('#pg-mine').innerHTML=
   tab('fin',o('fin'),
@@ -1578,10 +1592,7 @@ ${PER_MINE?`    <h4>Staff kept at each mine<\/h4>${fld('Labour!B31',{label:'Site
     ${more('All water assumptions',inputRows(100,106))}${more('All crop assumptions',inputRows(108,114))}`)
   +`<section class="tabp" id="t-others" hidden><div class="ch-h"><h2>The details behind the answer<\/h2><p>Land, power, building cost, who uses the electricity, and which numbers matter most. Open a heading to see it and change its numbers.<\/p><\/div>`
   +acc('land',`<div class="mapcard mirror"><canvas id="map2" aria-label="Map of suitable and unsuitable land"><\/canvas><\/div>`+o('land'),
-   `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Drag a criterion to make it matter more or less, or type its share. Shares always add up to 100%.<\/p>${W}
-    <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
-    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}${lchk('use-width','Leave out parcels narrower than a minimum')}${lfld('min-width','Narrowest parcel kept',{unit:'m',nstep:30,min:0,max:600,step:30})}
-    <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`)
+   MAP_WEIGHTS?'':landInputs())
   +acc('solar',o('solar'),
    `<h3>Size of the plant<\/h3>${fld(DB+'C13',{label:'How to set the size',names:['Type a size','Use the suitable land']})}
     ${fld(DB+'C15',{label:'Share of the suitable land used',min:10,max:100,step:1,when:'full'})}${fld(DB+'C14',{label:'Capacity',unit:'MW',when:'type',hint:' ',min:1,max:2190,step:1})}
@@ -1812,7 +1823,7 @@ function hover(e){const card=S.hov;if(e.pointerType==='touch'||!card)return;cons
   if(S.hovK!==k||S.hovV!==S.ver){const m=allMines().find(x=>x.i===k);S.hovK=k;S.hovV=S.ver;card.innerHTML=`<b>${E(m.name)}<\/b><span>${E(String(m.state||''))}<\/span><dl><dt>Suitable land<\/dt><dd>${N(m.suit)} ha<\/dd><dt>Solar that fits<\/dt><dd>${N(m.mw)} MW<\/dd><dt>To build<\/dt><dd>${crT(m.inv)}<\/dd><dt>Return a year<\/dt><dd>${P(m.irr)}<\/dd><\/dl>${k===selected?'':'<em>Click to open<\/em>'}`}
   card.hidden=false;const x=e.clientX-r.left,y=e.clientY-r.top,w=card.offsetWidth,hh=card.offsetHeight;card.style.left=Math.max(6,Math.min(r.width-w-6,x+14))+'px';card.style.top=Math.max(6,Math.min(r.height-hh-6,y+14))+'px'}
 function render(){if(!S.ready)return;const p=S.page;clampCap();if(p==='home')return;renderBar();
-  if(p==='mine'){renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar'))}
+  if(p==='mine'){renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar'));if(MAP_WEIGHTS)sync(q('#mhead'))}
 function route(){if(!S.ready)return;const h=location.hash.replace(/^#\/?/,'').split('/'),was=S.page;let page=['compare','method','mine'].includes(h[0])?h[0]:'home',m=selected;
   if(page==='mine'){m=h[1]!=null&&h[1]!=='all'&&+h[1]>=0&&+h[1]<D.mines.length?+h[1]:-1;S.tab=TABS.some(t=>t[0]===h[2])?h[2]:'fin'}
   if(page==='home')m=-1;

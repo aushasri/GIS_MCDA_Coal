@@ -416,6 +416,13 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #m-tabs button.mt-2 i{background:var(--sun)}#m-tabs button.mt-3 i{background:var(--m2)}
 #story #m-tabs button:hover{border-color:var(--ink3)}
 @media (max-width:860px){#story #m-tabs button{font-size:15px;padding:7px 12px 7px 10px;gap:7px}#m-tabs button i{width:9px;height:9px}}
-
+/* version with the criteria weights beside the map: title on top, then map and weights, then the results bar */
+.mhead.mapw{grid-template-columns:minmax(0,1fr) 380px;gap:16px 28px;padding:6px 0 18px}
+.mapw .mhead-l{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 22px}
+.mapw .crumb{display:none}.mapw .mhead-l p{margin:0}.mapw .mhead-l .seg{margin-left:auto}
+.mapw .mhead-r,.mapw .adj{height:clamp(400px,calc(100vh - 340px),620px);min-height:0}
+.mapw .adj{position:static;max-height:none}
+@media (max-width:1100px){.mhead.mapw{grid-template-columns:minmax(0,1fr) 320px}}
+@media (max-width:860px){.mhead.mapw{grid-template-columns:minmax(0,1fr)}.mapw .mhead-r,.mapw #map-mine{height:320px!important}.mapw .adj{height:340px}.mapw .mhead-l .seg{margin-left:0}}
 </style>
 </head>
