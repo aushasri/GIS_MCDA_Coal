@@ -3,10 +3,13 @@
 Only numpy, Pillow, tifffile and matplotlib are needed (no GDAL). Pillow decodes the
 LZW-compressed TIFFs; tifffile reads the georeferencing tags.
 """
-import os, struct, zlib, base64
+import os, re, struct, zlib, base64
 import numpy as np
 import tifffile
 from PIL import Image
+
+from input_files import UTM_ZONE
+from proj import utm_fwd, utm_inv
 
 HERE = os.path.dirname(os.path.abspath(__file__))      # scripts/
 ROOT = os.path.dirname(HERE)                            # repository root
@@ -46,8 +49,23 @@ def read_dbf(fn):
     return fields, recs
 
 
+def shp_zone(fn):
+    """UTM zone of a shapefile, from the central meridian in its .prj file."""
+    prj = open(os.path.splitext(fn)[0] + ".prj", encoding="utf-8").read()
+    m = re.search(r'Central_Meridian",\s*(-?[\d.]+)', prj, re.I)
+    assert "UTM" in prj.upper() and "1984" in prj and m, f"{fn}: expected a WGS 1984 UTM projection"
+    return int(round((float(m.group(1)) + 183) / 6))
+
+
 def read_shp(fn):
-    """Read polygon shapes; returns a list of features, each a list of rings (N x 2 arrays)."""
+    """Read polygon shapes in the analysis zone; returns a list of features, each a list of rings (N x 2 arrays)."""
+    shapes, zone = _read_shp(fn), shp_zone(fn)
+    if zone == UTM_ZONE:
+        return shapes
+    return [[np.column_stack(utm_fwd(*utm_inv(r[:, 0], r[:, 1], zone))) for r in s] for s in shapes]
+
+
+def _read_shp(fn):
     b = open(fn, "rb").read()
     p, shapes = 100, []
     while p < len(b):
