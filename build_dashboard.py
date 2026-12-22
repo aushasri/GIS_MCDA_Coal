@@ -36,6 +36,17 @@ FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
 
+# Method text that differs in the version with the NCL 2024 land use as a 12th criterion
+LAND_USE_TEXT = [
+    ("This study combines 11 different spatial criteria", "This study combines 12 different spatial criteria"),
+    ("land use / land cover, average wind speed", "land use / land cover, NCL 2024 land use, average wind speed"),
+    ("<p>11 criteria were selected", "<p>12 criteria were selected"),
+    ("aims to weigh the 11 criteria", "aims to weigh the 12 criteria"),
+    ('<ol class="crit-list" start="6">', '<ol class="crit-list" start="6"><li><b>NCL 2024 Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>'),
+    ("  <p>LULC is used as exclusionary criteria,", "  <p>NCL 2024 land use is used as exclusionary criteria, where forest, water, mining areas, settlements and waste land are scored as unsuitable. Land without a 2024 plate, mainly Nigahi Expansion, scores 2.</p>\n  <p>LULC is used as exclusionary criteria,"),
+]
+
+
 def has_mines(folder):
     return os.path.isfile(os.path.join(folder, MINES_SHP))
 
@@ -153,7 +164,7 @@ def main():
     # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
-    # the fourth adds the 2024 land-use plates to that one as a map layer.
+    # the fourth adds the NCL 2024 land-use plates to that one, as a map layer and as a 12th criterion.
     page = os.path.join(ROOT, "dashboard", "mine-by-mine")
     head = open(os.path.join(page, "head.html"), encoding="utf-8").read()
     story = open(os.path.join(page, "page.js"), encoding="utf-8").read()
@@ -166,12 +177,18 @@ def main():
     runpy.run_path(os.path.join(SCRIPTS, "land_use_plates.py"), run_name="__main__")
     plates = ('<script id="plates" type="application/json">'
               + open(os.path.join(BUILD, "land_use_plates.json"), encoding="utf-8").read() + "</script>\n")
-    for target, model, script, name in (
-            (OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
-            (OUT_MINE_HTML, html_model, story, "HTML model"),
-            (OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
-            (OUT_MINE_LAND, plates + html_model, story_w, "weights version with 2024 land use")):
-        engine = out.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
+    data_land = open(os.path.join(BUILD, "data_landuse.json"), encoding="utf-8").read().replace("</", "<\\/")
+    out_land = html.replace(marker, '<script id="data" type="application/json">' + data_land + "</script>\n" + marker, 1)
+    for old, new in LAND_USE_TEXT:
+        if out_land.count(old) != 1:
+            sys.exit(f"Text to change for the land-use version not found once: {old}")
+        out_land = out_land.replace(old, new)
+    for base, target, model, script, name in (
+            (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
+            (out, OUT_MINE_HTML, html_model, story, "HTML model"),
+            (out, OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
+            (out_land, OUT_MINE_LAND, plates + html_model, story_w, "weights version with NCL 2024 land use")):
+        engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
         open(target, "w", encoding="utf-8").write(

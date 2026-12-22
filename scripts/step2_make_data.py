@@ -12,6 +12,7 @@ from gisio import read_shp, read_dbf, path, pack, BUILD_DIR, ROOT
 from input_files import MINES_SHP, MINE_WATER_FIELD, UTM_ZONE
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
+from labels_land_use import CLASSES as LAND_USE
 
 N = np.load(f"{BUILD_DIR}/grid.npz")
 M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
@@ -123,3 +124,14 @@ D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="data/",
 out = f"{ROOT}/dashboard/data.json"
 open(out, "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
 print("wrote", out)
+
+# ---- the land-use version: the same data plus the NCL 2024 land use as a 12th criterion, next to LULC ----
+v = N["raw_landuse2024"].astype(np.float32)
+cnt = Counter(v.astype(int).tolist())
+c = dict(key="landuse2024", label="NCL 2024 land use", unit="", type="category", excl=True,   # excl: 4 = unsuitable
+         file=M["info"]["landuse2024"]["file"], info=M["info"]["landuse2024"], defaultWeight=10, missingCells=0,
+         min=float(v.min()), max=float(v.max()),
+         categories=[dict(code=k, name=LAND_USE[k][0], score=LAND_USE[k][1], cells=cnt[k]) for k in sorted(cnt)])
+at = [x["key"] for x in crit].index("lulc") + 1
+D["criteria"], D["raw"] = crit[:at] + [c] + crit[at:], raw[:at] + [pack(v)] + raw[at:]
+open(f"{BUILD_DIR}/data_landuse.json", "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
