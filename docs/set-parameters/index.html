@@ -954,8 +954,8 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  {const fl=document.querySelector('nav a[href="#financial"]');fl.insertAdjacentHTML('afterend','\n <a href="#socio">Socioeconomic Results</a>');VIEWS.push('socio');
   const sc=document.createElement('section');sc.id='view-socio';sc.hidden=true;$('view-financial').after(sc);
   sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div></div>';
-  const jp=$('jb-ag').closest('.panel');jp.style.marginTop='16px';sc.appendChild(jp);
-  sc.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:16px"><div class="sec" style="margin-top:0"><h2 id="fin-lab-h"></h2></div><p class="fin-note0" id="fin-lab-n"></p><div class="fin-scroll" style="margin-top:10px"><table class="fin-tbl" id="fin-lab"></table></div></div>');
+  const jp=$('jb-ag').closest('.panel');jp.style.marginTop='16px';sc.appendChild(jp);setTimeout(()=>{$('lab-yr').onclick=e=>{const b=e.target.closest('button');if(!b)return;finLabYr=+b.dataset.y;$('lab-yr').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderFinTab()}},0);
+  sc.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:16px"><div class="sec" style="margin-top:0"><h2 id="fin-lab-h"></h2></div><div class="crop-views" id="lab-yr"><button type="button" class="on" data-y="1">Year 1</button><button type="button" data-y="2">Year 2</button><button type="button" data-y="3">Year 3</button></div><p class="fin-note0" id="fin-lab-n"></p><div class="fin-scroll" style="margin-top:10px"><table class="fin-tbl" id="fin-lab"></table></div></div>');
   const sm=$('soc-mine');sm.innerHTML=$('mine-sel').innerHTML;sm.value=selected;sm.onchange=e=>selectMine(+e.target.value);}
  /* Crops: the model's crop mix is combined with the Commercial Crops table, and Crop data and Water move with it,
     to one place on the Techno-economic Results tab right below the maps */
@@ -973,7 +973,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   st.className='fin-step6';st.innerHTML='<h3>Step 6: Financial Modeling</h3><p>Six crops have been tested on NCL mine areas: pigeon pea, pearl millet, green gram, black gram, Dinanath grass and stylo. Their yields were measured on raw, unirrigated materials, so the model uses them in full from Year 1. Turmeric and lemongrass have not been tested yet, so their yields come from open fields.</p><p>Reclaimed soil needs two to three seasons to build fertility, so the model lowers sales of the untested crops in the first years: Year 1 sales are 70% and Year 2 sales are 85% of sales at full yield, and from Year 3 they get full yield. These percentages can be changed in the inputs below (Year-1 and Year-2 yield for crops not yet tested on NCL spoil).</p>';st.appendChild(d);ref.before(st);pn.remove();st.addEventListener('change',onEdit);}
  addEventListener('hashchange',()=>{if(['#financial','#parameters','#suitability','#methods','#socio'].includes(location.hash)&&finDirty)renderFinTab()});}
 /* Commercial Crops table from the financial model: one row per crop (Dashboard crop mix rows 53-60, Crops sheet rows 12-19) */
-let finCropView='plan',finSalesYr='N';
+let finLabYr=1,finCropView='plan',finSalesYr='N';
 function finCrops(){if(!FM||!$('crop-tbl'))return;const inp=(k,pct)=>{const raw=FM.raw(k);if(!finEditable(k)||(!/^(Dashboard!|Crops![IL]\d)/.test(k)&&(FM_STY[k]||[])[0]!=='#FFF2CC'))return esc(finShow(k)); // yield and price editable for every crop
   const dv=FM_DV[k];if(dv)return`<select class="num-in" data-k="${k}">${dv.map(o=>`<option${String(raw)===o?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
   const v=pct?+(raw*100).toPrecision(10):raw;return`<input type="number" class="num-in" data-k="${k}"${pct?' data-pct="1"':''} step="any" value="${v}">`};
@@ -1086,7 +1086,12 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  
 if($('fin-cc')){$('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc','Crops',27,39,['A','B','C','D','E','G','H','F','I','J','K','L','M','Q'],{head:[27],left:['Q'],edit:yellow});}
  
- if($('fin-lab')){$('fin-lab-h').textContent=fmtX(FMG('Labour!A1'));$('fin-lab-n').textContent=fmtX(FMG('Labour!A2'));finGrid('fin-lab','Labour',4,19,['A','B','C','D','E'],{head:[4],left:['E']});}
+ /* Labour table for Year 1, 2 or 3: staff numbers, person-days and jobs stay the same; rates and wage costs rise with wage escalation (Inputs B91), as on the Opex sheet */
+ if($('fin-lab')){const y=finLabYr,esc=+FMG('Inputs!B91')||0,f=(1+esc)**(y-1);
+  $('fin-lab-h').textContent=fmtX(FMG('Labour!A1')).replace(/Year-1 prices/,'Year-'+y+' prices');
+  $('fin-lab-n').textContent=fmtX(FMG('Labour!A2'))+(y>1?' Staff numbers and jobs stay the same; wages rise '+fmt(esc*100,0)+'% a year (wage escalation), so rates and costs are '+fmt((f-1)*100,1)+'% above Year 1.':'');
+  const g=FM.get;FM.get=function(k){const v=g.call(FM,k);return f!==1&&typeof v==='number'&&/^Labour![CD]\d+$/.test(k)?v*f:v};
+  try{finGrid('fin-lab','Labour',4,19,['A','B','C','D','E'],{head:[4],left:['E']})}finally{FM.get=g}}
  {const o={left:['C','D'],plainHead:true,edit:k=>/^Inputs!B/.test(k),ret:true},cols=['A','B','C','G','D'];
   /* Section 12 (scenario multipliers) keeps its own columns: Driver, Base, Conservative, Optimistic, Active value */
   $('fin-in').innerHTML=finGrid(0,'Inputs',3,122,cols,{...o,head:[3]})+finGrid(0,'Inputs',123,130,['A','B','C','D','E'],{ret:true,head:[124],edit:k=>/^Inputs![BCD]/.test(k),noHide:true})+finGrid(0,'Inputs',131,135,cols,o);}
