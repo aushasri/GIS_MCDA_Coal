@@ -1293,7 +1293,7 @@ function minFontWatch(){['introduction','methods','parameters','suitability','fi
  new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType===1)minFont(n)});if(m.target.nodeType===1)stackAll(m.target)}}).observe(s,{childList:true,subtree:true})})}
 async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
- D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc');exclJ=D.criteria.map((c,j)=>c.key==='lulc'||c.excl?j:-1).filter(j=>j>=0);
+ D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc'||c.excl);exclJ=D.criteria.map((c,j)=>c.key==='lulc'||c.excl?j:-1).filter(j=>j>=0);
  [rows,cols]=await Promise.all([unpack(D.rows,Uint16Array),unpack(D.cols,Uint16Array)]);
  raw=await Promise.all(D.raw.map(v=>unpack(v,Float32Array)));active=D.active?await unpack(D.active,Uint8Array):null;
  mineIds=await Promise.all(D.mines.map(async m=>{const v=await unpack(m.indices,Int32Array);for(let i=1;i<v.length;i++)v[i]+=v[i-1];return v}));

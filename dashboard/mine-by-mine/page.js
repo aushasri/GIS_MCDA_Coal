@@ -439,21 +439,19 @@ function events(){
 /* ---------- 2024 land-use plates (only in the version that carries them) ---------- */
 const PLATE_KEY=[['Dense forest','34653d'],['Open forest','2d963e'],['Scrubs','74bf3d'],['Social forestry','6e7c3f'],['Plantation on backfill','9aad6b'],['Plantation on OB dump','9bca4a'],['Crop land','e4db25'],['Fallow land','d9fe92'],['Wasteland','a48a6c'],['Active mining','5b666c'],['Barren OB dump','ac9fa8'],['Barren backfill','7a745e'],['Coal dump','41322a'],['Advance quarry site','e1e1e1'],['Water-filled quarry','328fcd'],['Urban settlement','bd5c8a'],['Rural settlement','d93b40'],['Industrial settlement','e47b77'],['River or pond','3233fe']];
 function platesLayer(mapEl){const src=$('plates');if(!src)return;
-  const P=JSON.parse(src.textContent),sl=q('#layer-sel',mapEl),on=()=>sl.value==='plates';let mix=0;
+  const P=JSON.parse(src.textContent),sl=q('#layer-sel',mapEl),on=()=>['final','onlyS','onlyU'].includes(sl.value);let mix=.7;
   P.forEach(p=>{p.img=new Image();p.img.onload=()=>draw();p.img.src=p.src});
-  sl.options[0].insertAdjacentHTML('afterend','<option value="plates">2024 land use (NCL plates)<\/option>');
-  const box=document.createElement('label');box.className='mixer';box.innerHTML='Land use <input type="range" id="plate-mix" min="0" max="100" value="0" aria-label="Fade from land use to suitability"> Suitability';q('.mapopts',mapEl).prepend(box);
-  q('input',box).addEventListener('input',e=>{e.stopPropagation();mix=+e.target.value/100;draw()});
-  const p0=paint,l0=legend;
-  legend=function(){box.hidden=!on();mapEl.classList.toggle('plates-on',on());if(!on())return l0();
-    const sw=(c,t)=>`<span><span class="sw" style="background:${c}"><\/span>${t}<\/span>`;$('legend').innerHTML=PLATE_KEY.map(([n,c])=>sw('#'+c,n)).join('')+sw('#d6dcd6','No plate')};
-  paint=function(){if(!on())return p0();sl.value='final';try{p0()}finally{sl.value='plates'}legend()};
-  mapOverlay=function(c){if(!on()||mix>=1)return;const v=view,path=m=>{c.beginPath();for(const r of m.drings){r.forEach(([x,y],k)=>{const X=v.tx+x*v.s,Y=v.ty+y*v.s;k?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()}};
-    c.save();const lay=(i,a)=>{const m=D.mines[i],p=P.find(p=>p.mine===i);c.globalAlpha=(1-mix)*a;if(!p||!p.img.complete){c.fillStyle='#d6dcd6';path(m);c.fill();return}
-      c.imageSmoothingEnabled=true;c.drawImage(p.img,v.tx+p.x*v.s,v.ty+p.y*v.s,p.w*v.s,p.h*v.s)};
-    /* a gray base hides the suitability colours, then the plates; the mine without a plate goes first, the chosen mine last */
-    c.globalAlpha=1-mix;c.fillStyle='#d6dcd6';c.beginPath();for(const m of D.mines)for(const r of m.drings){r.forEach(([x,y],k)=>{const X=v.tx+x*v.s,Y=v.ty+y*v.s;k?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()}c.fill('nonzero');
-    D.mines.forEach((m,i)=>{if(i!==selected&&P.some(p=>p.mine===i))lay(i,selected<0?1:.3)});if(selected>=0)lay(selected,1);c.restore()};
+  const box=document.createElement('label');box.className='mixer';box.innerHTML='Land use <input type="range" id="plate-mix" min="0" max="100" value="70" aria-label="Fade from land use to suitability"> Suitability';q('.mapopts',mapEl).prepend(box);
+  q('input',box).addEventListener('input',e=>{e.stopPropagation();mix=+e.target.value/100;legend();draw()});
+  const l0=legend;
+  legend=function(){l0();const show=on()&&mix<1;box.hidden=!on();mapEl.classList.toggle('plates-on',show);if(!show)return;
+    const sw=(c,t)=>`<span><span class="sw" style="background:${c}"><\/span>${t}<\/span>`;$('legend').innerHTML=`<span class="lg-res">${$('legend').innerHTML}<\/span>`+PLATE_KEY.map(([n,c])=>sw('#'+c,n)).join('')+sw('#d6dcd6','No plate')};
+  /* the land use goes over a gray base, then the results are drawn again on top, see-through */
+  mapOverlay=function(c){if(!on()||mix>=1)return;const v=view;c.save();
+    c.fillStyle='#d6dcd6';c.beginPath();for(const m of D.mines)for(const r of m.drings){r.forEach(([x,y],k)=>{const X=v.tx+x*v.s,Y=v.ty+y*v.s;k?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()}c.fill('nonzero');
+    c.imageSmoothingEnabled=true;const lay=(p,a)=>{if(p.img.complete){c.globalAlpha=a;c.drawImage(p.img,v.tx+p.x*v.s,v.ty+p.y*v.s,p.w*v.s,p.h*v.s)}};
+    P.forEach(p=>{if(p.mine!==selected)lay(p,selected<0?1:.3)});P.forEach(p=>{if(p.mine===selected)lay(p,1)});
+    c.imageSmoothingEnabled=false;c.globalAlpha=mix;c.drawImage(off,v.tx,v.ty,D.disp.w*v.s,D.disp.h*v.s);c.restore()};
   }
 
 /* ---------- start ---------- */

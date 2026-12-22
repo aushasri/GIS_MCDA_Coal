@@ -36,14 +36,15 @@ FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
 
-# Method text that differs in the version with the NCL 2024 land use as a 12th criterion
+# Method text that differs in the version with NCL 2024 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [
-    ("This study combines 11 different spatial criteria", "This study combines 12 different spatial criteria"),
-    ("land use / land cover, average wind speed", "land use / land cover, NCL 2024 land use, average wind speed"),
-    ("<p>11 criteria were selected", "<p>12 criteria were selected"),
-    ("aims to weigh the 11 criteria", "aims to weigh the 12 criteria"),
-    ('<ol class="crit-list" start="6">', '<ol class="crit-list" start="6"><li><b>NCL 2024 Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>'),
-    ("  <p>LULC is used as exclusionary criteria,", "  <p>NCL 2024 land use is used as exclusionary criteria, where forest, water, mining areas, settlements and waste land are scored as unsuitable. Land without a 2024 plate, mainly Nigahi Expansion, scores 2.</p>\n  <p>LULC is used as exclusionary criteria,"),
+    ("land use / land cover, average wind speed", "NCL 2024 land use, average wind speed"),
+    ("<li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>",
+     "<li><b>NCL 2024 Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
+    ("This processed LULC layer was used as a snap raster for the remaining data.",
+     "This processed LULC layer was used only as a snap raster for the remaining data. NCL 2024 land use was read from the colours of the NCL plates onto the same 30 m cells."),
+    ("LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis.",
+     "NCL 2024 land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis. Land without a 2024 plate, mainly Nigahi Expansion, scores 2."),
 ]
 
 
@@ -164,7 +165,7 @@ def main():
     # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
-    # the fourth adds the NCL 2024 land-use plates to that one, as a map layer and as a 12th criterion.
+    # the fourth scores NCL 2024 land use in place of LULC and draws the land-use plates under the results.
     page = os.path.join(ROOT, "dashboard", "mine-by-mine")
     head = open(os.path.join(page, "head.html"), encoding="utf-8").read()
     story = open(os.path.join(page, "page.js"), encoding="utf-8").read()
