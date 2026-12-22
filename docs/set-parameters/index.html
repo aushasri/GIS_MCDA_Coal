@@ -198,6 +198,7 @@ td{font-variant-numeric:tabular-nums}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
 .fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-tech{margin:14px 0 4px}.crop-views{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}.crop-views button{background:#fff;border:1px solid #bdcfc3;color:#1f4e3d;font-weight:600}.crop-views button.on{background:#1f4e3d;color:#fff;border-color:#1f4e3d}.crop-tbl th .th-sel{font:inherit;font-weight:700;color:inherit;background:#fff;border:1px solid #bdcfc3;border-radius:5px;padding:3px 4px;max-width:190px;white-space:normal}.crop-tbl th .th-note{display:block;font-weight:400;font-size:11px;margin-top:3px}.crop-tbl.fin-crops{font-size:16px;min-width:0;width:100%}.crop-tbl.fin-crops th{font-size:16px;overflow-wrap:normal;hyphens:manual;padding:5px 3px}.crop-tbl.fin-crops td{padding:5px 3px}@media(max-width:1450px){.crop-tbl.fin-crops th,.crop-tbl.fin-crops td{padding:5px 3px}.crop-tbl.fin-crops td.why{min-width:120px;width:130px}.crop-tbl th .th-sel{max-width:130px}.crop-tbl.fin-crops .num-in{padding:4px 2px}}.crop-tbl.fin-crops td.why{min-width:150px;width:170px;max-width:190px}.crop-tbl .crop-nm{display:block;color:#1F4E3D;margin-bottom:4px}.crop-why summary{cursor:pointer;color:#0077BB;font-size:16px}.crop-why[open] summary{margin-bottom:6px}.crop-tbl.fin-crops .num-in{width:100%;min-width:58px;max-width:84px;padding:4px 3px;font-size:16px;-moz-appearance:textfield}.crop-tbl.fin-crops .num-in::-webkit-inner-spin-button,.crop-tbl.fin-crops .num-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.crop-tbl td.why p{margin:0 0 6px}.crop-tbl td.why p:last-child{margin:0}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param,.param-box.fin-tech{padding-top:2px}.fin-param-h,.fin-tech-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
+.fin-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}@media(max-width:1000px){.fin-kpis{grid-template-columns:1fr}}
 .res-banner{background:#1F4E3D;color:#fff;font-weight:800;font-size:22px;letter-spacing:.3px;padding:10px 16px;border-radius:8px;margin:0 0 14px}
 .sidepanel details.asm-dd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.sidepanel details.asm-dd>summary::-webkit-details-marker{display:none}
 .sidepanel details.asm-dd>summary::before{content:'\25B8';color:#1F4E3D;font-size:16px;transition:transform .15s}.sidepanel details.asm-dd[open]>summary::before{transform:rotate(90deg)}
@@ -925,7 +926,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  const res=document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('afterend','\n <a href="#financial">Financial Results</a>');VIEWS.push('financial');
  const sec=document.createElement('section');sec.id='view-financial';sec.hidden=true;$('view-suitability').after(sec);
  sec.innerHTML=`<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="fin-mine" class="title-sel" aria-label="Mine"></select></h2><button id="fin-reset">Reset financial model</button></div>
-  <p class="fin-sub-title" id="fin-head"></p></div>
+  <p class="fin-sub-title" id="fin-head"></p><div class="stats fin-kpis" id="fin-kpis"></div></div>
   <div class="panel fin-sticky"><div class="fin-bar fin-bar0" id="fin-glance-h"></div><div class="fin-scroll"><table class="fin-tbl fin-glance" id="fin-glance"></table></div></div>
   <div class="panel"><div class="fin-charts"><figure id="fin-ch1"></figure><figure id="fin-ch2"></figure><figure id="fin-ch3"></figure><figure id="fin-ch4"></figure></div></div>
   <div class="panel"><div class="fin-bar fin-bar0" id="fin-ctl-h"></div><div class="fin-scroll"><table class="fin-tbl fin-ctl" id="fin-ctl"></table></div>
@@ -953,7 +954,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  /* Side panel version: same Technical Assumptions box as Set Parameters; Financial Assumptions at the top of Financial Results
     and FTE job-years at the top of Socio-economic Results, each applied with Run */
  if(LAYOUT==='sidepanel'){const pt=document.querySelector('.param-top');finTechBox(...pt.querySelectorAll(':scope>.param-box'),onEdit);
-  const fbox=$('fin-ctl').closest('.panel');fbox.classList.add('fin-param','fin-top');sec.prepend(fbox);
+  const fbox=$('fin-ctl').closest('.panel');fbox.classList.remove('panel');fbox.classList.add('param-box','fin-param','fin-top');{const pt=document.createElement('div');pt.className='param-top';pt.appendChild(fbox);$('fin-mine').closest('.panel').prepend(pt)}
   fbox.insertAdjacentHTML('beforeend','<div class="run-all fin-run"><button id="fin-run">Run</button><button id="fin-run-def">Run by Default Values</button></div>');
   $('fin-reset').remove();
   fbox.addEventListener('change',e=>{const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;e.stopPropagation();finPending[k]=el.value});
@@ -967,14 +968,14 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  /* FTE jobs get their own Socio-economic Results tab (after Financial Results) */
  {const fl=document.querySelector('nav a[href="#financial"]');fl.insertAdjacentHTML('afterend','\n <a href="#socio">Socio-economic Results</a>');VIEWS.push('socio');
   const sc=document.createElement('section');sc.id='view-socio';sc.hidden=true;$('view-financial').after(sc);
-  sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div></div>';
+  sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div><div class="stats fin-kpis" id="soc-kpis"></div></div>';
   const jp=$('jb-ag').closest('.panel');jp.style.marginTop='16px';sc.appendChild(jp);setTimeout(()=>{$('lab-yr').onclick=e=>{const b=e.target.closest('button');if(!b)return;finLabYr=+b.dataset.y;$('lab-yr').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderFinTab()}},0);
   sc.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:16px"><div class="sec" style="margin-top:0"><h2 id="fin-lab-h"></h2></div><div class="crop-views" id="lab-yr"><button type="button" class="on" data-y="1">Year 1</button><button type="button" data-y="2">Year 2</button><button type="button" data-y="3">Year 3</button></div><p class="fin-note0" id="fin-lab-n"></p><div class="fin-scroll" style="margin-top:10px"><table class="fin-tbl" id="fin-lab"></table></div></div>');
   if(LAYOUT!=='standard'){$('fin-mine').closest('.sec').insertAdjacentHTML('beforebegin','<div class="res-banner">Results</div>');$('soc-mine').closest('.sec').insertAdjacentHTML('beforebegin','<div class="res-banner">Results</div>')}
   const sm=$('soc-mine');sm.innerHTML=$('mine-sel').innerHTML;sm.value=selected;sm.onchange=e=>selectMine(+e.target.value);
-  if(LAYOUT==='sidepanel'){const ji=$('job-years').closest('.assume-item'),bx=document.createElement('div');bx.className='panel';
+  if(LAYOUT==='sidepanel'){const ji=$('job-years').closest('.assume-item'),bx=document.createElement('div');bx.className='param-top';
    bx.innerHTML='<div class="param-box soc-param"><div class="sec" style="margin-top:0"><h2>Socio-economic Assumptions</h2></div><div class="assume-row"></div><div class="run-all"><button id="soc-run">Run</button></div></div>';
-   bx.querySelector('.assume-row').appendChild(ji);sc.prepend(bx);sc.children[1].style.marginTop='16px';
+   bx.querySelector('.assume-row').appendChild(ji);sm.closest('.panel').prepend(bx);
    JOBS_C=+$('job-years').value;$('job-years').oninput=e=>{$('jobs-out').value=(+e.target.value).toFixed(2)};
    asmDrop(bx.querySelector('.soc-param'));asmDrop(document.querySelector('.fin-top'));document.querySelectorAll('.param-top>.param-box').forEach(asmDrop);
    $('soc-run').onclick=()=>{JOBS_C=+$('job-years').value;updateSummary();if(popMines)renderPop();finSync();requestAnimationFrame(()=>sm.closest('.panel').scrollIntoView({behavior:'smooth',block:'start'}))};}}
@@ -1116,6 +1117,9 @@ function finDetailCols(){if(LAYOUT!=='sidepanel')return;const re=/^(What it does
 function renderFinTab(){if(!FM||finBusy)return;finBusy=true;try{renderFinTab0();finDetailCols();for(const[k,v]of Object.entries(finPending)){const el=document.querySelector(`.fin-top [data-k="${k}"]`);if(el)el.value=v}}finally{finBusy=false}}
 function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+k));
  $('fin-mine').value=selected;$('fin-head').textContent=t('A2');
+ {const kv=(v,u)=>`<strong><b>${v}</b><em class="u">${u}</em></strong>`,n=k=>+FMG('Dashboard!'+k)||0,cr=k=>fmt(n(k),0),pc=k=>fmt(n(k)*100,1);
+  const mb=(c,cls)=>`<div class="stat ${cls}"><h3 class="stat-h">${esc(fmtX(FMG('Dashboard!'+c+'67')).replace(/:.*/,''))} <span class="paren">(${esc(fmtX(FMG('Dashboard!'+c+'67')).replace(/^[^:]*:\s*/,''))})</span></h3>${kv(cr(c+'79'),'INR crore 5-year net profit')}${kv(pc(c+'81'),'% IRR on own funds (25 years)')}${kv(cr(c+'83'),'INR crore net present value')}${kv(fmt(n(c+'84'),0),'Years payback')}</div>`;
+  $('fin-kpis').innerHTML=`<div class="stat suit"><h3 class="stat-h">Investment</h3>${kv(cr('C70'),'INR crore total investment')}${kv(fmt(n('C18'),1),'MWp solar capacity')}${kv(fmt(n('D86'),2),'Crore units electricity generated, Year 1')}</div>`+mb('C','suit')+mb('D','unsuit');}
  $('fin-glance-h').textContent='1. Top Line Results';finGlance();
  const yellow=k=>finEditable(k)&&(FM_STY[k]||[])[0]==='#FFF2CC';
  const inParams=LAYOUT==='parameters'||LAYOUT==='sidepanel';
@@ -1130,6 +1134,8 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
 if($('fin-cc')){$('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc','Crops',27,39,['A','B','C','D','E','G','H','F','I','J','K','L','M','Q'],{head:[27],left:['Q'],edit:yellow});}
  
  /* Labour table for Year 1, 2 or 3: staff numbers, person-days and jobs stay the same; rates and wage costs rise with wage escalation (Inputs B91), as on the Opex sheet */
+ if($('soc-kpis')){const kv=(v,u)=>`<strong><b>${v}</b><em class="u">${u}</em></strong>`,n=k=>+FMG(k)||0;
+  $('soc-kpis').innerHTML=`<div class="stat suit"><h3 class="stat-h">Jobs <span class="paren">(Lifetime)</span></h3>${kv(fmt(n('Labour!B18'),0),'FTE job-years')}</div><div class="stat suit"><h3 class="stat-h">Operating Jobs <span class="paren">(Each Year)</span></h3>${kv(fmt(n('Labour!B15'),0),'Solar plant jobs')}${kv(fmt(n('Labour!B16'),0),'Farm jobs')}${kv(fmt(n('Labour!B17'),0),'Total operating jobs')}</div><div class="stat unsuit"><h3 class="stat-h">Local Wages <span class="paren">(Year 1)</span></h3>${kv(fmt(n('Labour!D19'),1),'INR lakh paid to local workers')}</div>`}
  if($('fin-lab')){const y=finLabYr,esc=+FMG('Inputs!B91')||0,f=(1+esc)**(y-1);
   $('fin-lab-h').textContent=fmtX(FMG('Labour!A1')).replace(/Year-1 prices/,'Year-'+y+' prices');
   $('fin-lab-n').textContent=fmtX(FMG('Labour!A2'))+(y>1?' Staff numbers and jobs stay the same; wages rise '+fmt(esc*100,0)+'% a year (wage escalation), so rates and costs are '+fmt((f-1)*100,1)+'% above Year 1.':'');
