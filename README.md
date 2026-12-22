@@ -38,8 +38,8 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 
 | File | Criterion |
 |---|---|
-| `Mine_Boundaries_UTM_44N_Water.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field and mine water availability in Lakh kilo liters per year (`Water_LKL_`) |
-| `ActiveMiningShapefile.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
+| `Mines_Final_UTM.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field and mine water availability in Lakh kilo liters per year (`Water_LKL_`) |
+| `ActiveMining12_22.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
 | `LULC_12_22.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes 1–9) |
 | `GHI_Projected_Resample_5.tif` | Global horizontal irradiance (kWh/m²/day) |
 | `Distanc_Reservoir2_3.tif` | Distance to reservoir (m) |
@@ -47,7 +47,7 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 | `WorldSoilGroup_Proj_Resample.tif` (+ `.vat.dbf`) | Soil type (World Reference Base soil groups) |
 | `GWRPM25_Resample_4.tif` | PM 2.5 concentration (µg/m³) |
 | `Slope_Resample2.tif` | Slope (°) |
-| `Aspect_Resample_5.tif` | Aspect (°; −1 = flat) |
+| `Aspect_Nearest.tif` | Aspect (°; −1 = flat) |
 | `Distanc_Poly4_5.tif` | Distance to substation (m) |
 | `IND_windspeed__Proj_Resample_2.tif` | Wind speed (m/s) |
 
