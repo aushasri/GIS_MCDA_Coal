@@ -198,6 +198,11 @@ td{font-variant-numeric:tabular-nums}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
 .fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-tech{margin:14px 0 4px}.crop-views{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}.crop-views button{background:#fff;border:1px solid #bdcfc3;color:#1f4e3d;font-weight:600}.crop-views button.on{background:#1f4e3d;color:#fff;border-color:#1f4e3d}.crop-tbl th .th-sel{font:inherit;font-weight:700;color:inherit;background:#fff;border:1px solid #bdcfc3;border-radius:5px;padding:3px 4px;max-width:190px;white-space:normal}.crop-tbl th .th-note{display:block;font-weight:400;font-size:11px;margin-top:3px}.crop-tbl.fin-crops{font-size:16px;min-width:0;width:100%}.crop-tbl.fin-crops th{font-size:16px;overflow-wrap:normal;hyphens:manual;padding:5px 3px}.crop-tbl.fin-crops td{padding:5px 3px}@media(max-width:1450px){.crop-tbl.fin-crops th,.crop-tbl.fin-crops td{padding:5px 3px}.crop-tbl.fin-crops td.why{min-width:120px;width:130px}.crop-tbl th .th-sel{max-width:130px}.crop-tbl.fin-crops .num-in{padding:4px 2px}}.crop-tbl.fin-crops td.why{min-width:150px;width:170px;max-width:190px}.crop-tbl .crop-nm{display:block;color:#1F4E3D;margin-bottom:4px}.crop-why summary{cursor:pointer;color:#0077BB;font-size:16px}.crop-why[open] summary{margin-bottom:6px}.crop-tbl.fin-crops .num-in{width:100%;min-width:58px;max-width:84px;padding:4px 3px;font-size:16px;-moz-appearance:textfield}.crop-tbl.fin-crops .num-in::-webkit-inner-spin-button,.crop-tbl.fin-crops .num-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.crop-tbl td.why p{margin:0 0 6px}.crop-tbl td.why p:last-child{margin:0}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param,.param-box.fin-tech{padding-top:2px}.fin-param-h,.fin-tech-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
+.sidepanel details.asm-dd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.sidepanel details.asm-dd>summary::-webkit-details-marker{display:none}
+.sidepanel details.asm-dd>summary::before{content:'\25B8';color:#1F4E3D;font-size:16px;transition:transform .15s}.sidepanel details.asm-dd[open]>summary::before{transform:rotate(90deg)}
+.sidepanel details.asm-dd>summary h2{margin:0}.sidepanel details.asm-dd .asm-body{margin-top:10px}.sidepanel .param-top{margin-bottom:10px}
+.sidepanel .crop-why summary,.sidepanel .fin-dd summary{color:#6b7280}.sidepanel .crop-why,.sidepanel .fin-dd{color:#6b7280}.fin-dd summary{cursor:pointer}.fin-dd[open] summary{margin-bottom:4px}
+
 @media(max-width:700px){
  .stack-tbl,.stack-tbl tbody,.stack-tbl tr,.stack-tbl td{display:block;width:auto!important;min-width:0!important;max-width:none!important}
  .stack-tbl{min-width:0!important;border:0}
@@ -963,6 +968,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
    bx.innerHTML='<div class="param-box soc-param"><div class="sec" style="margin-top:0"><h2>Socioeconomic Assumptions</h2></div><div class="assume-row"></div><div class="run-all"><button id="soc-run">Run</button></div></div>';
    bx.querySelector('.assume-row').appendChild(ji);sc.prepend(bx);sc.children[1].style.marginTop='16px';
    JOBS_C=+$('job-years').value;$('job-years').oninput=e=>{$('jobs-out').value=(+e.target.value).toFixed(2)};
+   asmDrop(bx.querySelector('.soc-param'));asmDrop(document.querySelector('.fin-top'));document.querySelectorAll('.param-top>.param-box').forEach(asmDrop);
    $('soc-run').onclick=()=>{JOBS_C=+$('job-years').value;updateSummary();if(popMines)renderPop();finSync();requestAnimationFrame(()=>sm.closest('.panel').scrollIntoView({behavior:'smooth',block:'start'}))};}}
  /* Crops: the model's crop mix is combined with the Commercial Crops table, and Crop data and Water move with it,
     to one place on the Techno-economic Results tab right below the maps */
@@ -979,6 +985,11 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  {const mv=$('view-methods'),ref=mv.querySelector('.next-page')||mv.querySelector('.page-refs'),d=$('fin-in').closest('details'),pn=d.closest('.panel'),st=document.createElement('div');
   st.className='fin-step6';st.innerHTML='<h3>Step 6: Financial Modeling</h3><p>Six crops have been tested on NCL mine areas: pigeon pea, pearl millet, green gram, black gram, Dinanath grass and stylo. Their yields were measured on raw, unirrigated materials, so the model uses them in full from Year 1. Turmeric and lemongrass have not been tested yet, so their yields come from open fields.</p><p>Reclaimed soil needs two to three seasons to build fertility, so the model lowers sales of the untested crops in the first years: Year 1 sales are 70% and Year 2 sales are 85% of sales at full yield, and from Year 3 they get full yield. These percentages can be changed in the inputs below (Year-1 and Year-2 yield for crops not yet tested on NCL spoil).</p>';st.appendChild(d);ref.before(st);pn.remove();st.addEventListener('change',onEdit);}
  addEventListener('hashchange',()=>{if(['#financial','#parameters','#suitability','#methods','#socio'].includes(location.hash)&&finDirty)renderFinTab()});}
+/* Side panel version: an assumptions box becomes a drop-down (closed) that users open to change the assumptions */
+function asmDrop(box){if(!box||box.querySelector(':scope>details.asm-dd'))return;const h=box.querySelector('h2');const t=h?h.textContent:'Assumptions';
+ const d=document.createElement('details');d.className='asm-dd';d.innerHTML='<summary><h2>'+esc(t)+'</h2></summary><div class="asm-body"></div>';const b=d.querySelector('.asm-body');
+ if(h){const sec=h.closest('.sec');h.remove();if(sec&&!sec.children.length)sec.remove()}
+ while(box.firstChild)b.appendChild(box.firstChild);box.appendChild(d)}
 /* Assumptions and Criteria Weights in one box, "Technical Assumptions", with the Size and land settings (share of suitable land used, share cultivated) */
 function finTechBox(bA,bW,onEdit){if(!bA||!bW)return;
 bA.querySelector('.sec h2').textContent='Technical Assumptions';const wh=bW.querySelector('.sec h2');wh.outerHTML='<h3 class="tech-sub">'+wh.innerHTML+'</h3>';
@@ -1088,7 +1099,12 @@ function finGlance(){const sites=selected<0?[...D.mines.map(m=>m.name),FM_ALL]:[
    ${r.m.map(m=>`<td style="${V}">${esc(num(m.p5,'#,##0;\\(#,##0\\)'))}</td>${irr(m.irr)}<td style="${V}">${esc(num(m.npv,'#,##0;\\(#,##0\\)'))}</td><td style="${V}">${esc(num(m.pay,'0'))}</td>`).join('')}</tr>`).join('');
  $('fin-glance').closest('.fin-sticky').classList.toggle('fin-nostick',rows.length>2);
  $('fin-glance-note').innerHTML=[19,20,21,22].map(r=>esc(fmtX(FMG('Mine_Results!A'+r)))).filter(Boolean).map(x=>`<span>${x}</span>`).join(' ');}
-function renderFinTab(){if(!FM||finBusy)return;finBusy=true;try{renderFinTab0();for(const[k,v]of Object.entries(finPending)){const el=document.querySelector(`.fin-top [data-k="${k}"]`);if(el)el.value=v}}finally{finBusy=false}}
+/* Side panel version: the long text columns of the financial tables collapse into a "Details" drop-down in each row */
+function finDetailCols(){if(LAYOUT!=='sidepanel')return;const re=/^(What it does|What it means|Where the default comes from)$/;
+ document.querySelectorAll('#view-financial table.fin-tbl').forEach(t=>{const hr=[...t.rows].find(r=>[...r.cells].some(c=>c.tagName==='TH'&&re.test(c.textContent.trim())));if(!hr)return;
+  const i=[...hr.cells].findIndex(c=>re.test(c.textContent.trim()));hr.cells[i].textContent='Details';const n=hr.cells.length;
+  [...t.rows].forEach(r=>{if(r===hr||r.cells.length!==n)return;const c=r.cells[i];if(!c||!c.textContent.trim()||c.querySelector('details'))return;c.innerHTML='<details class="fin-dd"><summary>Details</summary><div>'+c.innerHTML+'</div></details>'})})}
+function renderFinTab(){if(!FM||finBusy)return;finBusy=true;try{renderFinTab0();finDetailCols();for(const[k,v]of Object.entries(finPending)){const el=document.querySelector(`.fin-top [data-k="${k}"]`);if(el)el.value=v}}finally{finBusy=false}}
 function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+k));
  $('fin-mine').value=selected;$('fin-head').textContent=t('A2');
  $('fin-glance-h').textContent=t('A4');finGlance();
