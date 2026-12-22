@@ -28,7 +28,10 @@ OUT = os.path.join(ROOT, "docs", "index.html")
 OUT_PARAMS = os.path.join(ROOT, "docs", "set-parameters", "index.html")
 OUT_SIDE = os.path.join(ROOT, "docs", "side-panel", "index.html")
 OUT_FIN = os.path.join(ROOT, "docs", "set-parameters-financial", "index.html")
+OUT_MINE = os.path.join(ROOT, "docs", "mine-by-mine", "index.html")
+OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
+FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
 
 def has_mines(folder):
@@ -81,6 +84,21 @@ def find_data(arg):
     sys.exit("Could not find the data. Put it in a data/ folder or pass a .zip or folder path.")
 
 
+def fin_script_for(xlsx, js_name):
+    """Compile a financial-model workbook and return it as a <script> block."""
+    os.makedirs(BUILD, exist_ok=True)
+    js = os.path.join(BUILD, js_name)
+    subprocess.run([sys.executable, os.path.join(SCRIPTS, "compile_fin_model.py"), xlsx, js], check=True)
+    return fin_script_from(js)
+
+
+def fin_script_from(js):
+    """A compiled financial model plus its calculation engine, as a <script> block."""
+    code = (open(js, encoding="utf-8").read() + "\n"
+            + open(os.path.join(ROOT, "dashboard", "fin_model_runtime.js"), encoding="utf-8").read())
+    return "<script>\n" + code.replace("</", "<\\/") + "\n</script>\n"
+
+
 def main():
     data_dir = find_data(sys.argv[1] if len(sys.argv) > 1 else None)
     print("Data folder:", data_dir)
@@ -113,12 +131,7 @@ def main():
     fin_flag = "const FIN=false;"
     if fin_flag not in out:
         sys.exit("dashboard/index.html is missing the FIN flag")
-    fin_js = os.path.join(BUILD, "fin_model_data.js")
-    os.makedirs(BUILD, exist_ok=True)
-    subprocess.run([sys.executable, os.path.join(SCRIPTS, "compile_fin_model.py"), FIN_XLSX, fin_js], check=True)
-    fin_code = (open(fin_js, encoding="utf-8").read() + "\n"
-                + open(os.path.join(ROOT, "dashboard", "fin_model_runtime.js"), encoding="utf-8").read())
-    fin_script = "<script>\n" + fin_code.replace("</", "<\\/") + "\n</script>\n"
+    fin_script = fin_script_for(FIN_XLSX, "fin_model_data.js")
     fin_out = out.replace(marker, fin_script + marker, 1).replace(fin_flag, "const FIN=true;", 1)
 
     # Fourth version: the Set Parameters version with the financial model.
@@ -132,6 +145,23 @@ def main():
     open(OUT_SIDE, "w", encoding="utf-8").write(
         fin_out.replace(flag, "const LAYOUT='sidepanel';", 1))
     print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
+
+    # Fifth and sixth versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
+    # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
+    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
+    # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
+    page = os.path.join(ROOT, "dashboard", "mine-by-mine")
+    head = open(os.path.join(page, "head.html"), encoding="utf-8").read()
+    story = open(os.path.join(page, "page.js"), encoding="utf-8").read()
+    for target, model, name in (
+            (OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), "Excel model"),
+            (OUT_MINE_HTML, fin_script_from(os.path.join(page, "html_model_data.js")), "HTML model")):
+        engine = out.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
+        engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        open(target, "w", encoding="utf-8").write(
+            head + '<body>\n<div id="story"></div>' + engine + "<script>\n" + story + "</script>\n</body>\n</html>\n")
+        print(f"Dashboard (mine-by-mine, {name}) written to {os.path.relpath(target, ROOT)}")
 
 
 if __name__ == "__main__":
