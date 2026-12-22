@@ -38,22 +38,22 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 
 | File | Criterion |
 |---|---|
-| `MineBoundaries_Updates_With_Water.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field and mine water availability in Lakh kilo liters per year (`Water_LKL_`) |
-| `ActiveMiningShapefile.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
-| `LULC.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes 1–9) |
-| `GHI_Projected_Resample_3.tif` | Global horizontal irradiance (kWh/m²/day) |
-| `Distanc_Reservoir2.tif` | Distance to reservoir (m) |
-| `Precip_ProjectPreci_Resample3.tif` | Average annual precipitation (mm) |
-| `Soils_ProjectedSoil_Resample1.tif` (+ `.vat.dbf`) | Soil type (World Reference Base soil groups) |
-| `GWRPM25_Resample_2.tif` | PM 2.5 concentration (µg/m³) |
-| `Slope_Resample_3.tif` | Slope (°) |
-| `Aspect_Resample_3.tif` | Aspect (°; −1 = flat) |
-| `Distanc_Poly4_3.tif` | Distance to substation (m) |
-| `IND_windspeed__Proj_Resample.tif` | Wind speed (m/s) |
+| `Mines_Final_UTM.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field and mine water availability in Lakh kilo liters per year (`Water_LKL_`) |
+| `ActiveMining12_22.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
+| `LULC_12_22.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes 1–9) |
+| `GHI_Projected_Resample_5.tif` | Global horizontal irradiance (kWh/m²/day) |
+| `Distanc_Reservoir2_3.tif` | Distance to reservoir (m) |
+| `Precip_ProjectPreci_Resample3_3.tif` | Average annual precipitation (mm) |
+| `WorldSoilGroup_Proj_Resample.tif` (+ `.vat.dbf`) | Soil type (World Reference Base soil groups) |
+| `GWRPM25_Resample_4.tif` | PM 2.5 concentration (µg/m³) |
+| `Slope_Resample2.tif` | Slope (°) |
+| `Aspect_Nearest.tif` | Aspect (°; −1 = flat) |
+| `Distanc_Poly4_5.tif` | Distance to substation (m) |
+| `IND_windspeed__Proj_Resample_2.tif` | Wind speed (m/s) |
 
 Mine water availability has no raster: every cell takes its mine's `Water_LKL_` value from the mine boundary attribute table (where mines overlap, the lower value). It is scored Low below 15, Medium 15–30 and High above 30 Lakh kilo liters per year.
 
-All rasters must be in WGS 1984 UTM Zone 45N (EPSG:32645). If you rename a file or change
+All rasters must be in WGS 1984 UTM Zone 44N (EPSG:32644). Shapefiles in another UTM zone are converted by the build. If you rename a file or change
 its codes, update the file list in `scripts/step1_build_grid.py` and the category labels and
 scores in `scripts/step2_make_data.py`.
 
@@ -80,7 +80,7 @@ dashboard/index.html    dashboard source (edit this)
 docs/index.html         built dashboard (open this)
 scripts/
   gisio.py              shapefile, DBF and GeoTIFF readers
-  proj.py               UTM 45N ↔ lat/long ↔ Web Mercator
+  proj.py               UTM ↔ lat/long ↔ Web Mercator
   labels.py             mine-name label positions
   step1_build_grid.py   30 m cells inside each mine; samples all rasters
   step2_make_data.py    criteria, category labels, default scores, map display grid

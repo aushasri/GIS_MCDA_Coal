@@ -9,14 +9,14 @@ import json
 from collections import Counter
 import numpy as np
 from gisio import read_shp, read_dbf, path, pack, BUILD_DIR, ROOT
-from input_files import MINES_SHP, MINE_WATER_FIELD
+from input_files import MINES_SHP, MINE_WATER_FIELD, UTM_ZONE
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
 
 N = np.load(f"{BUILD_DIR}/grid.npz")
 M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
 R, C = N["R"], N["C"]
-X0, Y0 = M["grid"]["x0"], M["grid"]["y0"]          # analysis grid origin (UTM 45N, from the LULC snap raster)
+X0, Y0 = M["grid"]["x0"], M["grid"]["y0"]          # analysis grid origin (UTM, from the LULC snap raster)
 GW, GH = M["grid"]["w"], M["grid"]["h"]            # analysis grid size
 r0, c0 = int(R.min()), int(C.min())
 
@@ -114,7 +114,7 @@ for m, lp in zip(mines, label_points([[np.array(r) for r in m["drings"]] for m i
 
 lonc, latc = merc_inv((x0 + x1) / 2, (y0 + y1) / 2)
 D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="data/",
-         count=int(len(R)), cellHa=0.09, epsg=32645,
+         count=int(len(R)), cellHa=0.09, epsg=32600 + UTM_ZONE,
          grid=dict(w=int(C.max() - c0 + 1), h=int(R.max() - r0 + 1), r0=r0, c0=c0, X0=X0, Y0=Y0, cell=30),
          rows=pack((R - r0).astype(np.uint16)), cols=pack((C - c0).astype(np.uint16)),
          raw=raw, active=pack(N["active"].astype(np.uint8)), criteria=crit, mines=mines,

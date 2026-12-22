@@ -19,7 +19,7 @@ _, recs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
 shapes = read_shp(path(MINES_SHP))
 names = [r["Name"] for r in recs]
 
-# The snap raster (LULC) defines the analysis grid (EPSG:32645, 30 m)
+# The snap raster (LULC) defines the analysis grid (UTM_ZONE in input_files.py, 30 m)
 snap, (X0, DX, Y0, DY), _ = read_tif(SNAP_RASTER)
 assert abs(DX - 30) < 1e-6 and abs(DY + 30) < 1e-6, f"{SNAP_RASTER} must have 30 m cells, found {DX} x {-DY} m"
 
