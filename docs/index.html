@@ -1082,7 +1082,7 @@ function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt
 function finSvg(id,title,cats,series,kind){const W=520,H=250,L=58,Rt=10,T=12,B=kind==='hbar'?12:34,el=$(id);
  const all=series.flatMap(s=>s.v).filter(Number.isFinite);let lo=Math.min(0,...all),hi=Math.max(0,...all);if(hi===lo)hi=lo+1;
  const step=(()=>{const r=(hi-lo)/5,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p})();lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
- const col=['#0077BB','#EE7733'],f0=v=>fmt(v,0);let g='';
+ const col=['#1F4E3D','#8C9590'],f0=v=>fmt(v,0);let g='';
  if(kind==='hbar'){const Lh=Math.min(250,12+6.2*Math.max(...cats.map(c=>c.length))),pw=W-Lh-Rt-30,x=v=>Lh+(v-lo)/(hi-lo)*pw,bh=(H-T-B)/cats.length;
   for(let t=lo;t<=hi+1e-9;t+=step)g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${T}" y2="${H-B}" class="fin-grid"/>`;
   cats.forEach((c,i)=>{const v=series[0].v[i],y=T+i*bh+2,h=Math.max(2,bh-4);g+=`<text x="${Lh-6}" y="${y+h/2+4}" text-anchor="end" class="fin-ax">${esc(c)}</text><rect x="${Math.min(x(0),x(v))}" y="${y}" width="${Math.max(1,Math.abs(x(v)-x(0)))}" height="${h}" rx="3" fill="${col[0]}"><title>${esc(c)}: ${f0(v)}</title></rect><text x="${Math.max(x(0),x(v))+4}" y="${y+h/2+4}" class="fin-ax">${f0(v)}</text>`})}
