@@ -31,6 +31,7 @@ OUT_FIN = os.path.join(ROOT, "docs", "set-parameters-financial", "index.html")
 OUT_MINE = os.path.join(ROOT, "docs", "mine-by-mine", "index.html")
 OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
 OUT_MINE_MAP = os.path.join(ROOT, "docs", "mine-by-mine-weights", "index.html")
+OUT_MINE_LAND = os.path.join(ROOT, "docs", "mine-by-mine-landuse", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
@@ -147,11 +148,12 @@ def main():
         fin_out.replace(flag, "const LAYOUT='sidepanel';", 1))
     print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
 
-    # Fifth to seventh versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
+    # Fifth to eighth versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
     # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
     # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
-    # The third uses the HTML model too, with the criteria weights beside the map.
+    # The third uses the HTML model too, with the criteria weights beside the map;
+    # the fourth adds the 2024 land-use plates to that one as a map layer.
     page = os.path.join(ROOT, "dashboard", "mine-by-mine")
     head = open(os.path.join(page, "head.html"), encoding="utf-8").read()
     story = open(os.path.join(page, "page.js"), encoding="utf-8").read()
@@ -160,10 +162,15 @@ def main():
     if w_flag not in story:
         sys.exit("dashboard/mine-by-mine/page.js is missing the MAP_WEIGHTS flag")
     story_w = story.replace(w_flag, "const MAP_WEIGHTS=true;", 1)
+    print("\n--- land_use_plates.py ---")
+    runpy.run_path(os.path.join(SCRIPTS, "land_use_plates.py"), run_name="__main__")
+    plates = ('<script id="plates" type="application/json">'
+              + open(os.path.join(BUILD, "land_use_plates.json"), encoding="utf-8").read() + "</script>\n")
     for target, model, script, name in (
             (OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (OUT_MINE_HTML, html_model, story, "HTML model"),
-            (OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map")):
+            (OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
+            (OUT_MINE_LAND, plates + html_model, story_w, "weights version with 2024 land use")):
         engine = out.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
