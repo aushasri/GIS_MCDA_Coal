@@ -16,7 +16,7 @@ header p{margin:2px 0;color:#d0e1d8}
 .badge strong{display:block;font-size:18px;margin:3px 0}
 .badge small{color:#c9dbd1}
 nav{max-width:1580px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;padding:16px 22px}
-nav a{padding:8px 16px;border:1px solid #c9d8cf;background:#fff;border-radius:7px;text-decoration:none;color:var(--ink);font-weight:600;font-size:13px}
+nav a{padding:8px 16px;border:1px solid #c9d8cf;background:#fff;border-radius:7px;text-decoration:none;color:var(--ink);font-weight:600;font-size:16px}
 nav a[aria-current=page]{background:var(--green);color:#fff;border-color:var(--green)}
 a{color:#206b50}
 button{border:1px solid #bdcfc3;border-radius:6px;background:#edf3ed;padding:7px 12px;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
@@ -141,8 +141,8 @@ td{font-variant-numeric:tabular-nums}
 .map-kpi .stats{grid-template-columns:1fr;margin-top:46px}
 @media(max-width:1000px){.map-kpi{grid-template-columns:minmax(0,1fr)}.map-kpi .stats{margin-top:0;grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
- body.params nav,body.sidepanel nav{gap:6px;padding:12px 10px}body.params nav a,body.sidepanel nav a{padding:8px 9px;font-size:12px}
- body.params nav a,body.sidepanel nav a{padding:8px 7px;font-size:11.5px}body.params nav,body.sidepanel nav{flex-wrap:wrap;overflow:visible}
+ body.params nav,body.sidepanel nav{gap:6px;padding:12px 10px}body.params nav a,body.sidepanel nav a{padding:8px 9px;font-size:16px}
+ body.params nav a,body.sidepanel nav a{padding:8px 7px;font-size:16px}body.params nav,body.sidepanel nav{flex-wrap:wrap;overflow:visible}
  .map-kpi{gap:10px;margin-top:8px}.map-kpi .stats{order:-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .map-kpi .stat{padding:8px 9px;border-top-width:3px}.map-kpi .stat-h{font-size:14px;margin:0 0 4px;line-height:1.2}.map-kpi .stat-h .paren{font-size:11px}
  .map-kpi .stat strong{margin:3px 0 0;line-height:1.2}.map-kpi .stat strong b{font-size:17px}.map-kpi .stat strong .u{display:block;margin:0;font-size:11px}
@@ -801,7 +801,7 @@ let JOBS_C=null;const jobsPMW=()=>JOBS_C??+$('job-years').value;
 function updateAll(){if(popMines&&!$('mine-pop').hidden)renderPop();cmNeed=true;drawClassMaps();updateSummary();renderTable();renderRulesTable();renderReclassStatus();needPixels=true;draw();if(inspected>=0)inspect(inspected);
  $('status').hidden=true;}
 
-const ALL_LBL=LAYOUT==='sidepanel'?'All 11 Mines':'Results Total: 11 Mines';
+const ALL_LBL=LAYOUT!=='standard'?'All 11 Mines':'Results Total: 11 Mines';
 function updateSummary(){const t=selected<0?union:results[selected],name=selected<0?ALL_LBL:D.mines[selected].name,d=dens();
  const suit=t.medium+t.high,uns=t.excluded+t.low+t.unknown;
  const kv=(v,u)=>`<b>${v}</b><em class="u">${u}</em>`;
@@ -844,7 +844,7 @@ function setupSidePanelLayout(){
  const boxA=document.createElement('div'),boxW=document.createElement('div');boxA.className=boxW.className='param-box';top.append(boxA,boxW);
  nodes.slice(ai).forEach(x=>boxA.appendChild(x));nodes.slice(0,ai).forEach(x=>boxW.appendChild(x));
  const ra=document.createElement('div');ra.className='run-all';ra.innerHTML='<button id="run-all">Run</button><button id="run-equal">Run by Equal Weights</button>';boxW.appendChild(ra);
- const selSec=$('mine-sel').closest('.sec');selSec.before(top);selSec.style.marginTop='22px';
+ const selSec=$('mine-sel').closest('.sec');selSec.before(top);{const bn=document.querySelector('#view-suitability .res-banner');if(bn)top.after(bn)}selSec.style.marginTop='22px';
  $('run-w').hidden=true;$('w-status').hidden=true;$('reset-w').textContent='Reset';
  const mk=document.createElement('div');mk.className='map-kpi';const mcol=document.createElement('div');mcol.className='map-col';
  const msec=$('layer-sel').closest('.sec'),stats=document.querySelector('#view-suitability .stats');
@@ -856,6 +856,8 @@ function setupSidePanelLayout(){
  $('run-equal').onclick=()=>{weights=D.criteria.map(()=>100/K);wDraft=wBlank();calculate();toMap()};}
 function setupParamsLayout(){
  document.body.classList.add('params');
+ $('mine-sel').options[0].textContent='All 11 Mines';{const c=$('cm-sel');if(c)c.textContent='All 11 Mines'}
+ $('mine-sel').closest('.sec').insertAdjacentHTML('beforebegin','<div class="res-banner">Results</div>');
  const mp=[...document.querySelectorAll('#view-methods p')].find(x=>x.textContent.includes('In the Results tab, users can change the criteria weights'));
  if(mp)mp.innerHTML=mp.innerHTML.replace('In the Results tab, users can change the criteria weights','In the Set Parameters tab, users can change the criteria weights');
  [['introduction','#methods','Methods'],['methods','#parameters','Set Parameters']].forEach(([v,h,t])=>{const r=document.querySelector('#view-'+v+' .page-refs'),d=document.createElement('div');d.className='next-page';d.innerHTML='<a class="next-btn" href="'+h+'">'+t+' →</a>';r.before(d)});
@@ -1009,7 +1011,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   finTechBox(...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)'),onEdit);
   $('param-body').append(box)}
  /* Side panel version: same Technical Assumptions box as Set Parameters; Financial Assumptions at the top of Financial Results
-    and FTE job-years at the top of Socioeconomic Results, each applied with Run */
+    and FTE job-years at the top of Socio-economic Results, each applied with Run */
  if(LAYOUT==='sidepanel'){const pt=document.querySelector('.param-top');finTechBox(...pt.querySelectorAll(':scope>.param-box'),onEdit);
   const fbox=$('fin-ctl').closest('.panel');fbox.classList.add('fin-param','fin-top');sec.prepend(fbox);
   fbox.insertAdjacentHTML('beforeend','<div class="run-all fin-run"><button id="fin-run">Run</button><button id="fin-run-def">Run by Default Values</button></div>');
@@ -1022,16 +1024,16 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   $('fin-run-def').onclick=()=>{finPending={};fbox.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;FM.set(k,k in FM_START?FM_START[k]:FM_VALS[k])});renderFinTab();toRes()};}
  /* With a Financial Results tab, Results is the Techno-economic Results tab */
  const rl=document.querySelector('nav a[href="#suitability"]');if(rl)rl.textContent='Techno-economic Results';
- /* FTE jobs get their own Socioeconomic Results tab (after Financial Results) */
- {const fl=document.querySelector('nav a[href="#financial"]');fl.insertAdjacentHTML('afterend','\n <a href="#socio">Socioeconomic Results</a>');VIEWS.push('socio');
+ /* FTE jobs get their own Socio-economic Results tab (after Financial Results) */
+ {const fl=document.querySelector('nav a[href="#financial"]');fl.insertAdjacentHTML('afterend','\n <a href="#socio">Socio-economic Results</a>');VIEWS.push('socio');
   const sc=document.createElement('section');sc.id='view-socio';sc.hidden=true;$('view-financial').after(sc);
   sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div></div>';
   const jp=$('jb-ag').closest('.panel');jp.style.marginTop='16px';sc.appendChild(jp);setTimeout(()=>{$('lab-yr').onclick=e=>{const b=e.target.closest('button');if(!b)return;finLabYr=+b.dataset.y;$('lab-yr').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderFinTab()}},0);
   sc.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:16px"><div class="sec" style="margin-top:0"><h2 id="fin-lab-h"></h2></div><div class="crop-views" id="lab-yr"><button type="button" class="on" data-y="1">Year 1</button><button type="button" data-y="2">Year 2</button><button type="button" data-y="3">Year 3</button></div><p class="fin-note0" id="fin-lab-n"></p><div class="fin-scroll" style="margin-top:10px"><table class="fin-tbl" id="fin-lab"></table></div></div>');
-  if(LAYOUT==='sidepanel'){$('fin-mine').closest('.sec').insertAdjacentHTML('beforebegin','<div class="res-banner">Results</div>');$('soc-mine').closest('.sec').insertAdjacentHTML('beforebegin','<div class="res-banner">Results</div>')}
+  if(LAYOUT!=='standard'){$('fin-mine').closest('.sec').insertAdjacentHTML('beforebegin','<div class="res-banner">Results</div>');$('soc-mine').closest('.sec').insertAdjacentHTML('beforebegin','<div class="res-banner">Results</div>')}
   const sm=$('soc-mine');sm.innerHTML=$('mine-sel').innerHTML;sm.value=selected;sm.onchange=e=>selectMine(+e.target.value);
   if(LAYOUT==='sidepanel'){const ji=$('job-years').closest('.assume-item'),bx=document.createElement('div');bx.className='panel';
-   bx.innerHTML='<div class="param-box soc-param"><div class="sec" style="margin-top:0"><h2>Socioeconomic Assumptions</h2></div><div class="assume-row"></div><div class="run-all"><button id="soc-run">Run</button></div></div>';
+   bx.innerHTML='<div class="param-box soc-param"><div class="sec" style="margin-top:0"><h2>Socio-economic Assumptions</h2></div><div class="assume-row"></div><div class="run-all"><button id="soc-run">Run</button></div></div>';
    bx.querySelector('.assume-row').appendChild(ji);sc.prepend(bx);sc.children[1].style.marginTop='16px';
    JOBS_C=+$('job-years').value;$('job-years').oninput=e=>{$('jobs-out').value=(+e.target.value).toFixed(2)};
    asmDrop(bx.querySelector('.soc-param'));asmDrop(document.querySelector('.fin-top'));document.querySelectorAll('.param-top>.param-box').forEach(asmDrop);
@@ -1320,7 +1322,7 @@ function route(){const h=location.hash.slice(1)==='reclassification'?'methods':l
 addEventListener('hashchange',route);
 $('cm-det').tagName==='DETAILS'&&$('cm-det').addEventListener('toggle',()=>{if($('cm-det').open)requestAnimationFrame(()=>{cmNeed=true;drawClassMaps()})});
 
-/* Minimum text size of 12 pt (16 px) on the Set Parameters, Results, Financial Results and Socioeconomic Results tabs.
+/* Minimum text size of 12 pt (16 px) on the Set Parameters, Results, Financial Results and Socio-economic Results tabs.
    Any element there whose text is smaller is raised to 16 px, also after tables are re-drawn. */
 function minFont(root){if(!root)return;const els=root.nodeType===1?[root,...root.querySelectorAll('*')]:[];
  for(const e of els){if(e.closest('svg')||e.tagName==='CANVAS')continue;if(parseFloat(getComputedStyle(e).fontSize)<16)e.style.fontSize='16px'}}
