@@ -11,9 +11,9 @@ import os
 import numpy as np
 from matplotlib.path import Path
 from gisio import read_dbf, read_shp, read_tif, ring_area, path, BUILD_DIR
-from input_files import MINES_SHP, ACTIVE_SHP, RASTERS, SNAP_RASTER
+from input_files import MINES_SHP, ACTIVE_SHP, RASTERS, SNAP_RASTER, LAND_USE_2024
 
-FILES = list(RASTERS.items())
+FILES = list(RASTERS.items()) + [("landuse2024", LAND_USE_2024)]   # the last one is for the land-use version
 
 _, recs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
 shapes = read_shp(path(MINES_SHP))

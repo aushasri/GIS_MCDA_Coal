@@ -137,7 +137,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <div id="bar-sent"><\/div>
  <div id="bar" class="bar" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><div class="bar-2" id="bar-2"><\/div><\/div>
  <main id="pg-mine" hidden><\/main><main id="pg-compare" hidden><\/main><main id="pg-method" hidden><\/main>
- <footer class="foot">Land suitability from the NCL GIS study (11 criteria, 30 m grid). Money from the NCL Agri-PV financial model, calculated in this page with the same formulas as the Excel workbook. All money in Indian rupees; 1 crore = 100 lakh.<\/footer><\/div>`}
+ <footer class="foot">Land suitability from the NCL GIS study (${D.criteria.length} criteria, 30 m grid). Money from the NCL Agri-PV financial model, calculated in this page with the same formulas as the Excel workbook. All money in Indian rupees; 1 crore = 100 lakh.<\/footer><\/div>`}
 
 function buildMine(){
   const body=(ans,adj)=>`<div class="ch-b${adj?'':' solo'}"><div class="ans">${ans}<\/div>${adj?`<aside class="adj" aria-label="Inputs for this section">${adj}<\/aside>`:''}<\/div>`;
@@ -284,7 +284,7 @@ ${PER_MINE?`    ${jr('Site engineers',N(L('B6')),perM('B31'))}${jr('Technicians,
   set('h-land','How much of the land is suitable?');set('p-land',`${N(suit)} of ${N(t.total)} hectares (${P(suit/t.total,0)}) are suitable for panels and crops together`);
   set('o-land',`<div class="card"><h3>How the ${N(t.total)} hectares at ${E(name)} divide<\/h3><div class="stack" role="img" aria-label="Suitable and unsuitable land"><i style="flex:${suit};background:#0077BB" title="Suitable"><\/i><i style="flex:${uns};background:#F39A55" title="Unsuitable"><\/i><\/div>
     <div class="keys"><span><i class="sw" style="background:#0077BB"><\/i>Suitable <b>${N(suit)} ha<\/b><\/span><span><i class="sw" style="background:#F39A55"><\/i>Unsuitable <b>${N(uns)} ha<\/b><\/span><\/div>
-    <p class="note">Suitable land scores well across the 11 criteria. Unsuitable land scores low, is still being mined, has the wrong land cover, or is a parcel too small to use. The picture follows the map at the top of the page.<\/p><\/div>`);
+    <p class="note">Suitable land scores well across the ${D.criteria.length} criteria. Unsuitable land scores low, is still being mined, has the wrong land cover, or is a parcel too small to use. The picture follows the map at the top of the page.<\/p><\/div>`);
   /* ----- others: power ----- */
   set('h-solar','How much power fits on that land?');set('p-solar',`${N(f.mw,1)} MW of panels, making about ${N(f.units,1)} crore units of electricity in the first year`);
   const en=[['Sunlight on flat ground',N(g('Energy!B4')),'kWh/m² a year'],['Sunlight on the tilted panels',N(g('Energy!B5')),'kWh/m² a year'],['Share left after dust, heat and wiring losses',P(g('Energy!B6')),''],['Electricity from each kW of panels',N(g('Energy!B7')),'units a year'],['Share of the year at full output',P(g('Energy!B8')),'']];
@@ -346,7 +346,7 @@ const SUMS={T:()=>`In use: ${reg(FM.get(DB+'C35'))}. NCL pays ₹${N(g(DB+'C48')
   9:()=>`Crops and panel washing need ${N(g('Water!B19')/1e5,1)} lakh kL a year`,
   10:()=>`Crop sales ${crT(g('Opex!G17')/100)} in the first year`,
   11:()=>`Income tax ${P(FM.raw('Inputs!B121'),2)}; plant written off over ${N(FM.raw('Inputs!B117'))} years`};
-const CRE={ghi:/ghi/i,slope:/^slope/i,aspect:/aspect/i,wind:/wind/i,substation:/substation/i,soil:/soil/i,pm25:/pm/i,lulc:/land use/i,reservoir:/reservoir/i,rain:/precip/i,minewater:/mine water/i};
+const CRE={ghi:/ghi/i,slope:/^slope/i,aspect:/aspect/i,wind:/wind/i,substation:/substation/i,soil:/soil/i,pm25:/pm/i,lulc:/^land use/i,landuse2024:/ncl 2024/i,reservoir:/reservoir/i,rain:/precip/i,minewater:/mine water/i};
 /* turn a run of "heading, text, heading, text" into collapsible sections */
 function accWrap(root,openRe){let cur=null;[...root.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==='H3'){cur=document.createElement('details');cur.className='acc dacc';cur.innerHTML=`<summary><span class="acc-t">${E(n.textContent)}<\/span>${chev}<\/summary><div class="acc-b"><\/div>`;if(openRe&&openRe.test(n.textContent))cur.open=true;root.insertBefore(cur,n);n.remove()}else if(cur)cur.lastChild.appendChild(n)})}
 function buildMethod(){const pg=q('#pg-method');S.hints=true;
@@ -354,7 +354,7 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   S.ci={};S.cg=[];qa('#view-methods .crit-group').forEach(gp=>{const gn=(gp.querySelector('h4')||{}).textContent||'';S.cg.push(gn);qa('li',gp).forEach(li=>{const b=li.querySelector('b');if(!b)return;const c=D.criteria.find(c=>CRE[c.key]&&CRE[c.key].test(b.textContent));if(c)S.ci[c.key]={g:gn,t:li.textContent.replace(b.textContent,'').replace(/^\s*:\s*/,'')}})});
   pg.innerHTML=`<div class="pagehead"><h1>Method and assumptions<\/h1><p>How the land was scored, and every number behind the results. Change any of them and the results above follow at once.<\/p><\/div>
    <div class="tabs" id="m-tabs"><button type="button" class="mt-1" data-t="study" aria-pressed="true"><i><\/i>The study<\/button><button type="button" class="mt-2" data-t="score"><i><\/i>Agri-PV assumptions<\/button><button type="button" class="mt-3" data-t="asm"><i><\/i>Finance assumptions and labour<\/button><\/div>
-   <div id="m-study"><div class="doc" id="m-study-doc"><\/div><h2 class="mh">Eleven things decide whether land is suitable<\/h2><p class="mp">Each 30 metre square of mine land gets a score of 1, 2 or 3 on every one of these.<\/p><div id="m-crit"><\/div><div class="doc" id="m-refs"><div class="panel"><\/div><\/div><\/div>
+   <div id="m-study"><div class="doc" id="m-study-doc"><\/div><h2 class="mh">${D.criteria.length===12?'Twelve':'Eleven'} things decide whether land is suitable<\/h2><p class="mp">Each 30 metre square of mine land gets a score of 1, 2 or 3 on every one of these.<\/p><div id="m-crit"><\/div><div class="doc" id="m-refs"><div class="panel"><\/div><\/div><\/div>
    <div class="doc" id="m-score" hidden><\/div><div id="m-asm" hidden><\/div>`;
   const iv=$('view-introduction'),mv=$('view-methods');if(iv)q('#m-study-doc').append(...iv.childNodes);if(mv)q('#m-score').append(...mv.childNodes);
   qa('.fin-step6,.next-page',pg).forEach(e=>e.remove());qa('#m-score details.page-refs').forEach(e=>e.remove());
@@ -441,7 +441,7 @@ const PLATE_KEY=[['Dense forest','34653d'],['Open forest','2d963e'],['Scrubs','7
 function platesLayer(mapEl){const src=$('plates');if(!src)return;
   const P=JSON.parse(src.textContent),sl=q('#layer-sel',mapEl),on=()=>sl.value==='plates';let mix=0;
   P.forEach(p=>{p.img=new Image();p.img.onload=()=>draw();p.img.src=p.src});
-  sl.insertAdjacentHTML('afterbegin','<option value="plates">2024 land use (NCL plates)<\/option>');
+  sl.options[0].insertAdjacentHTML('afterend','<option value="plates">2024 land use (NCL plates)<\/option>');
   const box=document.createElement('label');box.className='mixer';box.innerHTML='Land use <input type="range" id="plate-mix" min="0" max="100" value="0" aria-label="Fade from land use to suitability"> Suitability';q('.mapopts',mapEl).prepend(box);
   q('input',box).addEventListener('input',e=>{e.stopPropagation();mix=+e.target.value/100;draw()});
   const p0=paint,l0=legend;
@@ -454,7 +454,7 @@ function platesLayer(mapEl){const src=$('plates');if(!src)return;
     /* a gray base hides the suitability colours, then the plates; the mine without a plate goes first, the chosen mine last */
     c.globalAlpha=1-mix;c.fillStyle='#d6dcd6';c.beginPath();for(const m of D.mines)for(const r of m.drings){r.forEach(([x,y],k)=>{const X=v.tx+x*v.s,Y=v.ty+y*v.s;k?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()}c.fill('nonzero');
     D.mines.forEach((m,i)=>{if(i!==selected&&P.some(p=>p.mine===i))lay(i,selected<0?1:.3)});if(selected>=0)lay(selected,1);c.restore()};
-  sl.value='plates';needPixels=true;draw()}
+  }
 
 /* ---------- start ---------- */
 function boot(){S.imp=D.criteria.map(()=>5);S.crit=critMeans();
