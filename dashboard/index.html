@@ -124,7 +124,7 @@ td{font-variant-numeric:tabular-nums}
 .crop-note li{margin:2px 0}
 .assume-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 24px;align-items:stretch}
 @media(max-width:1400px){.assume-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.assume-item{display:flex;flex-direction:column}
+.assume-item{display:flex;flex-direction:column}.wl .numwrap .num-in{min-width:74px}
 .assume-item h3{margin-top:14px}
 .assume-item .wc{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .assume-item .wl{align-items:flex-start;gap:10px}
@@ -243,7 +243,7 @@ display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0 8px;font-s
 .crop-tbl td{vertical-align:top}
 .crop-tbl td.why{min-width:280px;max-width:380px;line-height:1.45;color:var(--muted)}
 .crop-tbl td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.crop-tbl .num-in{width:78px}
+.crop-tbl .num-in{width:92px}
 .crop-tbl tr.pv-row td{background:#f6f8fb}
 .crop-tbl tr.tot-row td{border-top:2px solid var(--line);font-weight:700}
 .cm-det>summary{cursor:pointer;list-style:none}.cm-det>summary::-webkit-details-marker{display:none}
@@ -332,9 +332,8 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
    <div class="panel">
     <div class="sec" style="margin-top:0"><h2 id="sel-title"><select id="mine-sel" class="title-sel" aria-label="Mine"><option value="-1">Results Total: 11 Mines</option></select></h2><button id="copy-csv">Copy summary as CSV</button></div>
     <div class="stats">
-     <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV <span class="paren">(High and Medium Suitability)</span></h3><strong id="suit-a">—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
+     <div class="stat suit"><h3 class="stat-h">Suitable for Agri-PV <span class="paren">(High and Medium Suitability)</span></h3><strong id="suit-a">—</strong><strong id="cult-a" hidden>—</strong><strong id="suit-mw">—</strong><strong id="suit-jobs">—</strong></div>
      <div class="stat unsuit"><h3 class="stat-h">Unsuitable for Agri-PV <span class="paren">(Low Suitability and Excluded Land)</span></h3><strong id="uns-a">—</strong></div>
-     <div class="stat suit cult" id="cult-box" hidden><h3 class="stat-h">Area of cultivated land <span class="paren" id="cult-p"></span></h3><strong id="cult-a">—</strong></div>
     </div>
     <div class="sec"><h2>Criteria Weights</h2><button id="reset-w">Reset equal weights</button></div>
     <p class="small">Adjust the relative weights for criteria based on importance. </p>
@@ -894,7 +893,12 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   const [bA,bW]=[...$('param-body').querySelectorAll(':scope>.param-box:not(.fin-param)')];
   if(bA&&bW){bA.querySelector('.sec h2').textContent='Technical Assumptions';const wh=bW.querySelector('.sec h2');wh.outerHTML='<h3 class="tech-sub">'+wh.innerHTML+'</h3>';
    /* Size and land settings (share of suitable land used, share cultivated) sit in Technical Assumptions, above Criteria Weights */
-   const tw=document.createElement('div');tw.className='fin-scroll fin-tech';tw.innerHTML='<table class="fin-tbl fin-ctl" id="fin-ctl-t"></table>';tw.addEventListener('change',onEdit);bA.appendChild(tw);
+   const ar=bA.querySelector('.assume-row'),ai=document.createElement('div');ai.className='assume-item fin-land';
+   const sl=(k,lab,cite,mn)=>`<label class="wc assume"><span class="wl"><span>${lab} <span class="cite">${cite}</span></span><span class="numwrap"><input type="number" class="num-in" data-k="${k}" data-pct="1" min="${mn}" max="100" step="1" aria-label="${lab}"></span></span><input type="range" data-r="${k}" min="${mn}" max="100" step="1" aria-label="${lab}"></label>`;
+   ai.innerHTML='<h3>Size and land</h3>'+sl('Dashboard!C15','Share of suitable land used (%)','(10 - 100%)',10)+sl('Dashboard!C17','Share of the land that is cultivated (%)','(85 - 90%, Agri-PV Guideline)',0);
+   ai.addEventListener('change',onEdit);ai.addEventListener('input',e=>{const r=e.target.dataset.r;if(r)ai.querySelector(`input[data-k="${r}"]`).value=e.target.value});
+   ai.querySelectorAll('input[type=range]').forEach(r=>r.addEventListener('change',()=>{const n=ai.querySelector(`input[data-k="${r.dataset.r}"]`);n.value=r.value;n.dispatchEvent(new Event('change',{bubbles:true}))}));
+   (ar||bA).appendChild(ai);
    while(bW.firstChild)bA.appendChild(bW.firstChild);bW.remove()}
   $('param-body').append(box)}
  /* With a Financial Results tab, Results is the Techno-economic Results tab */
@@ -944,7 +948,7 @@ function finCrops(){if(!FM||!$('crop-tbl'))return;const inp=(k,pct)=>{const raw=
   foot=`<tr class="tot-row"><td><b>Total</b></td><td></td><td></td><td></td>${N(fmt((+FMG('Dashboard!E64')||0)*100,1))}${N(fmt(+FMG('Dashboard!F64')||0))}<td></td>${N(f0(FMG('Water!D16')))}${N(f0(FMG('Water!E16')))}<td></td><td></td></tr>`}
  $('crop-tbl').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows+foot;
  {const ss=$('crop-sales-yr');if(ss)ss.onchange=e=>{finSalesYr=e.target.value;finCrops()};}
- $('cult-box').hidden=false;$('cult-a').innerHTML='<b>'+fmt(+FMG('Dashboard!F64')||0)+'</b><em class="u">Hectares</em>';$('cult-p').textContent='('+fmt(100*(+FMG('Dashboard!C17')||0),0)+'% of Suitable Land Cultivated)';$('crop-area-note').textContent='Cultivated area: '+fmt(+FMG('Dashboard!F64')||0)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';}
+ $('cult-a').hidden=false;$('cult-a').innerHTML='<b>'+fmt(+FMG('Dashboard!F64')||0)+'</b><em class="u">Hectares Cultivated ('+fmt(100*(+FMG('Dashboard!C17')||0),0)+'% of Suitable Land)</em>';$('crop-area-note').textContent='Cultivated area: '+fmt(+FMG('Dashboard!F64')||0)+' ha ('+(selected<0?'Results Total: 11 Mines':D.mines[selected].name)+')';}
 const FM_HIDE_ROWS={Inputs:[123,124,125,126,127,128,129,130],Dashboard:[12,13,14,16,18,19,20,23,29,35,61,62,63],Crops:[20,21,22,36,37,38],Water:[13,14,15]}; // Mine / site, How to set the size and typed capacity (rows 12-14) come from the dashboard: the selected mine and its suitable land (Full mine);
 // the read-outs Capacity in the model, Land needed and Does it fit (rows 18-20) are not shown (the model still calculates them).
 const FM_ROW_POS={}; // optional display order per sheet, e.g. {Dashboard:{16:17.5}}
@@ -1025,7 +1029,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  const yellow=k=>finEditable(k)&&(FM_STY[k]||[])[0]==='#FFF2CC';
  const inParams=LAYOUT==='parameters';
  {const o={head:[10],left:['E'],edit:k=>/^Dashboard!C/.test(k),unit:{after:'C'},result:'C',noFill:inParams};
-  if($('fin-ctl-t')){finGrid('fin-ctl-t',S,10,17,['B','C','D','E'],o);finGrid('fin-ctl',S,10,40,['B','C','D','E'],{...o,skip:[11,12,13,14,15,16,17]})}
+  if(document.querySelector('.fin-land')){document.querySelectorAll('.fin-land input').forEach(e=>{const k=e.dataset.k||e.dataset.r;if(document.activeElement!==e)e.value=Math.round((+FM.raw(k)||0)*100)});finGrid('fin-ctl',S,10,40,['B','C','D','E'],{...o,skip:[11,12,13,14,15,16,17]})}
   else finGrid('fin-ctl',S,10,40,['B','C','D','E'],o);}
  finGrid('fin-tar',S,43,49,['B','C','D','E','F','G','H'],{head:[43],left:['H'],edit:k=>/^Dashboard![C-G](4[4-7])$/.test(k),noFill:inParams});
  finCrops();
@@ -1162,6 +1166,12 @@ function route(){const h=location.hash.slice(1)==='reclassification'?'methods':l
 addEventListener('hashchange',route);
 $('cm-det').tagName==='DETAILS'&&$('cm-det').addEventListener('toggle',()=>{if($('cm-det').open)requestAnimationFrame(()=>{cmNeed=true;drawClassMaps()})});
 
+/* Minimum text size of 12 pt (16 px) on the Set Parameters, Results, Financial Results and Socioeconomic Results tabs.
+   Any element there whose text is smaller is raised to 16 px, also after tables are re-drawn. */
+function minFont(root){if(!root)return;const els=root.nodeType===1?[root,...root.querySelectorAll('*')]:[];
+ for(const e of els){if(e.closest('svg')||e.tagName==='CANVAS')continue;if(parseFloat(getComputedStyle(e).fontSize)<16)e.style.fontSize='16px'}}
+function minFontWatch(){['parameters','suitability','financial','socio'].forEach(v=>{const s=$('view-'+v);if(!s)return;minFont(s);
+ new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1)minFont(n)})}).observe(s,{childList:true,subtree:true})})}
 async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
  D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc');
@@ -1172,7 +1182,7 @@ async function init(){try{
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
  S=new Uint8Array(D.count*K);score=new Float64Array(D.count);kind=new Uint8Array(D.count);
  weights=D.criteria.map(()=>100/K);catScores=defaultCats();
- setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();else if(LAYOUT==='sidepanel')setupSidePanelLayout();if(FIN)setupFinancialTab();
+ setTimeout(minFontWatch,0);setupParcels();setupMap();buildClassMaps();if(LAYOUT==='parameters')setupParamsLayout();else if(LAYOUT==='sidepanel')setupSidePanelLayout();if(FIN)setupFinancialTab();
 else{const d=$('cm-det'),dv=document.createElement('div'),sm=d.querySelector('summary'),hd=document.createElement('div');hd.className='sec';hd.style.marginTop='0';hd.append(...sm.childNodes);sm.replaceWith(hd);dv.id='cm-det';dv.append(...d.childNodes);d.replaceWith(dv)}buildWeights();if(LAYOUT==='sidepanel')document.querySelectorAll('#weights input[type=number]').forEach(x=>{x.addEventListener('wheel',()=>{if(document.activeElement===x)x.blur()},{passive:true})});buildCrops();buildRules();for(let j=0;j<K;j++)reclass(j);ready=true;route();calculate();fit();
 }catch(e){$('status').textContent='Unable to load dashboard: '+e.message;console.error(e)}}
 init();
