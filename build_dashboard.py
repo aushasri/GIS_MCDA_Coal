@@ -13,6 +13,7 @@ that opens in any web browser.
 import glob
 import os
 import runpy
+import subprocess
 import shutil
 import sys
 import zipfile
@@ -27,6 +28,11 @@ OUT = os.path.join(ROOT, "docs", "index.html")
 OUT_PARAMS = os.path.join(ROOT, "docs", "set-parameters", "index.html")
 OUT_SIDE = os.path.join(ROOT, "docs", "side-panel", "index.html")
 OUT_FIN = os.path.join(ROOT, "docs", "set-parameters-financial", "index.html")
+OUT_MINE = os.path.join(ROOT, "docs", "mine-by-mine", "index.html")
+OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
+OUT_MINE_MAP = os.path.join(ROOT, "docs", "mine-by-mine-weights", "index.html")
+FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
+FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
 
 def has_mines(folder):
@@ -79,6 +85,21 @@ def find_data(arg):
     sys.exit("Could not find the data. Put it in a data/ folder or pass a .zip or folder path.")
 
 
+def fin_script_for(xlsx, js_name):
+    """Compile a financial-model workbook and return it as a <script> block."""
+    os.makedirs(BUILD, exist_ok=True)
+    js = os.path.join(BUILD, js_name)
+    subprocess.run([sys.executable, os.path.join(SCRIPTS, "compile_fin_model.py"), xlsx, js], check=True)
+    return fin_script_from(js)
+
+
+def fin_script_from(js):
+    """A compiled financial model plus its calculation engine, as a <script> block."""
+    code = (open(js, encoding="utf-8").read() + "\n"
+            + open(os.path.join(ROOT, "dashboard", "fin_model_runtime.js"), encoding="utf-8").read())
+    return "<script>\n" + code.replace("</", "<\\/") + "\n</script>\n"
+
+
 def main():
     data_dir = find_data(sys.argv[1] if len(sys.argv) > 1 else None)
     print("Data folder:", data_dir)
@@ -106,20 +127,49 @@ def main():
     open(OUT_PARAMS, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='parameters';", 1))
     print(f"Dashboard (Set Parameters version) written to {os.path.relpath(OUT_PARAMS, ROOT)}")
 
-    # Fourth version: the Set Parameters version with the financial model.
+    # The financial-model versions also carry the compiled financial-model workbook
+    # (data/NCL_AgriPV_Financial_Model.xlsx) for the Financial Results tab.
     fin_flag = "const FIN=false;"
     if fin_flag not in out:
         sys.exit("dashboard/index.html is missing the FIN flag")
+    fin_script = fin_script_for(FIN_XLSX, "fin_model_data.js")
+    fin_out = out.replace(marker, fin_script + marker, 1).replace(fin_flag, "const FIN=true;", 1)
+
+    # Fourth version: the Set Parameters version with the financial model.
     os.makedirs(os.path.dirname(OUT_FIN), exist_ok=True)
     open(OUT_FIN, "w", encoding="utf-8").write(
-        out.replace(flag, "const LAYOUT='parameters';", 1).replace(fin_flag, "const FIN=true;", 1))
+        fin_out.replace(flag, "const LAYOUT='parameters';", 1))
     print(f"Dashboard (Set Parameters + financial model) written to {os.path.relpath(OUT_FIN, ROOT)}")
 
     # Third version: criteria weights, assumptions and the financial model at the top of the Results tab.
     os.makedirs(os.path.dirname(OUT_SIDE), exist_ok=True)
     open(OUT_SIDE, "w", encoding="utf-8").write(
-        out.replace(flag, "const LAYOUT='sidepanel';", 1).replace(fin_flag, "const FIN=true;", 1))
+        fin_out.replace(flag, "const LAYOUT='sidepanel';", 1))
     print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
+
+    # Fifth to seventh versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
+    # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
+    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
+    # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
+    # The third uses the HTML model too, with the criteria weights beside the map.
+    page = os.path.join(ROOT, "dashboard", "mine-by-mine")
+    head = open(os.path.join(page, "head.html"), encoding="utf-8").read()
+    story = open(os.path.join(page, "page.js"), encoding="utf-8").read()
+    html_model = fin_script_from(os.path.join(page, "html_model_data.js"))
+    w_flag = "const MAP_WEIGHTS=false;"
+    if w_flag not in story:
+        sys.exit("dashboard/mine-by-mine/page.js is missing the MAP_WEIGHTS flag")
+    story_w = story.replace(w_flag, "const MAP_WEIGHTS=true;", 1)
+    for target, model, script, name in (
+            (OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
+            (OUT_MINE_HTML, html_model, story, "HTML model"),
+            (OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map")):
+        engine = out.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
+        engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        open(target, "w", encoding="utf-8").write(
+            head + '<body>\n<div id="story"></div>' + engine + "<script>\n" + script + "</script>\n</body>\n</html>\n")
+        print(f"Dashboard (mine-by-mine, {name}) written to {os.path.relpath(target, ROOT)}")
 
 
 if __name__ == "__main__":
