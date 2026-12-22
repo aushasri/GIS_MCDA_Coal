@@ -52,7 +52,7 @@ hr{border:0;border-top:1px solid var(--line);margin:18px 0}
 .good{background:#e5f2ea;border-left:3px solid var(--ok);border-radius:4px;padding:10px 13px;font-size:12.5px;margin:0 0 16px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stat{background:#fff;border:1px solid var(--line);border-top:4px solid #9aaba2;border-radius:8px;padding:12px 13px}
-.stat.suit{border-top-color:#0077BB}.stat.cult{grid-column:1/-1}.soc-tot{grid-column:1/-1;max-width:760px}.stat.unsuit{border-top-color:#F39A55}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
+.stat.suit{border-top-color:#0077BB}.stat.kpi{border-top-color:#1F4E3D}.stat.cult{grid-column:1/-1}.soc-tot{grid-column:1/-1;max-width:760px}.stat.unsuit{border-top-color:#F39A55}.stat.low{border-top-color:var(--low)}.stat.medium{border-top-color:var(--medium)}.stat.high{border-top-color:var(--high)}
 .stat small{font-size:11px}
 .stat .stat-h{font-size:20px;font-weight:800;margin:2px 0 8px;letter-spacing:-.2px}
 .stat strong{margin:10px 0 4px}
@@ -104,10 +104,10 @@ td{font-variant-numeric:tabular-nums}
 .assume .cite{color:var(--muted);font-size:.9em;white-space:nowrap}
 .paren{font-weight:500;font-size:.72em;color:var(--muted)}
 .stat-h .paren{display:block;font-size:14px;margin-top:2px}
-.stat.jobs{margin:0 0 14px;max-width:760px;border-top-color:#0077BB}
+.stat.jobs{margin:0 0 14px;max-width:760px;border-top-color:#1F4E3D}
 .job-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
 .job-cols h4{margin:0 0 4px;font-size:15px}
-.job-sub{margin-top:10px;padding-left:12px;border-left:3px solid #0077BB}
+.job-sub{margin-top:10px;padding-left:12px;border-left:3px solid #1F4E3D}
 .job-sub h5{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:700}
 .job-dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 18px;margin:0;font-size:15px}
 .job-dl .tot{border-top:1px solid var(--line);padding-top:4px;font-weight:700;color:inherit}
@@ -1121,7 +1121,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  $('fin-mine').value=selected;$('fin-head').textContent=t('A2');
  {const kv=(v,u)=>`<strong><b>${v}</b><em class="u">${u}</em></strong>`,n=k=>+FMG('Dashboard!'+k)||0,cr=k=>fmt(n(k),0),pc=k=>fmt(n(k)*100,1);
   const mb=(c,cls)=>`<div class="stat ${cls}"><h3 class="stat-h">${esc(fmtX(FMG('Dashboard!'+c+'67')).replace(/:.*/,''))} <span class="paren">(${esc(fmtX(FMG('Dashboard!'+c+'67')).replace(/^[^:]*:\s*/,''))})</span></h3>${kv(cr(c+'79'),'INR crore 5-year net profit')}${kv(pc(c+'81'),'% IRR on own funds (25 years)')}${kv(cr(c+'83'),'INR crore net present value')}${kv(fmt(n(c+'84'),0),'Years payback')}</div>`;
-  $('fin-kpis').innerHTML=`<div class="stat suit"><h3 class="stat-h">Investment</h3>${kv(cr('C70'),'INR crore total investment')}${kv(fmt(n('C18'),1),'MWp solar capacity')}${kv(fmt(n('D86'),2),'Crore units electricity generated, Year 1')}</div>`+mb('C','suit')+mb('D','unsuit');}
+  $('fin-kpis').innerHTML=`<div class="stat kpi"><h3 class="stat-h">Investment</h3>${kv(cr('C70'),'INR crore total investment')}${kv(fmt(n('C18'),1),'MWp solar capacity')}${kv(fmt(n('D86'),2),'Crore units electricity generated, Year 1')}</div>`+mb('C','kpi')+mb('D','kpi');}
  $('fin-glance-h').textContent='1. Top Line Results';finGlance();
  const yellow=k=>finEditable(k)&&(FM_STY[k]||[])[0]==='#FFF2CC';
  const inParams=LAYOUT==='parameters'||LAYOUT==='sidepanel';
@@ -1137,7 +1137,7 @@ if($('fin-cc')){$('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc
  
  /* Labour table for Year 1, 2 or 3: staff numbers, person-days and jobs stay the same; rates and wage costs rise with wage escalation (Inputs B91), as on the Opex sheet */
  if($('soc-kpis')){const kv=(v,u)=>`<strong><b>${v}</b><em class="u">${u}</em></strong>`,n=k=>+FMG(k)||0;
-  $('soc-kpis').innerHTML=`<div class="stat suit"><h3 class="stat-h">Jobs <span class="paren">(Lifetime)</span></h3>${kv(fmt(n('Labour!B18'),0),'FTE job-years')}</div><div class="stat suit"><h3 class="stat-h">Operating Jobs <span class="paren">(Each Year)</span></h3>${kv(fmt(n('Labour!B15'),0),'Solar plant jobs')}${kv(fmt(n('Labour!B16'),0),'Farm jobs')}${kv(fmt(n('Labour!B17'),0),'Total operating jobs')}</div><div class="stat unsuit"><h3 class="stat-h">Local Wages <span class="paren">(Year 1)</span></h3>${kv(fmt(n('Labour!D19'),1),'INR lakh paid to local workers')}</div>`}
+  $('soc-kpis').innerHTML=`<div class="stat kpi"><h3 class="stat-h">Jobs <span class="paren">(Lifetime)</span></h3>${kv(fmt(n('Labour!B18'),0),'FTE job-years')}</div><div class="stat kpi"><h3 class="stat-h">Operating Jobs <span class="paren">(Each Year)</span></h3>${kv(fmt(n('Labour!B15'),0),'Solar plant jobs')}${kv(fmt(n('Labour!B16'),0),'Farm jobs')}${kv(fmt(n('Labour!B17'),0),'Total operating jobs')}</div><div class="stat kpi"><h3 class="stat-h">Local Wages <span class="paren">(Year 1)</span></h3>${kv(fmt(n('Labour!D19'),1),'INR lakh paid to local workers')}</div>`}
  if($('fin-lab')){const y=finLabYr,esc=+FMG('Inputs!B91')||0,f=(1+esc)**(y-1);
   $('fin-lab-h').textContent=fmtX(FMG('Labour!A1')).replace(/Year-1 prices/,'Year-'+y+' prices');
   $('fin-lab-n').textContent=fmtX(FMG('Labour!A2'))+(y>1?' Staff numbers and jobs stay the same; wages rise '+fmt(esc*100,0)+'% a year (wage escalation), so rates and costs are '+fmt((f-1)*100,1)+'% above Year 1.':'');
