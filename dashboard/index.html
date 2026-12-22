@@ -124,7 +124,7 @@ td{font-variant-numeric:tabular-nums}
 .crop-note li{margin:2px 0}
 .assume-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 24px;align-items:stretch}
 @media(max-width:1400px){.assume-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.assume-item{display:flex;flex-direction:column}.wl .numwrap .num-in{min-width:74px}
+.assume-item{display:flex;flex-direction:column}.wl .numwrap .num-in{min-width:74px}.assume-item,.assume-item .wc,.assume-item .wl{min-width:0}.assume-item .wl>span:first-child{min-width:0;overflow-wrap:anywhere}
 .assume-item h3{margin-top:14px}
 .assume-item .wc{flex:1;display:flex;flex-direction:column;justify-content:space-between}
 .assume-item .wl{align-items:flex-start;gap:10px}
@@ -196,8 +196,39 @@ td{font-variant-numeric:tabular-nums}
 @media(min-width:901px) and (max-width:1250px){.sidepanel .param-top #weights,.params #param-body #weights{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fin-sub-title{color:#1F4E3D;font-weight:700;font-size:13px;margin:0}
 .fin-bar{background:#DDEBE3;color:#1F4E3D;font-weight:700;font-size:14px;padding:6px 10px;margin:18px 0 0}
-.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-tech{margin:14px 0 4px}.crop-views{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}.crop-views button{background:#fff;border:1px solid #bdcfc3;color:#1f4e3d;font-weight:600}.crop-views button.on{background:#1f4e3d;color:#fff;border-color:#1f4e3d}.crop-tbl th .th-sel{font:inherit;font-weight:700;color:inherit;background:#fff;border:1px solid #bdcfc3;border-radius:5px;padding:3px 4px;max-width:190px;white-space:normal}.crop-tbl th .th-note{display:block;font-weight:400;font-size:11px;margin-top:3px}.crop-tbl.fin-crops{font-size:15px}.crop-tbl.fin-crops th{font-size:14px}.crop-tbl.fin-crops td.why{min-width:340px;max-width:460px;font-size:14px}.crop-tbl .crop-nm{display:block;color:#1F4E3D;font-size:15px;margin-bottom:6px}.crop-tbl.fin-crops .num-in{width:86px;font-size:15px}.crop-tbl td.why p{margin:0 0 6px}.crop-tbl td.why p:last-child{margin:0}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param,.param-box.fin-tech{padding-top:2px}.fin-param-h,.fin-tech-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
+.fin-sticky{position:sticky;top:0;z-index:5;box-shadow:0 6px 10px -6px rgba(0,0,0,.25)}.fin-note0{margin:0}.fin-scroll.fin-gap{margin-top:16px}.fin-tech{margin:14px 0 4px}.crop-views{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}.crop-views button{background:#fff;border:1px solid #bdcfc3;color:#1f4e3d;font-weight:600}.crop-views button.on{background:#1f4e3d;color:#fff;border-color:#1f4e3d}.crop-tbl th .th-sel{font:inherit;font-weight:700;color:inherit;background:#fff;border:1px solid #bdcfc3;border-radius:5px;padding:3px 4px;max-width:190px;white-space:normal}.crop-tbl th .th-note{display:block;font-weight:400;font-size:11px;margin-top:3px}.crop-tbl.fin-crops{font-size:16px;min-width:0;width:100%}.crop-tbl.fin-crops th{font-size:16px;overflow-wrap:anywhere;hyphens:auto;padding:6px 5px}.crop-tbl.fin-crops td{padding:6px 5px}@media(max-width:1450px){.crop-tbl.fin-crops th,.crop-tbl.fin-crops td{padding:5px 3px}.crop-tbl.fin-crops td.why{min-width:120px;width:130px}.crop-tbl th .th-sel{max-width:130px}.crop-tbl.fin-crops .num-in{padding:4px 2px}}.crop-tbl.fin-crops td.why{min-width:150px;width:170px;max-width:190px}.crop-tbl .crop-nm{display:block;color:#1F4E3D;margin-bottom:4px}.crop-why summary{cursor:pointer;color:#0077BB;font-size:16px}.crop-why[open] summary{margin-bottom:6px}.crop-tbl.fin-crops .num-in{width:100%;min-width:58px;max-width:84px;padding:4px 3px;font-size:16px;-moz-appearance:textfield}.crop-tbl.fin-crops .num-in::-webkit-inner-spin-button,.crop-tbl.fin-crops .num-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.crop-tbl td.why p{margin:0 0 6px}.crop-tbl td.why p:last-child{margin:0}.fin-step6{margin:18px 0 6px}.fin-step6 details{margin-top:6px}.fin-sc td:first-child{width:24%}.param-box.fin-param,.param-box.fin-tech{padding-top:2px}.fin-param-h,.fin-tech-h{margin:12px 0 10px}.tech-sub{margin:0;font-size:16px}
 .fin-scroll{overflow-x:auto}
+@media(max-width:700px){
+ .stack-tbl,.stack-tbl tbody,.stack-tbl tr,.stack-tbl td{display:block;width:auto!important;min-width:0!important;max-width:none!important}
+ .stack-tbl{min-width:0!important;border:0}
+ .stack-tbl tr.stack-h{display:none}
+ .stack-tbl tr.stack-h:has(select){display:block;border:0;padding:0;margin:0 0 10px;background:none}.stack-tbl tr.stack-h:has(select) th{display:none}.stack-tbl tr.stack-h:has(select) th:has(select){display:block;background:none;border:0;padding:0;text-align:left}.stack-tbl tr.stack-h th select{max-width:100%!important}
+ .stack-tbl tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:6px 10px;background:#fff}
+ .stack-tbl td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0!important;padding:5px 0!important;text-align:right!important;white-space:normal!important}
+ .stack-tbl td[data-l]::before{content:attr(data-l);font-weight:600;text-align:left;flex:1 1 55%;color:var(--muted)}
+ .stack-tbl td[data-l=""]::before{display:none}
+ .stack-tbl td:first-child,.stack-tbl td[colspan]{display:block;text-align:left!important;font-weight:700}
+ .stack-tbl td:empty{display:none}
+ .stack-tbl td input,.stack-tbl td select{max-width:50%;flex:0 0 auto}
+ .stack-tbl td.why{font-weight:400}
+}
+@media(min-width:701px) and (max-width:1300px){
+ .crop-tbl.fin-crops.stack-tbl,.crop-tbl.fin-crops.stack-tbl tbody,.crop-tbl.fin-crops.stack-tbl tr,.crop-tbl.fin-crops.stack-tbl td{display:block;width:auto!important;min-width:0!important;max-width:none!important}
+ .crop-tbl.fin-crops.stack-tbl{min-width:0!important;border:0}
+ .crop-tbl.fin-crops.stack-tbl tr.stack-h{display:none}
+ .crop-tbl.fin-crops.stack-tbl tr.stack-h:has(select){display:block;border:0;padding:0;margin:0 0 10px;background:none}.crop-tbl.fin-crops.stack-tbl tr.stack-h:has(select) th{display:none}.crop-tbl.fin-crops.stack-tbl tr.stack-h:has(select) th:has(select){display:block;background:none;border:0;padding:0;text-align:left}.crop-tbl.fin-crops.stack-tbl tr.stack-h th select{max-width:100%!important}
+ .crop-tbl.fin-crops.stack-tbl tr{border:1px solid var(--line);border-radius:8px;margin:0 0 10px;padding:6px 10px;background:#fff}
+ .crop-tbl.fin-crops.stack-tbl td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0!important;padding:5px 0!important;text-align:right!important;white-space:normal!important}
+ .crop-tbl.fin-crops.stack-tbl td[data-l]::before{content:attr(data-l);font-weight:600;text-align:left;flex:1 1 55%;color:var(--muted)}
+ .crop-tbl.fin-crops.stack-tbl td[data-l=""]::before{display:none}
+ .crop-tbl.fin-crops.stack-tbl td:first-child,.crop-tbl.fin-crops.stack-tbl td[colspan]{display:block;text-align:left!important;font-weight:700}
+ .crop-tbl.fin-crops.stack-tbl td:empty{display:none}
+ .crop-tbl.fin-crops.stack-tbl td input,.crop-tbl.fin-crops.stack-tbl td select{max-width:50%;flex:0 0 auto}
+ .crop-tbl.fin-crops.stack-tbl td.why{font-weight:400}
+ .crop-tbl.fin-crops.stack-tbl tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.crop-tbl.fin-crops.stack-tbl tr.stack-h{grid-column:1/-1}.crop-tbl.fin-crops.stack-tbl tr.tot-row{grid-column:1/-1}
+}
+
+#fin-ctl tr:not(.fin-sub) td,#fin-ctl td input,#fin-ctl td select,#fin-ctl .fin-res-v,#fin-tar tr td,#fin-tar td input,#fin-tar td select{font-weight:400!important}
 .fin-tbl{border-collapse:collapse;width:100%;font-size:13px;font-family:inherit}
 .fin-tbl th,.fin-tbl td,.fin-tbl input,.fin-tbl select{font-size:13px;font-family:inherit;line-height:1.35}
 .fin-glance tr.fin-all td{border-top:2px solid #1F4E3D}.fin-note{margin:4px 0 0;color:var(--muted)}.fin-sticky.fin-nostick{position:static;box-shadow:none}
@@ -861,7 +892,7 @@ function finSync(){if(!FM||!results||!union)return;
  D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
  FM.set('Dashboard!C12',selected<0?FM_ALL:D.mines[selected].name);FM.set('Dashboard!C16',dens());FM.set('Inputs!B14',jobsPMW());
- finDirty=true;if(!$('view-financial').hidden||!$('view-suitability').hidden||!$('view-methods').hidden||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
+ finDirty=true;if(!$('view-financial').hidden||!$('view-suitability').hidden||!$('view-methods').hidden||($('view-socio')&&!$('view-socio').hidden)||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
 function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  const res=document.querySelector('nav a[href="#suitability"]');res.insertAdjacentHTML('afterend','\n <a href="#financial">Financial Results</a>');VIEWS.push('financial');
  const sec=document.createElement('section');sec.id='view-financial';sec.hidden=true;$('view-suitability').after(sec);
@@ -908,6 +939,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
   const sc=document.createElement('section');sc.id='view-socio';sc.hidden=true;$('view-financial').after(sc);
   sc.innerHTML='<div class="panel"><div class="sec" style="margin-top:0"><h2><select id="soc-mine" class="title-sel" aria-label="Mine"></select></h2></div></div>';
   const jp=$('jb-ag').closest('.panel');jp.style.marginTop='16px';sc.appendChild(jp);
+  sc.insertAdjacentHTML('beforeend','<div class="panel" style="margin-top:16px"><div class="sec" style="margin-top:0"><h2 id="fin-lab-h"></h2></div><p class="fin-note0" id="fin-lab-n"></p><div class="fin-scroll" style="margin-top:10px"><table class="fin-tbl" id="fin-lab"></table></div></div>');
   const sm=$('soc-mine');sm.innerHTML=$('mine-sel').innerHTML;sm.value=selected;sm.onchange=e=>selectMine(+e.target.value);}
  /* Crops: the model's crop mix is combined with the Commercial Crops table, and Crop data and Water move with it,
     to one place on the Techno-economic Results tab right below the maps */
@@ -923,7 +955,7 @@ function setupFinancialTab(){FM=makeModel({...FM_VALS,...FM_START},FM_FNS);
  /* Methods: the workbook's input list becomes Step 6: Financial Modeling (input cells editable, formula cells not, as in the workbook) */
  {const mv=$('view-methods'),ref=mv.querySelector('.next-page')||mv.querySelector('.page-refs'),d=$('fin-in').closest('details'),pn=d.closest('.panel'),st=document.createElement('div');
   st.className='fin-step6';st.innerHTML='<h3>Step 6: Financial Modeling</h3><p>Six crops have been tested on NCL mine areas: pigeon pea, pearl millet, green gram, black gram, Dinanath grass and stylo. Their yields were measured on raw, unirrigated materials, so the model uses them in full from Year 1. Turmeric and lemongrass have not been tested yet, so their yields come from open fields.</p><p>Reclaimed soil needs two to three seasons to build fertility, so the model lowers sales of the untested crops in the first years: Year 1 sales are 70% and Year 2 sales are 85% of sales at full yield, and from Year 3 they get full yield. These percentages can be changed in the inputs below (Year-1 and Year-2 yield for crops not yet tested on NCL spoil).</p>';st.appendChild(d);ref.before(st);pn.remove();st.addEventListener('change',onEdit);}
- addEventListener('hashchange',()=>{if(['#financial','#parameters','#suitability','#methods'].includes(location.hash)&&finDirty)renderFinTab()});}
+ addEventListener('hashchange',()=>{if(['#financial','#parameters','#suitability','#methods','#socio'].includes(location.hash)&&finDirty)renderFinTab()});}
 /* Commercial Crops table from the financial model: one row per crop (Dashboard crop mix rows 53-60, Crops sheet rows 12-19) */
 let finCropView='plan',finSalesYr='N';
 function finCrops(){if(!FM||!$('crop-tbl'))return;const inp=(k,pct)=>{const raw=FM.raw(k);if(!finEditable(k)||(!/^(Dashboard!|Crops![IL]\d)/.test(k)&&(FM_STY[k]||[])[0]!=='#FFF2CC'))return esc(finShow(k)); // yield and price editable for every crop
@@ -938,12 +970,12 @@ function finCrops(){if(!FM||!$('crop-tbl'))return;const inp=(k,pct)=>{const raw=
   const SY=finSalesYr,sopt=[['N','Sales at full yield (INR lakh/yr)'],['O','Sales in Year 1 (INR lakh)'],['P','Sales in Year 2 (INR lakh)']];
   const salesH=`<select id="crop-sales-yr" class="th-sel" aria-label="Sales year">${sopt.map(([v,l])=>`<option value="${v}"${v===SY?' selected':''}>${l}</option>`).join('')}</select>`;
   head=['Agri-PV Crop type',...cc.map(c=>fmtX(FMG('Crops!'+c+'27'))),'Production at full yield (tonnes/yr)','Selling Price (INR/tonne)',salesH];
-  crops.forEach((c,i)=>{const q=12+i,r=28+i;rows+=`<tr><td class="why"><b class="crop-nm">${esc(c.name)}</b>${why(i,q)}</td>`+cc.map(col=>{const k='Crops!'+col+r;return(FM_STY[k]||[])[0]==='#FFF2CC'?N(inp(k)):N(['K','M'].includes(col)?'<b>'+f0(FMG(k))+'</b>':f0(FMG(k)))}).join('')+`${N(fmt(+FMG('Crops!M'+q)||0,1))}${N(inp('Crops!L'+q))}${N(fmt(+FMG('Crops!'+SY+q)||0,1))}</tr>`});
+  crops.forEach((c,i)=>{const q=12+i,r=28+i;rows+=`<tr><td class="why"><b class="crop-nm">${esc(c.name)}</b><details class="crop-why"><summary>Details</summary>${why(i,q)}</details></td>`+cc.map(col=>{const k='Crops!'+col+r;return(FM_STY[k]||[])[0]==='#FFF2CC'?N(inp(k)):N(['K','M'].includes(col)?'<b>'+f0(FMG(k))+'</b>':f0(FMG(k)))}).join('')+`${N(fmt(+FMG('Crops!M'+q)||0,1))}${N(inp('Crops!L'+q))}${N(fmt(+FMG('Crops!'+SY+q)||0,1))}</tr>`});
   foot=`<tr class="tot-row"><td><b>Total / weighted average</b></td>${cc.map(col=>['K','L','M'].includes(col)?N(f0(FMG('Crops!'+col+'39'))):'<td></td>').join('')}${N(fmt(+FMG('Crops!M23')||0,1))}<td></td>${N(fmt(+FMG('Crops!'+SY+'23')||0,1))}</tr>`}
  else{
   head=['Agri-PV Crop type','Agri-PV zone','Season','Share of cultivated land (%)','Share after rescaling (%)',areaH,'Irrigation need in open field (mm/yr)','Water need under Agri-PV (kL/yr)','Water saved by shade (kL/yr)','Yield (tonnes/ha)','Yield factor under panels (%)'];
   crops.forEach((c,i)=>{const r=53+i,q=12+i;
-   rows+=`<tr><td class="why"><b class="crop-nm">${esc(c.name)}</b>${why(i,q)}</td><td>${esc(fmtX(FMG('Crops!D'+q)))}</td><td>${esc(fmtX(FMG('Crops!E'+q)))}</td>${N(inp('Dashboard!D'+r,true))}${N(fmt((+FMG('Dashboard!E'+r)||0)*100,1))}${N(fmt(+FMG('Dashboard!F'+r)||0))}`+
+   rows+=`<tr><td class="why"><b class="crop-nm">${esc(c.name)}</b><details class="crop-why"><summary>Details</summary>${why(i,q)}</details></td><td>${esc(fmtX(FMG('Crops!D'+q)))}</td><td>${esc(fmtX(FMG('Crops!E'+q)))}</td>${N(inp('Dashboard!D'+r,true))}${N(fmt((+FMG('Dashboard!E'+r)||0)*100,1))}${N(fmt(+FMG('Dashboard!F'+r)||0))}`+
     `${N(inp('Water!B'+(5+i)))}${N(f0(FMG('Water!D'+(5+i))))}${N(f0(FMG('Water!E'+(5+i))))}${N(inp('Crops!I'+q))}${N(inp('Crops!J'+q,true))}</tr>`});
   foot=`<tr class="tot-row"><td><b>Total</b></td><td></td><td></td><td></td>${N(fmt((+FMG('Dashboard!E64')||0)*100,1))}${N(fmt(+FMG('Dashboard!F64')||0))}<td></td>${N(f0(FMG('Water!D16')))}${N(f0(FMG('Water!E16')))}<td></td><td></td></tr>`}
  $('crop-tbl').innerHTML='<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>'+rows+foot;
@@ -1038,6 +1070,7 @@ function renderFinTab0(){finDirty=false;const S='Dashboard',t=k=>fmtX(FMG(S+'!'+
  
 if($('fin-cc')){$('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc','Crops',27,39,['A','B','C','D','E','G','H','F','I','J','K','L','M','Q'],{head:[27],left:['Q'],edit:yellow});}
  
+ if($('fin-lab')){$('fin-lab-h').textContent=fmtX(FMG('Labour!A1'));$('fin-lab-n').textContent=fmtX(FMG('Labour!A2'));finGrid('fin-lab','Labour',4,19,['A','B','C','D','E'],{head:[4],left:['E']});}
  {const o={left:['C','D'],plainHead:true,edit:k=>/^Inputs!B/.test(k),ret:true},cols=['A','B','C','G','D'];
   /* Section 12 (scenario multipliers) keeps its own columns: Driver, Base, Conservative, Optimistic, Active value */
   $('fin-in').innerHTML=finGrid(0,'Inputs',3,122,cols,{...o,head:[3]})+finGrid(0,'Inputs',123,130,['A','B','C','D','E'],{ret:true,head:[124],edit:k=>/^Inputs![BCD]/.test(k),noHide:true})+finGrid(0,'Inputs',131,135,cols,o);}
@@ -1170,8 +1203,17 @@ $('cm-det').tagName==='DETAILS'&&$('cm-det').addEventListener('toggle',()=>{if($
    Any element there whose text is smaller is raised to 16 px, also after tables are re-drawn. */
 function minFont(root){if(!root)return;const els=root.nodeType===1?[root,...root.querySelectorAll('*')]:[];
  for(const e of els){if(e.closest('svg')||e.tagName==='CANVAS')continue;if(parseFloat(getComputedStyle(e).fontSize)<16)e.style.fontSize='16px'}}
-function minFontWatch(){['parameters','suitability','financial','socio'].forEach(v=>{const s=$('view-'+v);if(!s)return;minFont(s);
- new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1)minFont(n)})}).observe(s,{childList:true,subtree:true})})}
+/* On phones, data tables are shown as one card per row: each cell carries its column header as a label (data-l). */
+function stackLabels(t){const grid=[];let hr=0;[...t.rows].forEach((r,ri)=>{if(!r.querySelector('th')||r.querySelector('td'))return;hr++;let c=0;
+  for(const th of r.cells){while(grid[ri]&&grid[ri][c])c++;const cs=th.colSpan||1,rs=th.rowSpan||1,sel=th.querySelector('select'),txt=sel?(sel.selectedOptions[0]||{}).text||'':th.textContent.trim();
+   for(let a=0;a<rs;a++)for(let b=0;b<cs;b++){(grid[ri+a]=grid[ri+a]||[])[c+b]=txt}c+=cs}});
+ if(!hr)return;const n=Math.max(...grid.filter(Boolean).map(g=>g.length)),lab=[];
+ for(let c=0;c<n;c++){const parts=[];grid.forEach(g=>{if(g&&g[c]&&!parts.includes(g[c]))parts.push(g[c])});lab[c]=parts.join(' – ')}
+ t.classList.add('stack-tbl');[...t.rows].forEach(r=>{if(r.querySelector('th')&&!r.querySelector('td')){r.classList.add('stack-h');return}let c=0;
+  for(const td of r.cells){if(c>0||td.colSpan>1)td.dataset.l=td.colSpan>1?'':(lab[c]||'');c+=td.colSpan||1}})}
+function stackAll(root){(root.tagName==='TABLE'?[root]:[...root.querySelectorAll('table')]).forEach(t=>{if(!t.classList.contains('src-tbl'))stackLabels(t)});const pt=root.closest&&root.closest('table');if(pt&&!pt.classList.contains('src-tbl'))stackLabels(pt)}
+function minFontWatch(){['introduction','methods','parameters','suitability','financial','socio'].forEach(v=>{const s=$('view-'+v);if(!s)return;minFont(s);stackAll(s);
+ new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType===1)minFont(n)});if(m.target.nodeType===1)stackAll(m.target)}}).observe(s,{childList:true,subtree:true})})}
 async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
  D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc');
