@@ -9,7 +9,7 @@ criteria on a 30 m grid.
 
 **To view the dashboard**, open `docs/index.html` in any web browser. A second version with a separate Set Parameters tab is written to `docs/set-parameters/index.html`. A copy of that version with the financial model is written to `docs/set-parameters-financial/index.html`. A third version, with the criteria weights and assumptions at the top of the Results tab and the financial model, is written to `docs/side-panel/index.html`.
 
-A mine-by-mine version is written to `docs/mine-by-mine/index.html`. Its look and page script are in `dashboard/mine-by-mine/`, and its money figures come from `data/NCL_AgriPV_Financial_Model2.xlsx`.
+A mine-by-mine version is written to `docs/mine-by-mine/index.html`. Its look and page script are in `dashboard/mine-by-mine/`, and its money figures come from `data/NCL_AgriPV_Financial_Model2.xlsx`. A copy that uses the calculations from `NCL_AgriPV_site_v7.html` instead (`dashboard/mine-by-mine/html_model_data.js`) is written to `docs/mine-by-mine-html/index.html`.
 
 **Financial Results tab** (the two financial-model versions): the workbook `data/NCL_AgriPV_Financial_Model.xlsx` is compiled into the page by `scripts/compile_fin_model.py` and recalculated live (every formula; checked against Excel's own values). Each mine's suitable land, the selected mine, MW per hectare and FTE job-years per MW come from the dashboard. To change the model, edit the workbook and run `python build_dashboard.py` again. No ArcGIS or Python is
 needed, and it works offline.
