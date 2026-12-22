@@ -1127,12 +1127,13 @@ function finGrid(id,sh,r1,r2,cols,opt={}){finNoFill=!!(opt.noFill);const RES=opt
  const pos=FM_ROW_POS[sh]||{},order=[];for(let r=r1;r<=r2;r++)order.push(r);order.sort((a,b)=>(pos[a]??a)-(pos[b]??b));
  for(const r of order){if(hide.includes(r))continue;const keys=cols.map(c=>sh+'!'+c+r);if(!keys.some(k=>FM.raw(k)!=null||FM.isFormula(k)))continue;
   const al=c=>left.has(c)?'left':'center';
-  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(!opt.plainHead){if(colPct(c)&&!/%/.test(h))h+=' (%)';else if(!U&&dataRows.some(r=>finX(sh+'!'+c+r)))h+=' (x)';}return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(U&&c===U.after?`<th${finSty(keys[i],'center')}>Unit</th>`:'')+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Calculated</th>`:'')}).join('')}</tr>`);continue}
+  if(head.includes(r)){rows.push(`<tr class="fin-th">${cols.map((c,i)=>{let h=fmtK(keys[i]);if(!opt.plainHead){if(colPct(c)&&!/%/.test(h))h+=' (%)';else if(!U&&dataRows.some(r=>finX(sh+'!'+c+r)))h+=' (x)';}return`<th${finSty(keys[i],'center')}>${esc(h)}</th>`+(RES&&c===RES?`<th${finSty(keys[i],'center')}>Calculated</th>`:'')}).join('')}</tr>`);continue}
   const lab=FMG(keys[0]),rest=keys.slice(1).filter(k=>FM.raw(k)!=null||FM.isFormula(k));
-  if(!rest.length){rows.push(`<tr class="fin-sub"><td colspan="${cols.length+(U?1:0)+(RES?1:0)}"${finSty(keys[0],'left')}>${esc(fmtX(lab))}</td></tr>`);continue}
-  rows.push(`<tr>${cols.map((c,i)=>{const k=keys[i],cell=i===0?`<td${finSty(k,'left')}>${esc(fmtX(lab))}</td>`:finCell(k,al(c),edit(k));
+  if(!rest.length){rows.push(`<tr class="fin-sub"><td colspan="${cols.length+(RES?1:0)}"${finSty(keys[0],'left')}>${esc(fmtX(lab))}</td></tr>`);continue}
+  const un=U?finUnit(lab,keys[Math.max(1,cols.indexOf(U.after))],U.def):'',ll=String(fmtX(lab)).toLowerCase(),labU=fmtX(lab)+(un&&!ll.includes('('+un.toLowerCase())&&!ll.includes(un.toLowerCase()+')')&&!(un==='x'&&ll.includes('(multiplier)'))?' ('+un+')':'');
+  rows.push(`<tr>${cols.map((c,i)=>{const k=keys[i],cell=i===0?`<td${finSty(k,'left')}>${esc(labU)}</td>`:finCell(k,al(c),edit(k));
    const rk=FM_RESULT[keys[1]];
-   return cell+(U&&c===U.after?`<td class="fin-unit">${esc(finUnit(lab,keys[Math.max(1,cols.indexOf(U.after))],U.def))}</td>`:'')+(RES&&c===RES?`<td class="fin-res">${rk?esc(rk[0])+'<br><span class="fin-res-v">'+esc(finShow(rk[1])+(finPct(rk[1])?'%':''))+'</span>':''}</td>`:'')}).join('')}</tr>`)}
+   return cell+(RES&&c===RES?`<td class="fin-res">${rk?esc(rk[0])+'<br><span class="fin-res-v">'+esc(finShow(rk[1])+(finPct(rk[1])?'%':''))+'</span>':''}</td>`:'')}).join('')}</tr>`)}
  finNoFill=false;
  if(opt.ret)return rows.join('');$(id).innerHTML=rows.join('')}
 function finSvg(id,title,cats,series,kind){const W=520,H=250,L=58,Rt=10,T=12,B=kind==='hbar'?12:34,el=$(id);
