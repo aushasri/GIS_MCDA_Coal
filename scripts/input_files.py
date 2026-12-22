@@ -33,5 +33,12 @@ RASTERS = {
     "wind": "IND_windspeed__Proj_Resample_2.tif",
 }
 
+# NCL 2024 land-use plates (georeferenced map sheets, WGS 1984 UTM Zone 44N), one per mine.
+# Shown as a map layer only. There is no plate for Nigahi Expansion.
+PLATES = {mine: f"land_use_plates_2024/{f}_2024_UTM44N.tif" for mine, f in {
+    "Jhingurda": "Jhingurdah", "Kakri": "Kakri", "Bina": "Bina", "Krishnashila": "Krishnashila",
+    "Khadia": "Khadia", "Dudhichua": "Dudhichua", "Jayant": "Jayant", "Nigahi Existing": "Nigahi",
+    "Amlohri": "Amlohri", "Block-B 4.5Mty": "Block-B"}.items()}
+
 # Snap raster: its 30 m cells form the analysis grid (the same snap raster used in ArcGIS Pro)
 SNAP_RASTER = RASTERS["lulc"]
