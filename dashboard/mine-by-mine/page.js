@@ -46,6 +46,8 @@ const more=(t,h)=>`<details class="more"><summary><i class="chev sm"><\/i>${E(t)
 const fig=(b,v,s,cls)=>`<div class="fig${cls?' '+cls:''}"><b>${b}<\/b><strong>${v}<\/strong>${s?`<span>${s}<\/span>`:''}<\/div>`;
 const brow=(l,v,max,txt,col)=>`<div class="brow"><span>${E(l)}<\/span><i style="width:${Math.max(0,v/max*100)}%${col?';background:'+col:''}"><\/i><span>${txt}<\/span><\/div>`;
 
+/* how much of the suitable land the plant takes: beside the map's tick boxes. 88% is the share of an Agri-PV site that stays farmable in Singh et al. (2025). */
+const LAND_K='Dashboard!C15',LAND_USE=`<label class="landuse">Use <input type="number" min="1" max="100" step="any" data-k="${LAND_K}" data-pct="1" aria-label="Share of the suitable land to use"> % of Suitable Land<\/label><span class="landsrc">88% of an Agri-PV site stays farmable (Singh et al., 2025)<\/span>`;
 /* ---------- jobs created ----------
    Solar work by MW: Almeida et al. (2026), Fig. 4, ground-mounted solar. The first three are one-time work; running the
    plant comes back every year (skills: Fig. 7). Farming by hectare: Reddy et al. (2014), Table 5, Madhya Pradesh.
@@ -54,14 +56,14 @@ const JOB_W=[[22,'Business development'],[23,'Design and pre-construction'],[24,
   FARM_K='Labour!B35',FARM_R=[30,100];
 function jobs(){const L=k=>g('Labour!'+k),days=L('B36');
   return{mw:g(DB+'C18'),ha:g('Crops!H23'),days,dha:L('B35'),build:JOB_W.map(([r,n])=>[n,L('C'+r),L('B'+r)]),once:L('B25'),omr:L('B31'),om:L('B6')+L('B7')+L('B8'),
-    skills:JOB_SK.map(([n,r,p,who])=>({n,who,jobs:L('B'+r),share:L('B'+p),pay:L('D'+r)/100})),farm:L('B12')/days,farmPay:L('D12')/100,wash:L('B10')/days,washPay:L('D10')/100,sup:L('B13'),supPay:L('D13')/100,
-    year:L('B17'),total:L('B18'),yrs:L('C18'),pay:(L('D9')+L('D10')+L('D12')+L('D13'))/100,local:L('D19')/100}}
+    skills:JOB_SK.map(([n,r,p,who])=>({n,who,jobs:L('B'+r),share:L('B'+p),pay:L('D'+r)/100})),farm:L('B12')/days,farmPay:L('D12')/100,wash:L('B10')/days,washPay:L('D10')/100,sup:L('B13'),supPay:L('D13')/100,guard:L('B9'),guardPay:L('D9')/100,
+    year:L('B17'),total:L('B18'),yrs:L('C18'),pay:(L('D6')+L('D7')+L('D8')+L('D9')+L('D10')+L('D12')+L('D13'))/100,local:L('D19')/100}}
 const jobFields=()=>fld(FARM_K,{label:'Farm labour on each hectare',unit:'days/ha',min:FARM_R[0],max:FARM_R[1],step:1,hint:'54 is the figure for Madhya Pradesh (Reddy et al., 2014).'})+fld('Labour!B31',{label:'Running the solar plant',unit:'jobs/MW'})+JOB_W.map(([r,n])=>fld('Labour!C'+r,{label:n,unit:'job-years/MW'})).join('')
   +fld('Labour!B36',{label:'Working days in a full-time job',unit:'days',hint:'260 is a five-day week (Almeida et al., 2026).'});
 const skillFields=()=>fld('Labour!B32',{label:'Highly skilled share of solar jobs'})+fld('Labour!B33',{label:'Semi-skilled share of solar jobs',hint:'The rest are low-skilled.'});
 const washFields=()=>fld('Inputs!B96',{label:'Washes in a year',unit:'washes',hint:'Twice a month, as NTPC (2021) asks for at its Simhadri plant.'})+fld('Inputs!B98',{label:'Panels one person washes in a day',unit:'panels',hint:'An assumption, to confirm with NCL.'});
-const extraFields=()=>fld('Labour!B38',{label:'Extra farm supervisors',unit:'people'});
-const wageFields=()=>fld('Inputs!B92',{label:'Highly skilled: salary',unit:'₹ a month'})+fld('Inputs!B93',{label:'Semi-skilled: salary',unit:'₹ a month'})+fld('Inputs!B90',{label:'Low-skilled: day wage',unit:'₹ a day'})+fld('Labour!B37',{label:'Panel washing: day wage',unit:'₹ a day'})+fld('Inputs!B89',{label:'Farm work: day wage',unit:'₹ a day'})+fld('Inputs!B95',{label:'Farm supervisor: salary',unit:'₹ a month'})+fld('Inputs!B91',{label:'Yearly rise in wages'});
+const extraFields=()=>fld('Labour!B39',{label:'Security guards at each mine',unit:'guards'})+fld('Labour!B38',{label:'Farm supervisors for each hectare',unit:'per hectare',hint:'0.02 is one supervisor for every 50 hectares under crops.'});
+const wageFields=()=>fld('Inputs!B92',{label:'Highly skilled: salary',unit:'₹ a month'})+fld('Inputs!B93',{label:'Semi-skilled: salary',unit:'₹ a month'})+fld('Inputs!B90',{label:'Low-skilled: day wage',unit:'₹ a day'})+fld('Labour!B37',{label:'Panel washing: day wage',unit:'₹ a day'})+fld('Inputs!B89',{label:'Farm work: day wage',unit:'₹ a day'})+fld('Inputs!B94',{label:'Security guard: salary',unit:'₹ a month'})+fld('Inputs!B95',{label:'Farm supervisor: salary',unit:'₹ a month'})+fld('Inputs!B91',{label:'Yearly rise in wages'});
 
 /* ---------- reading the model ---------- */
 const sel=()=>selected<0?union:results[selected];
@@ -95,7 +97,7 @@ function clampCap(){const m=capMax(),v=Math.min(Math.max(S.capWant,1),m);if(!sam
   qa('[data-f="Dashboard!C14"] .f-l small').forEach(e=>e.textContent=`Any size up to ${N(m,1)} MW, the most the suitable land of all ${NM()} mines can hold.`)}
 function beginEdit(){const now=Date.now();if(now-S.lastEdit>1500)S.base=kp();S.lastEdit=now}
 function touch(){S.ver++;if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;render()})}
-function setK(k,v){if(k===FARM_K)v=Math.min(Math.max(v,FARM_R[0]),FARM_R[1]);if(k===DB+'C14'){S.capWant=v;v=Math.min(Math.max(v,1),capMax())}beginEdit();FM.set(k,v);S.touched.add(k);touch()}
+function setK(k,v){if(k===LAND_K)v=Math.min(Math.max(v,.01),1);if(k===FARM_K)v=Math.min(Math.max(v,FARM_R[0]),FARM_R[1]);if(k===DB+'C14'){S.capWant=v;v=Math.min(Math.max(v,1),capMax())}beginEdit();FM.set(k,v);S.touched.add(k);touch()}
 function setL(id,v){beginEdit();const e=$(id);if(e.type==='checkbox'){e.checked=!!v;e.dispatchEvent(new Event('change'))}else{if(id==='min-width')v=v>0?Math.max(2,Math.ceil(v/30-1e-6)):0;e.value=v;e.dispatchEvent(new Event('input'))}touch()}
 const lval=id=>{const e=$(id);return e.type==='checkbox'?e.checked:id==='min-width'?(+e.value>1?+e.value*30:0):+e.value};
 const L_DEF={'density':0.42,'job-years':5.5,'min-parcel':5,'min-width':3,'use-area':true,'use-width':false,'use-active':true};
@@ -186,7 +188,7 @@ function buildMine(){
    landInputs()))
   +acc('solar',o('solar'),
    `<h3>Size of the plant<\/h3>${fld(DB+'C13',{label:'How to set the size',names:['Type a size','Use the suitable land']})}
-    ${fld(DB+'C15',{label:'Share of the suitable land used',min:10,max:100,step:1,when:'full'})}${fld(DB+'C14',{label:'Capacity',unit:'MW',when:'type',hint:' ',min:1,max:2190,step:1})}
+    ${fld(DB+'C15',{label:'Share of the suitable land used',min:1,max:100,step:1,when:'full'})}${fld(DB+'C14',{label:'Capacity',unit:'MW',when:'type',hint:' ',min:1,max:2190,step:1})}
     ${lfld('density','Solar capacity per hectare',{unit:'MW/ha',min:0.1,max:1.5,step:0.01,hint:'0.42 leaves wide rows for crops. Ordinary solar parks pack in about 1.'})}
     <h4>Panels and losses<\/h4>${fld('Inputs!B24',{label:'DC to AC ratio',unit:''})}${fld('Inputs!B21',{label:'Tilt of the panels',unit:'degrees'})}${fld('Inputs!B23',{label:'Height of the lower panel edge',unit:'m'})}${fld('Inputs!B31',{label:'Output lost to coal dust on the panels',min:0,max:15,step:0.5})}
     ${fld('Inputs!B39',{label:'Panel output lost in the first year'})}${fld('Inputs!B40',{label:'Panel output lost each later year'})}${fld('Inputs!B15',{label:'CO₂ per unit of grid power',unit:'t/MWh'})}
@@ -284,16 +286,16 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   set('h-jobs',`<span><b>${N(J.once)}<\/b> job-years for planning and construction<\/span> <span><b>${N(J.year)}<\/b> annual jobs in operations<i>, maintenance<\/i> and farming<\/span>`);
   set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. The same jobs set the wage costs in the financial results: about <b>${crT(J.pay)}<\/b> in the first year.`);
   const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`,jp=(a,b,p,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td>${crT(p)}<\/td><td class="how">${d}<\/td><\/tr>`;
-  const JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
+  const sel_all=selected<0,dec=x=>String(+x.toPrecision(6)),JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',GC='#5B6B7B',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
   const jv=(v,l)=>`<button type="button" data-jv="${v}" aria-pressed="${S.jobs===v}">${l}<\/button>`,BC=['#C9CFCB','#8C9590','#4E5953'];
   set('o-jobs',`<div class="card"><div class="seg jobseg" role="group" aria-label="Which jobs to show">${jv('run','Operations and farming')}${jv('build','Planning and construction')}<\/div>
-   <div${S.jobs==='run'?'':' hidden'}><h3>Jobs each year, and what they are paid <small>full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs};background:${JC[i]}"><\/i>`).join('')}<i style="flex:${J.wash};background:${WC}"><\/i><\/div>
-    <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm+J.sup)}<\/b><\/span>${J.skills.map((k,i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${k.n.toLowerCase()} <b>${N(k.jobs)}<\/b><\/span>`).join('')}<span><i class="sw" style="background:${WC}"><\/i>Panel washing <b>${N(J.wash)}<\/b><\/span><\/div>
+   <div${S.jobs==='run'?'':' hidden'}><h3>Jobs each year, and what they are paid <small>full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs};background:${JC[i]}"><\/i>`).join('')}<i style="flex:${J.wash};background:${WC}"><\/i>${J.guard?`<i style="flex:${J.guard};background:${GC}"><\/i>`:''}<\/div>
+    <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm+J.sup)}<\/b><\/span>${J.skills.map((k,i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${k.n.toLowerCase()} <b>${N(k.jobs)}<\/b><\/span>`).join('')}<span><i class="sw" style="background:${WC}"><\/i>Panel washing <b>${N(J.wash)}<\/b><\/span>${J.guard?`<span><i class="sw" style="background:${GC}"><\/i>Extra guards <b>${N(J.guard)}<\/b><\/span>`:''}<\/div>
     <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Jobs<\/th><th>Pay a year<\/th><th>How it is worked out<\/th><\/tr>
     ${jp('Farming',N(J.farm),J.farmPay,`${dh} days a hectare × ${N(J.ha)} hectares under crops ÷ ${N(J.days)} working days. ${W('B89')} a day.`)}
     ${J.skills.map((k,i)=>jp(`Solar, ${k.n.toLowerCase()}<div class="wsum">${k.who}<\/div>`,N(k.jobs),k.pay,`${mwx(J.omr)} × ${P(k.share,0)}. ${i===2?W('B90')+' a day.':W(i?'B93':'B92')+' a month.'}`)).join('')}
-    ${jp('Panel washing',N(J.wash),J.washPay,`${N(g('Tech_Design!B13'))} panels × ${N(FM.raw('Inputs!B96'))} washes ÷ ${N(FM.raw('Inputs!B98'))} panels a person a day ÷ ${N(J.days)} working days. ₹${N(L('B37'))} a day.`)}${J.sup?jp('Extra farm supervisors',N(J.sup),J.supPay,`${W('B95')} a month.`):''}
-    <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled, panel-washing and farm workers.<\/td><\/tr><\/table><\/div>
+    ${jp('Panel washing',N(J.wash),J.washPay,`${N(g('Tech_Design!B13'))} panels × ${N(FM.raw('Inputs!B96'))} washes ÷ ${N(FM.raw('Inputs!B98'))} panels a person a day ÷ ${N(J.days)} working days. ₹${N(L('B37'))} a day.`)}${J.guard?jp('Extra security guards',N(J.guard),J.guardPay,`${dec(L('B39'))} at each mine${sel_all?` × ${N(J.guard/L('B39'))} mines`:''}. ${W('B94')} a month.`):''}${J.sup?jp('Extra farm supervisors',N(J.sup),J.supPay,`${dec(L('B38'))} for each hectare × ${N(J.ha)} hectares under crops. ${W('B95')} a month.`):''}
+    <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled, panel-washing${J.guard?', guarding':''} and farm workers.<\/td><\/tr><\/table><\/div>
     <div class="eq"><b>Farm jobs per year<\/b> = days per hectare × hectares under crops ÷ working days in a year<br>= ${dh} × ${N(J.ha)} ÷ ${N(J.days)} = <b>${N(J.farm)} jobs<\/b><\/div>
     <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. Solar figures: Almeida et al. (2026).<\/p><\/div>
    <div${S.jobs==='build'?'':' hidden'}><h3>Job-years to plan and build it <small>one time only<\/small><\/h3><div class="stack" role="img" aria-label="Job-years by kind of work">${J.build.map(([n,r,v],i)=>`<i style="flex:${v};background:${BC[i]}"><\/i>`).join('')}<\/div>
@@ -364,7 +366,7 @@ function renderCompare(){const pg=q('#pg-compare');if(!pg.dataset.b){pg.dataset.
   q('#cmp-t').innerHTML=`<tr><th>Mine<\/th>${cols.map(([k,n,u])=>`<th data-s="${k}" class="${k===sk?'on':''}" tabindex="0">${n}${k===sk?(S.cmpDir<0?' ↓':' ↑'):''}${u&&u!=='%'?`<small>${u}<\/small>`:''}<\/th>`).join('')}<\/tr>`
    +mines.map(r=>`<tr><td><a href="${H(r.i,'fin')}">${E(r.name)}<\/a>${r.state?` <span class="wsum">${E(String(r.state))}<\/span>`:''}<\/td>${cols.map(c=>cell(r,c)).join('')}<\/tr>`).join('')
    +`<tr class="all"><td><a href="${H(-1,'fin')}">All ${NM()} mines<\/a><\/td>${cols.map(c=>cell(all,c)).join('')}<\/tr>`;
-  q('#cmp-n').textContent=`Each mine uses all of its own suitable land, with the weights and assumptions as they stand now. Investment, profit and return are for the option “${MODEL[S.model]}”. Mines overlap a little, so the total is less than the sum of the rows.`}
+  q('#cmp-n').textContent=`Each mine uses ${P(FM.raw(LAND_K),0)} of its own suitable land, with the weights and assumptions as they stand now. Investment, profit and return are for the option “${MODEL[S.model]}”. Mines overlap a little, so the total is less than the sum of the rows.`}
 
 /* ---------- method and assumptions ---------- */
 const SUMS={J:()=>{const j=jobs();return`${N(j.once/j.mw||0,2)} job-years to build each MW, then ${N(j.omr,2)} jobs a year for each MW and ${N(j.dha,j.dha%1?1:0)} person-days a year for each hectare of crops`},
@@ -399,7 +401,7 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
   let h=`<input class="asm-find" id="asm-find" type="search" placeholder="Find an assumption, for example steel or tariff" aria-label="Find an assumption">`;
-  h+=`<div class="asm-g"><h3>Main settings<\/h3><div class="f"><span class="f-l">1 crore = 100 lakh<\/span><\/div>${fld(DB+'C13',{label:'How to set the size of the plant',names:['Type a size','Use the suitable land'],hint:'Use the suitable land: the plant fills the land the map finds suitable at the mine chosen above. Type a size: you enter the MW yourself.'})}${dk(14,{label:'Size of the plant when you type it',unit:'MW',when:'type',hint:' '})}${dk(15,{label:'Share of the suitable land used',when:'full'})}${[17,22,24,25,26,28,30,31,32,33,34,37,38,39].map(r=>dk(r,r===34?{select:1,names:FM_DV[DB+'C34'].map(reg)}:{select:1})).join('')}${lfld('density','Solar capacity per hectare (MW/ha)',{hint:clean(FM.raw(DB+'E16'))})}
+  h+=`<div class="asm-g"><h3>Main settings<\/h3><div class="f"><span class="f-l">1 crore = 100 lakh<\/span><\/div>${fld(DB+'C13',{label:'How to set the size of the plant',names:['Type a size','Use the suitable land'],hint:'Use the suitable land: the plant takes the share set below of the land the map finds suitable at the mine chosen above. Type a size: you enter the MW yourself.'})}${dk(14,{label:'Size of the plant when you type it',unit:'MW',when:'type',hint:' '})}${dk(15,{label:'Share of the suitable land used',when:'full',hint:'88% of an Agri-PV site stays farmable (Singh et al., 2025).'})}${[17,22,24,25,26,28,30,31,32,33,34,37,38,39].map(r=>dk(r,r===34?{select:1,names:FM_DV[DB+'C34'].map(reg)}:{select:1})).join('')}${lfld('density','Solar capacity per hectare (MW/ha)',{hint:clean(FM.raw(DB+'E16'))})}
     ${fld(DB+'C40',{label:'Scenario',opts:[1,2,3],names:['Base','Conservative','Optimistic'],hint:'A quick way to test a worse or a better case without changing each number.'})}
     <details class="more"><summary><i class="chev sm"><\/i>What base, conservative and optimistic mean<\/summary><p class="note" style="margin:4px 0 10px">Base uses every number exactly as entered. Conservative assumes things go worse than planned, optimistic that they go better. Each scenario nudges six groups of numbers at once:<\/p><div class="scroll"><table class="t"><tr><th><\/th><th>Base<\/th><th>Conservative<\/th><th>Optimistic<\/th><\/tr>${sc.map((n,i)=>`<tr><td>${n}<\/td>${'BCD'.split('').map(c=>`<td>${pc(FM.raw('Inputs!'+c+(125+i)))}<\/td>`).join('')}<\/tr>`).join('')}<\/table><\/div><\/details><\/div>`;
   h+=grp('J','Jobs created',jobFields()+skillFields()+extraFields());
@@ -430,10 +432,10 @@ function placeMap(host){if(!host)return;if(S.mapHost!==host){host.appendChild(S.
 /* a card with the mine's numbers while the pointer is over it */
 function hover(e){const card=S.hov;if(e.pointerType==='touch'||!card)return;const r=canvas.getBoundingClientRect(),ks=minesAt((e.clientX-r.left-view.tx)/view.s,(e.clientY-r.top-view.ty)/view.s),k=ks.length?(ks.find(x=>x!==selected)??ks[0]):null;
   canvas.style.cursor=k==null?'grab':'pointer';if(k==null){card.hidden=true;return}
-  if(S.hovK!==k||S.hovV!==S.ver){const m=allMines().find(x=>x.i===k);S.hovK=k;S.hovV=S.ver;card.innerHTML=`<b>${E(m.name)}<\/b><span>${E(String(m.state||''))}<\/span>${m.blank?`<p>${NO_PLATE_MSG}<\/p>`:`<dl><dt>Suitable land<\/dt><dd>${N(m.suit)} ha<\/dd><dt>Solar that fits<\/dt><dd>${N(m.mw)} MW<\/dd><dt>To build<\/dt><dd>${crT(m.inv)}<\/dd><dt>Return a year<\/dt><dd>${P(m.irr)}<\/dd><\/dl>`}${k===selected?'':'<em>Click to open<\/em>'}`}
+  if(S.hovK!==k||S.hovV!==S.ver){const m=allMines().find(x=>x.i===k);S.hovK=k;S.hovV=S.ver;card.innerHTML=`<b>${E(m.name)}<\/b><span>${E(String(m.state||''))}<\/span>${m.blank?`<p>${NO_PLATE_MSG}<\/p>`:`<dl><dt>Suitable land<\/dt><dd>${N(m.suit)} ha<\/dd><dt>Solar capacity<\/dt><dd>${N(m.mw)} MW<\/dd><dt>To build<\/dt><dd>${crT(m.inv)}<\/dd><dt>Return a year<\/dt><dd>${P(m.irr)}<\/dd><\/dl>`}${k===selected?'':'<em>Click to open<\/em>'}`}
   card.hidden=false;const x=e.clientX-r.left,y=e.clientY-r.top,w=card.offsetWidth,hh=card.offsetHeight;card.style.left=Math.max(6,Math.min(r.width-w-6,x+14))+'px';card.style.top=Math.max(6,Math.min(r.height-hh-6,y+14))+'px'}
 function render(){if(!S.ready)return;const p=S.page;clampCap();if(p==='home')return;renderBar();
-  if(p==='mine'){q('#pg-mine').hidden=blankMine(selected);renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar-t'));if(MAP_WEIGHTS)sync(q('#mhead'))}
+  if(p==='mine'){q('#pg-mine').hidden=blankMine(selected);renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar-t'));if(MAP_WEIGHTS)sync(q('#mhead'));{const e=q('.landuse input');sync(e.closest('.mapopts'));e.disabled=FM.raw(DB+'C13')!=='Full mine'}}
 function route(){if(!S.ready)return;const h=location.hash.replace(/^#\/?/,'').split('/'),was=S.page;let page=['compare','method','mine'].includes(h[0])?h[0]:'home',m=selected;
   if(page==='mine'){m=h[1]!=null&&h[1]!=='all'&&+h[1]>=0&&+h[1]<D.mines.length?+h[1]:-1;S.tab=TABS.some(t=>t[0]===h[2])?h[2]:'fin'}
   if(page==='home')m=-1;
@@ -458,6 +460,7 @@ function events(){
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
   story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr)return;if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k===FARM_K&&el.type==='number'){el.value=FM.raw(FARM_K);return}
+    if(el.dataset.k===LAND_K&&el.type==='number'){el.value=+(100*FM.raw(LAND_K)).toFixed(2);return}
     if(el.dataset.k===DB+'C14'&&el.type==='number'){const v=FM.raw(DB+'C14');S.capWant=v;el.value=v;return}
     if(el.closest('.croprow')&&el.type==='checkbox')setCrop(el.dataset.k,el.checked?'Yes':'No');
     else if('share' in el.dataset)el.value=+(100*FM.raw(el.dataset.k)).toFixed(2);
@@ -525,6 +528,7 @@ function boot(){S.imp=wBlankAll();S.crit=critMeans();
   shell();
   const mapEl=document.createElement('div');mapEl.className='mapcard';mapEl.style.height='100%';const tools=document.createElement('div');tools.className='map-tools';
   const fb=$('fit');fb.textContent='Fit';tools.append($('layer-sel').closest('label'),$('zin'),$('zout'),fb);mapEl.append(tools,q('.mapwrap'),q('.mapopts'));S.map=mapEl;
+  q('#show-names',mapEl).closest('label').insertAdjacentHTML('afterend',LAND_USE);
   suitLine();platesLayer(mapEl);
   S.hov=document.createElement('div');S.hov.className='hovcard';S.hov.hidden=true;q('.mapwrap',mapEl).appendChild(S.hov);canvas.addEventListener('pointermove',hover);canvas.addEventListener('pointerleave',()=>{S.hov.hidden=true});
   /* a click on a mine opens it */
