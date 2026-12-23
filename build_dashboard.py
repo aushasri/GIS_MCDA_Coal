@@ -42,9 +42,9 @@ CIL_REPORT = ('Central Mine Planning &amp; Design Institute. (2025). <em>Land re
               '(Job No. 564924124). Coal India Limited. <a href="https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf" '
               'target="_blank" rel="noopener">https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf</a>')
 # The 2025 report, the source of the land-use version's plates and boundaries
-CIL_REPORT_2025 = ('Central Mine Planning &amp; Design Institute. (2026). <em>Land restoration / reclamation monitoring of 75 opencast '
-                   'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2025</em>. '
-                   'Coal India Limited. <a href="https://www.cmpdi.co.in/en/land-restoration-reclamation-monitoring-of-75-opencast-coal-mines-projects-of-cil-producing-more" '
+CIL_REPORT_2025 = ('Central Mine Planning &amp; Design Institute. (2026). <em>Land reclamation monitoring of 75 opencast '
+                   'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2025</em> '
+                   '(Job No. 564924124). Coal India Limited. <a href="https://www.cmpdi.co.in/en/land-restoration-reclamation-monitoring-of-75-opencast-coal-mines-projects-of-cil-producing-more" '
                    'target="_blank" rel="noopener">https://www.cmpdi.co.in/en/land-restoration-reclamation-monitoring-of-75-opencast-coal-mines-projects-of-cil-producing-more</a>')
 # Method text that differs in the version with NCL 2025 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [

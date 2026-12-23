@@ -6,11 +6,13 @@ and water).
 KEY = {
     1: ("Dense Forest", "34653d", 4), 2: ("Open Forest", "2d963e", 4), 3: ("Scrubs", "74bf3d", 2),
     4: ("Social Forestry", "6e7c3f", 2), 5: ("Plantation on OB Dump", "9aad6b", 2),
-    6: ("Plantation on Backfill", "9bca4a", 2), 7: ("Crop Lands", "e4db25", 3), 8: ("Fallow Land", "d9fe92", 3),
+    6: ("Plantation on Backfill", "9bca4a", 2), 7: ("Crop lands", "e4db25", 3), 8: ("Fallow Land", "d9fe92", 3),
     9: ("Wastelands", "a48a6c", 4), 10: ("Coal Quarry", "5b666c", 4), 11: ("Barren OB Dump", "ac9fa8", 4),
     12: ("Barren Backfill", "7a745e", 4), 13: ("Coal Dump", "41322a", 4), 14: ("Advance Quarry Site", "e1e1e1", 4),
     15: ("Waterfilled Quarry", "328fcd", 4), 16: ("Urban Settlements", "bd5c8a", 4),
     17: ("Rural Settlements", "d93b40", 4), 18: ("Industrial Settlements", "e47b77", 4), 19: ("Water Body", "3233fe", 4)}
+# The two plantations on mined land follow the legend on the 2025 plates. Table 7.2 of the same report gives them the
+# other way round (OB dump 9bca4a, backfill 9aad6b), and so do the areas printed for each mine. Both score 2.
 # In the 2025 legend with 0.00 sq km at every mine. They are listed and scored, but no pixel is read as one of them:
 # their colours (light blue, white) are also those of drawn lines and blank paper.
 NOT_FOUND = {21: ("Barren Rocky Land", 4), 22: ("Fly Ash", 4), 23: ("Sand Body", 4)}

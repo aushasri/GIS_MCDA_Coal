@@ -458,7 +458,7 @@ function events(){
 /* classes, order and groups follow the legend of the 2025 plates; words that repeat the group name are left out */
 const PLATE_KEY=[['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]],['Scrubs',[['Scrubs','74bf3d']]],
   ['Plantation Area',[['Social Forestry','6e7c3f'],['On OB Dump','9aad6b'],['On Backfill','9bca4a']]],
-  ['Agriculture',[['Crop Lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c'],['Barren Rocky Land','9367a2'],['Fly Ash','b8cce4'],['Sand Body','ffffff']]],
+  ['Agriculture',[['Crop lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c'],['Barren Rocky Land','9367a2'],['Fly Ash','b8cce4'],['Sand Body','ffffff']]],
   ['Mining Area',[['Coal Quarry','5b666c'],['Advance Quarry Site','e1e1e1'],['Barren OB Dump','ac9fa8'],['Coal Dump','41322a'],['Barren Backfill','7a745e'],['Waterfilled Quarry','4a99db']]],
   ['Water Body',[['Water Body','3233fe']]]];
 /* under the suitable / unsuitable legend: the number in the Suitable land box, out of the mine's hectares. renderBar writes it together with the box. */
