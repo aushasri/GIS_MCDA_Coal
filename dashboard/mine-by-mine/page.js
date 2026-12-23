@@ -174,7 +174,7 @@ ${PER_MINE?`    <h4>Staff kept at each mine<\/h4>${fld('Labour!B31',{label:'Site
     ${more('Field labour for each crop',fieldRows())}`}
     <h4>Panel washing<\/h4>${fld('Inputs!B96',{label:'Washes in a year',unit:'washes'})}${fld('Inputs!B98',{label:'Panels one person washes in a day',unit:'panels'})}${fld('Labour!B36',{label:'Working days in a year',unit:'days'})}
     ${more('Wages and salaries',inputRows(89,95))}`)
-  +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; shares are rescaled to fill the cultivated land<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="note">Six crops were tested on NCL mine soil (BHU study): their yields are used in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
+  +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; the shares should add up to 100%<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="w-warn" id="crop-warn" role="alert" hidden><\/p><p class="note">Six crops were tested on NCL mine soil (BHU study): their yields are used in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
    `<h3>Farm and water<\/h3>${fld(DB+'C17',{label:'Share of the land kept under crops',min:50,max:95,step:1})}${fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}${fld('Inputs!B100',{label:'Irrigation water saved by panel shade'})}
     ${fld('Inputs!B110',{label:'First-year yield of untested crops',hint:'As a share of full yield.'})}${fld('Inputs!B111',{label:'Second-year yield of untested crops'})}${fld('Inputs!B108',{label:'Yearly rise in crop prices'})}${fld('Inputs!B122',{label:'Share of crop profit kept by NCL'})}
     ${more('All water assumptions',inputRows(100,106))}${more('All crop assumptions',inputRows(108,114))}`)
@@ -209,12 +209,18 @@ function mirror(){const c2=$('map2');if(!c2||!c2.offsetParent||!canvas.width)ret
 
 function buildTariff(){const r=tariffRow(),TH={C:['Grid power price NCL pays today','₹/unit'],D:['Yearly rise in that price','%'],E:['Price the grid pays for power sold to it','₹/unit'],F:['Open-access charge','₹/unit'],G:['Grid loss on self-use power','%']};
   const el=q('#tariff-f');if(!el||el.dataset.r==r)return;el.dataset.r=r;el.innerHTML=Object.entries(TH).map(([c,[l,u]])=>fld(DB+c+r,{label:l,unit:u})).join('');sync(el)}
+/* crop land shares: equal at the start. Ticking a crop on or off keeps them equal until a share is typed.
+   The model scales whatever is typed to 100%, so the land is never counted twice; the note says so. */
+const CROPS=[53,54,55,56,57,58,59,60],cropOn=()=>CROPS.filter(r=>FM.raw(DB+'C'+r)==='Yes');
+const cropTotal=()=>cropOn().reduce((s,r)=>s+100*(+FM.raw(DB+'D'+r)||0),0);
+function setCrop(k,v){const on=cropOn(),eq=on.every(r=>same(FM.raw(DB+'D'+r),1/on.length));setK(k,v);
+  if(eq){const now=cropOn();now.forEach(r=>{FM.set(DB+'D'+r,1/now.length);S.touched.add(DB+'D'+r)})}}
 function buildCrops(){let h='<tr><th>Crop<\/th><th>Grow<\/th><th>Share of land<\/th><th>Area<\/th><th>Yield<\/th><th>Price<\/th><th>Sales at full yield<\/th><\/tr>';
   for(let r=53;r<=60;r++){const c=r-41,n=String(FM.raw(DB+'B'+r)),al=` aria-label="${E(n)}`;S.labels[DB+'C'+r]=n+': grown';S.labels[DB+'D'+r]=n+': land share';S.labels['Crops!I'+c]=n+': yield';S.labels['Crops!L'+c]=n+': price';
     h+=`<tr class="croprow" data-r="${r}"><td>${E(n)}<div class="wsum">${E(String(FM.raw('Crops!D'+c)||'').replace(/^Zone \d – /,'').replace(/^./,x=>x.toUpperCase()))}${FM.raw('Crops!K'+c)==='Yes'?', tested on NCL soil':''}<\/div><\/td>
-     <td><input type="checkbox" class="tog" data-k="${DB}C${r}"${al}, grow"><\/td><td><input type="number" step="any" data-k="${DB}D${r}" data-pct="1"${al}, share of land"> %<\/td><td data-o="${DB}F${r}"><\/td>
+     <td><input type="checkbox" class="tog" data-k="${DB}C${r}"${al}, grow"><\/td><td><input type="number" step="any" data-k="${DB}D${r}" data-pct="1" data-share min="0" max="100"${al}, share of land"> %<\/td><td data-o="${DB}F${r}"><\/td>
      <td><input type="number" step="any" data-k="Crops!I${c}"${al}, yield"> t/ha<\/td><td>₹ <input type="number" step="any" data-k="Crops!L${c}"${al}, price" style="width:84px"> /t<\/td><td data-o="${DB}G${r}"><\/td><\/tr>`}
-  q('#crop-t').innerHTML=h+'<tr class="tot"><td>Total<\/td><td><\/td><td><\/td><td id="crop-ta"><\/td><td><\/td><td><\/td><td id="crop-ts"><\/td><\/tr>'}
+  q('#crop-t').innerHTML=h+'<tr class="tot"><td>Total<\/td><td><\/td><td id="crop-tp"><\/td><td id="crop-ta"><\/td><td><\/td><td><\/td><td id="crop-ts"><\/td><\/tr>'}
 
 
 /* ---------- keeping controls in step with the model ---------- */
@@ -222,13 +228,14 @@ function sync(root){root=root||story;
   qa('[data-k]',root).forEach(el=>{if(el.closest('#m-score,#m-study'))return;const k=el.dataset.k,raw=FM.raw(k);
     if(el.classList.contains('seg'))qa('button',el).forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.v)===String(raw))));
     else if(el.type==='checkbox')el.checked=raw==='Yes';
-    else if(el!==document.activeElement){if(el.tagName==='SELECT')el.value=String(raw);else el.value=typeof raw==='number'?+((el.dataset.pct?raw*100:raw).toPrecision(10)):raw??''}
+    else if('share' in el.dataset&&(el.disabled=FM.raw(k.replace('!D','!C'))!=='Yes'))el.value=''; // a crop that is not grown has no share
+    else if(el!==document.activeElement){if(el.tagName==='SELECT')el.value=String(raw);else el.value='share' in el.dataset?+(raw*100).toFixed(2):typeof raw==='number'?+((el.dataset.pct?raw*100:raw).toPrecision(10)):raw??''}
     const f=el.closest('.f');if(f)f.classList.toggle('changed',changed(k))});
   qa('[data-lg]',root).forEach(el=>{const id=el.dataset.lg,v=lval(id);if(el.type==='checkbox')el.checked=v;else if(el!==document.activeElement)el.value=v;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
   const sh=shares();qa('[data-wn]',root).forEach(el=>{if(el!==document.activeElement)el.value=+sh[+el.dataset.wn].toFixed(2)});
   qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=sh[+el.dataset.wr]});
-  {const t=shareTotal(),ok=sharesOk();qa('.w-warn',root).forEach(el=>{el.hidden=ok;const m=ok?'':`<b>Criteria ${t>100?'above':'below'} 100%<\/b> The total is ${+t.toFixed(2)}%. The results will update when it is 100%.`;if(el.innerHTML!==m)el.innerHTML=m})}
+  {const t=shareTotal(),ok=sharesOk();qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=ok;const m=ok?'':`<b>Criteria ${t>100?'above':'below'} 100%<\/b> The total is ${+t.toFixed(2)}%. The results will update when it is 100%.`;if(el.innerHTML!==m)el.innerHTML=m})}
   const full=FM.raw(DB+'C13')==='Full mine';qa('[data-when]',root).forEach(el=>el.classList.toggle('off',(el.dataset.when==='full')!==full));
   qa('[data-model] button,#bar-model button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===S.model)))}
 
@@ -288,6 +295,8 @@ ${PER_MINE?`    ${jr('Site engineers',N(L('B6')),perM('B31'))}${jr('Technicians,
   /* ----- crops ----- */
   qa('#crop-t [data-o]').forEach(td=>{const k=td.dataset.o,v=g(k);td.textContent=/F\d+$/.test(k)?N(v,1)+' ha':'₹'+N(v,1)+' lakh'});
   qa('#crop-t .croprow').forEach(tr=>tr.classList.toggle('offc',FM.raw(DB+'C'+tr.dataset.r)!=='Yes'));
+  {const t=cropTotal(),n=cropOn().length,ok=!n||Math.abs(t-100)<0.05,w=$('crop-warn');set('crop-tp',(ok&&n?100:+t.toFixed(2))+' %');$('crop-tp').classList.toggle('over',!ok);
+    w.hidden=ok;w.innerHTML=ok?'':`<b>Land shares ${t>100?'above':'below'} 100%<\/b> The total is ${+t.toFixed(2)}%. Until it is 100%, the results use the shares scaled ${t>100?'down':'up'} to 100%.`}
   set('crop-ta',N(g('Crops!H23'))+' ha');set('crop-ts','₹'+N(g('Crops!N23'),1)+' lakh');
   const wn=f.wNeed,wa=f.wAvail,wm=Math.max(wn,wa,g('Water!B22')/1e5)||1,grown=[];for(let r=53;r<=60;r++)if(FM.raw(DB+'C'+r)==='Yes')grown.push(String(FM.raw(DB+'B'+r)).replace(/\s*\(.*\)/,'').toLowerCase());
   const fl=L('D12')/100,cult=g('Opex!G18')/100;
@@ -431,14 +440,16 @@ function route(){if(!S.ready)return;const h=location.hash.replace(/^#\/?/,'').sp
 /* ---------- events ---------- */
 function events(){
   story.addEventListener('input',e=>{const el=e.target;if(el.closest('#m-score,#m-study'))return;
-    if(el.dataset.k&&el.tagName==='INPUT'&&el.type!=='checkbox'){if(el.type==='text'){setK(el.dataset.k,el.value);return}let v=parseFloat(el.value);if(!isFinite(v))return;if(el.dataset.pct)v/=100;setK(el.dataset.k,v)}
+    if(el.dataset.k&&el.tagName==='INPUT'&&el.type!=='checkbox'){if(el.type==='text'){setK(el.dataset.k,el.value);return}let v=parseFloat(el.value);if(!isFinite(v))return;if('share' in el.dataset)v=Math.min(Math.max(v,0),100);if(el.dataset.pct)v/=100;setK(el.dataset.k,v)}
     else if(el.dataset.lg&&el.type!=='checkbox'){const v=parseFloat(el.value);if(isFinite(v))setL(el.dataset.lg,v)}
     else if(el.dataset.wr){beginEdit();S.wDrag=S.wDrag||shares();setShare(+el.dataset.wr,+el.value,S.wDrag);sync(el.closest('.adj'))} // one drag always starts from the same shares, so dragging back undoes it
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
   story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr){S.wDrag=null;return}if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k===DB+'C14'&&el.type==='number'){const v=FM.raw(DB+'C14');S.capWant=v;el.value=v;return}
-    if(el.dataset.k&&el.type==='checkbox')setK(el.dataset.k,el.checked?'Yes':'No');
+    if(el.closest('.croprow')&&el.type==='checkbox')setCrop(el.dataset.k,el.checked?'Yes':'No');
+    else if('share' in el.dataset)el.value=+(100*FM.raw(el.dataset.k)).toFixed(2);
+    else if(el.dataset.k&&el.type==='checkbox')setK(el.dataset.k,el.checked?'Yes':'No');
     else if(el.dataset.k&&el.tagName==='SELECT'){const o=FM.raw(el.dataset.k);setK(el.dataset.k,typeof o==='number'&&/^-?\d+(\.\d+)?$/.test(el.value)?+el.value:el.value)}
     else if(el.dataset.lg&&el.type==='checkbox')setL(el.dataset.lg,el.checked);
     else if(el.dataset.wn){const p=parseFloat(el.value),j=+el.dataset.wn;if(isFinite(p)){beginEdit();el.value=+setShare(j,p).toFixed(2)}else el.value=+shares()[j].toFixed(2);sync(el.closest('.adj'))}
