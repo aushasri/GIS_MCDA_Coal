@@ -143,7 +143,7 @@ if LAND:   # NCL 2025 land use takes the place of LULC
                     file=M["info"]["landuse"]["file"], info=M["info"]["landuse"], defaultWeight=10,
                     missingCells=0, min=float(v.min()), max=float(v.max()),
                     categories=[dict(code=k, name=LAND_USE[k][0], group=GROUP[k], score=LAND_USE[k][1], cells=cnt[k])
-                                for k in sorted(GROUP)])
+                                for k in GROUP])
 out = f"{BUILD_DIR}/data_landuse.json" if LAND else f"{ROOT}/dashboard/data.json"
 open(out, "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
 print("wrote", out)

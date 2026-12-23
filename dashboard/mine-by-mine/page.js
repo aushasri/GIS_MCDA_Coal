@@ -455,12 +455,12 @@ function events(){
   addEventListener('hashchange',route)}
 
 /* ---------- land-use plates (only in the version that carries them) ---------- */
-/* classes, order and groups follow the area table printed on the plates; words that repeat the group name are left out */
-const PLATE_KEY=[['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]],['Scrubs',[['Scrubs','74bf3d']]],
-  ['Plantation Area',[['Social Forestry','6e7c3f'],['On Backfill','9aad6b'],['On OB Dump','9bca4a']]],
-  ['Agriculture',[['Crop Lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c']]],
-  ['Mining Area',[['Coal Quarry','5b666c'],['Barren OB Dump','ac9fa8'],['Barren Backfill','7a745e'],['Coal Dump','41322a'],['Advance Quarry Site','e1e1e1'],['Waterfilled Quarry','4a99db']]],
-  ['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Water Body',[['River/Ponds','3233fe']]]];
+/* classes, order and groups follow the legend of the 2025 plates; words that repeat the group name are left out */
+const PLATE_KEY=[['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]],['Scrubs',[['Scrubs','74bf3d']]],
+  ['Plantation Area',[['Social Forestry','6e7c3f'],['On OB Dump','9aad6b'],['On Backfill','9bca4a']]],
+  ['Agriculture',[['Crop Lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c'],['Barren Rocky Land','9367a2'],['Fly Ash','b8cce4'],['Sand Body','ffffff']]],
+  ['Mining Area',[['Coal Quarry','5b666c'],['Advance Quarry Site','e1e1e1'],['Barren OB Dump','ac9fa8'],['Coal Dump','41322a'],['Barren Backfill','7a745e'],['Waterfilled Quarry','4a99db']]],
+  ['Water Body',[['Water Body','3233fe']]]];
 /* under the suitable / unsuitable legend: the number in the Suitable land box, out of the mine's hectares. renderBar writes it together with the box. */
 const suitText=()=>{const t=sel();return blankMine(selected)?NO_PLATE_MSG:`${N(kp().suit)} of ${N(t.total)} hectares are suitable for Agri-PV`};
 function suitLine(){const l0=legend;legend=function(){l0();if(!['final','onlyS','onlyU'].includes($('layer-sel').value))return;const lg=$('legend');
@@ -479,10 +479,10 @@ function platesLayer(mapEl){const src=$('plates');if(!src)return;
     document.documentElement.style.setProperty('--key',d+'px')}
   let ow=0;new ResizeObserver(()=>{const w=opts.clientWidth;if(w&&w!==ow){ow=w;grow()}}).observe(opts);
   legend=function(){mapEl.classList.toggle('plates-on',on);if(!on)return l0();
-    const sw=h=>`<span class="sw" style="background:#${h}"><\/span>`;
+    const sw=h=>`<span class="sw" style="background:#${h}${h==='ffffff'?';box-shadow:inset 0 0 0 1px #9AA59E':''}"><\/span>`;
     /* a box for each group; a group with one class is a single line */
-    const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg${c.length>3?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
-    $('legend').innerHTML=[[0,1],[2],[3,4],[5],[6,7]].map(a=>`<div class="lg-col">${a.map(i=>K[i]).join('')}<\/div>`).join('')};
+    const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg${c.length>4?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
+    $('legend').innerHTML=[[0],[1,2],[3],[4,7],[5],[6]].map(a=>`<div class="lg-col">${a.map(i=>K[i]).join('')}<\/div>`).join('')};
   /* the land-use map covers the results; land without a plate stays blank */
   mapOverlay=function(c){if(!on)return;const v=view;c.save();c.fillStyle='#fff';c.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
     c.imageSmoothingEnabled=true;const lay=(p,a)=>{if(p.img.complete){c.globalAlpha=a;c.drawImage(p.img,v.tx+p.x*v.s,v.ty+p.y*v.s,p.w*v.s,p.h*v.s)}};
