@@ -360,7 +360,7 @@ const SUMS={T:()=>`In use: ${reg(FM.get(DB+'C35'))}. NCL pays ₹${N(g(DB+'C48')
   9:()=>`Crops and panel washing need ${N(g('Water!B19')/1e5,1)} lakh kL a year`,
   10:()=>`Crop sales ${crT(g('Opex!G17')/100)} in the first year`,
   11:()=>`Income tax ${P(FM.raw('Inputs!B121'),2)}; plant written off over ${N(FM.raw('Inputs!B117'))} years`};
-const CRE={ghi:/ghi/i,slope:/^slope/i,aspect:/aspect/i,wind:/wind/i,substation:/substation/i,soil:/soil/i,pm25:/pm/i,lulc:/^land use/i,landuse2024:/ncl 2024/i,reservoir:/reservoir/i,rain:/precip/i,minewater:/mine water/i};
+const CRE={ghi:/ghi/i,slope:/^slope/i,aspect:/aspect/i,wind:/wind/i,substation:/substation/i,soil:/soil/i,pm25:/pm/i,lulc:/^land use/i,landuse2024:/^land use/i,reservoir:/reservoir/i,rain:/precip/i,minewater:/mine water/i};
 /* turn a run of "heading, text, heading, text" into collapsible sections */
 function accWrap(root,openRe){let cur=null;[...root.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==='H3'){cur=document.createElement('details');cur.className='acc dacc';cur.innerHTML=`<summary><span class="acc-t">${E(n.textContent)}<\/span>${chev}<\/summary><div class="acc-b"><\/div>`;if(openRe&&openRe.test(n.textContent))cur.open=true;root.insertBefore(cur,n);n.remove()}else if(cur)cur.lastChild.appendChild(n)})}
 function buildMethod(){const pg=q('#pg-method');S.hints=true;
