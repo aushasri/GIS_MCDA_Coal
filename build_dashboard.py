@@ -34,7 +34,7 @@ OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
 OUT_MINE_MAP = os.path.join(ROOT, "docs", "mine-by-mine-weights", "index.html")
 OUT_MINE_LAND = os.path.join(ROOT, "docs", "mine-by-mine-landuse", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
-FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
+FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model4.xlsx")  # mine-by-mine version
 
 
 # The source of the mine boundaries traced from the NCL 2024 land-use plates
@@ -52,6 +52,9 @@ REDDY = ('  <li>Reddy, A. A., Rani, Ch. R., &amp; Reddy, G. P. (2014). Labour sc
          '<em>Indian Journal of Agricultural Economics</em>, 69(3), 347&ndash;358. '
          '<a href="https://ageconsearch.umn.edu/record/229840/files/13-A%20Amarender-01-n.pdf" target="_blank" rel="noopener">'
          'https://ageconsearch.umn.edu/record/229840/files/13-A%20Amarender-01-n.pdf</a></li>\n')
+NTPC = ('  <li>NTPC. (2021). <em>Technical specification for operation &amp; maintenance for 25 MW (AC) floating solar PV power plant at NTPC, Simhadri</em>. '
+        '<a href="https://solarquarter.com/wp-content/uploads/2021/08/NIT_NTPC_SIMHADRI_25MW_OM-2021-08-07-11_37_29-29-42.pdf" target="_blank" rel="noopener">'
+        'https://solarquarter.com/wp-content/uploads/2021/08/NIT_NTPC_SIMHADRI_25MW_OM-2021-08-07-11_37_29-29-42.pdf</a></li>\n')
 # Method text that differs in the version with NCL 2025 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [
     ("land use / land cover, average wind speed", "land use, average wind speed"),
@@ -188,7 +191,7 @@ def main():
 
     # Fifth to eighth versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
     # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
-    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
+    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model4.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
     # the fourth scores NCL 2025 land use, inside the 2025 boundaries, in place of LULC and adds the land-use plates as a second map.
@@ -204,15 +207,6 @@ def main():
     runpy.run_path(os.path.join(SCRIPTS, "land_use_plates.py"), run_name="__main__")
     plates = ('<script id="plates" type="application/json">'
               + open(os.path.join(BUILD, "land_use_plates.json"), encoding="utf-8").read() + "</script>\n")
-    # Nigahi and its expansion are one mine in 2025: the model's "all mines" choice counts 10 for the per-mine staff
-    count = '"All 11 mines"),()=>11,()=>1)'
-    if html_model.count(count) != 1:
-        sys.exit("The number of mines (Labour!B41) was not found in the HTML model")
-    html_model_land = html_model.replace(count, count.replace("()=>11", "()=>10"))
-    for old, new in (("121 across the 11 mines", "110 across the 10 mines"), ("44 across the 11 mines", "40 across the 10 mines")):
-        if html_model_land.count(old) != 1:
-            sys.exit(f"Staffing note not found once in the HTML model: {old}")
-        html_model_land = html_model_land.replace(old, new)
     data_land = open(os.path.join(BUILD, "data_landuse.json"), encoding="utf-8").read().replace("</", "<\\/")
     out_land = html.replace(marker, '<script id="data" type="application/json">' + data_land + "</script>\n" + marker, 1)
     out_land = out_land.replace(CIL_REPORT, CIL_REPORT_2025)
@@ -223,23 +217,20 @@ def main():
     # The mine-by-mine versions start with the land shared equally among the eight crops on the page
     start = "FM_START={"
     shares = "".join(f"'Dashboard!D{r}':0.125," for r in range(53, 61))
-    # Published jobs figures (Agri-PV_Employment_Reddy_2014.docx): solar job-years per MW, working days in a year,
-    # farm labour in person-days per hectare (Madhya Pradesh)
-    jobs = dict(zip(range(1, 7), (0.18, 0.11, 0.45, 0.26, 260, 54)))
-    shares += "".join(f"'Jobs!B{i}':{v}," for i, v in jobs.items())
     for base, target, model, script, name in (
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
             (out, OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
-            (out_land, OUT_MINE_LAND, plates + html_model_land, story_w, "weights version with NCL 2025 land use")):
+            (out_land, OUT_MINE_LAND, plates + html_model, story_w, "weights version with NCL 2025 land use")):
         engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         if engine.count(start) != 1:
             sys.exit("dashboard/index.html is missing FM_START")
         engine = engine.replace(start, start + shares)
         engine, n = re.subn(r"  <li>Scherfler, M\..*?</li>\n", "", engine)
         engine, n2 = re.subn(r"  <li>Reher, T\.", lambda m: REDDY + m.group(), engine)
-        if not n or n2 != n:
-            sys.exit("The Scherfler et al. or Reher et al. reference was not found")
+        engine, n3 = re.subn(r"  <li>OpenStreetMap contributors", lambda m: NTPC + m.group(), engine)
+        if not n or n2 != n or n3 != n:
+            sys.exit("The Scherfler et al., Reher et al. or OpenStreetMap reference was not found")
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
         open(target, "w", encoding="utf-8").write(
