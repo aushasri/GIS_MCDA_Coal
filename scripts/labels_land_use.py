@@ -13,5 +13,5 @@ KEY = {
     17: ("Rural settlement", "d93b40", 4), 18: ("Industrial settlement", "e47b77", 4), 19: ("River or pond", "3233fe", 4)}
 # Solid building blocks drawn over the Jayant (dark red) and Amlohri (orange-red) plates, not in the plate key
 BUILDINGS = ("a90000", "e34b02")
-NO_PLATE = 20   # Nigahi Expansion and small blank areas: neutral score, so missing data does not rule land out
-CLASSES = {**{k: (n, s) for k, (n, _, s) in KEY.items()}, NO_PLATE: ("No 2024 plate", 2)}
+NO_PLATE = 20   # Nigahi Expansion and small areas the plates do not cover: left blank, not scored
+CLASSES = {**{k: (n, s) for k, (n, _, s) in KEY.items()}, NO_PLATE: ("No 2024 plate", 0)}
