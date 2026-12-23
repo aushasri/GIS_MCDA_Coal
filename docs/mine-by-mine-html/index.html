@@ -1752,7 +1752,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   const JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
   const jv=(v,l)=>`<button type="button" data-jv="${v}" aria-pressed="${S.jobs===v}">${l}<\/button>`,BC=['#C9CFCB','#8C9590','#4E5953'];
   set('o-jobs',`<div class="card"><div class="seg jobseg" role="group" aria-label="Which jobs to show">${jv('run','Operations and farming')}${jv('build','Planning and construction')}<\/div>
-   <div${S.jobs==='run'?'':' hidden'}><h3>Jobs each year, and what they are paid <small>every year for ${N(J.yrs)} years; full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs};background:${JC[i]}"><\/i>`).join('')}<i style="flex:${J.wash};background:${WC}"><\/i><\/div>
+   <div${S.jobs==='run'?'':' hidden'}><h3>Jobs each year, and what they are paid <small>full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs};background:${JC[i]}"><\/i>`).join('')}<i style="flex:${J.wash};background:${WC}"><\/i><\/div>
     <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm+J.sup)}<\/b><\/span>${J.skills.map((k,i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${k.n.toLowerCase()} <b>${N(k.jobs)}<\/b><\/span>`).join('')}<span><i class="sw" style="background:${WC}"><\/i>Panel washing <b>${N(J.wash)}<\/b><\/span><\/div>
     <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Jobs<\/th><th>Pay a year<\/th><th>How it is worked out<\/th><\/tr>
     ${jp('Farming',N(J.farm),J.farmPay,`${dh} days a hectare × ${N(J.ha)} hectares under crops ÷ ${N(J.days)} working days. ${W('B89')} a day.`)}
@@ -1761,11 +1761,10 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
     <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled, panel-washing and farm workers.<\/td><\/tr><\/table><\/div>
     <div class="eq"><b>Farm jobs per year<\/b> = days per hectare × hectares under crops ÷ working days in a year<br>= ${dh} × ${N(J.ha)} ÷ ${N(J.days)} = <b>${N(J.farm)} jobs<\/b><\/div>
     <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. Solar figures: Almeida et al. (2026).<\/p><\/div>
-   <div${S.jobs==='build'?'':' hidden'}><h3>Job-years to plan and build it <small>first 2 to 3 years only<\/small><\/h3><div class="stack" role="img" aria-label="Job-years by kind of work">${J.build.map(([n,r,v],i)=>`<i style="flex:${v};background:${BC[i]}"><\/i>`).join('')}<\/div>
+   <div${S.jobs==='build'?'':' hidden'}><h3>Job-years to plan and build it <small>one time only<\/small><\/h3><div class="stack" role="img" aria-label="Job-years by kind of work">${J.build.map(([n,r,v],i)=>`<i style="flex:${v};background:${BC[i]}"><\/i>`).join('')}<\/div>
     <div class="keys">${J.build.map(([n,r,v],i)=>`<span><i class="sw" style="background:${BC[i]}"><\/i>${n} <b>${N(v)}<\/b><\/span>`).join('')}<\/div>
     <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>To plan and build it<\/td><td>${N(J.once)}<\/td><td class="how">Its pay is already inside the investment.<\/td><\/tr><\/table><\/div>
-    <p class="note">One job-year is one person working full-time for a year. Figures: Almeida et al. (2026).<\/p><\/div>
-   <p class="note">Added up over ${N(J.yrs)} years: ${N(J.once)} job-years to plan and build it + ${N(J.year)} jobs each year × ${N(J.yrs)} years = <b>${N(J.total)} job-years<\/b>.<\/p><\/div>`);
+    <p class="note">One job-year is one person working full-time for a year. Figures: Almeida et al. (2026).<\/p><\/div><\/div>`);
   /* ----- crops ----- */
   qa('#crop-t [data-o]').forEach(td=>{const k=td.dataset.o,v=g(k);td.textContent=/F\d+$/.test(k)?N(v,1)+' ha':'₹'+N(v,1)+' lakh'});
   qa('#crop-t .croprow').forEach(tr=>tr.classList.toggle('offc',FM.raw(DB+'C'+tr.dataset.r)!=='Yes'));
