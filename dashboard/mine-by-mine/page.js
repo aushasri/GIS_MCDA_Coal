@@ -46,7 +46,7 @@ const more=(t,h)=>`<details class="more"><summary><i class="chev sm"><\/i>${E(t)
 const fig=(b,v,s,cls)=>`<div class="fig${cls?' '+cls:''}"><b>${b}<\/b><strong>${v}<\/strong>${s?`<span>${s}<\/span>`:''}<\/div>`;
 const brow=(l,v,max,txt,col)=>`<div class="brow"><span>${E(l)}<\/span><i style="width:${Math.max(0,v/max*100)}%${col?';background:'+col:''}"><\/i><span>${txt}<\/span><\/div>`;
 
-/* how much of the suitable land the plant takes: beside the map's tick boxes. */
+/* how much of the suitable land the plant takes: before the map's tick boxes. */
 const LAND_K='Dashboard!C15',LAND_USE=`<label class="landuse">Use <input type="number" min="1" max="100" step="any" data-k="${LAND_K}" data-pct="1" aria-label="Share of the suitable land to use"> % of Suitable Land<\/label>`;
 /* ---------- jobs created ----------
    Solar work by MW: Almeida et al. (2026), Fig. 4, ground-mounted solar. The first three are one-time work; running the
@@ -529,7 +529,7 @@ function boot(){S.imp=wBlankAll();S.crit=critMeans();
   shell();
   const mapEl=document.createElement('div');mapEl.className='mapcard';mapEl.style.height='100%';const tools=document.createElement('div');tools.className='map-tools';
   const fb=$('fit');fb.textContent='Fit';tools.append($('layer-sel').closest('label'),$('zin'),$('zout'),fb);mapEl.append(tools,q('.mapwrap'),q('.mapopts'));S.map=mapEl;
-  q('#show-names',mapEl).closest('label').insertAdjacentHTML('afterend',LAND_USE);
+  q('#show-outlines',mapEl).closest('label').insertAdjacentHTML('beforebegin',LAND_USE);
   suitLine();platesLayer(mapEl);
   S.hov=document.createElement('div');S.hov.className='hovcard';S.hov.hidden=true;q('.mapwrap',mapEl).appendChild(S.hov);canvas.addEventListener('pointermove',hover);canvas.addEventListener('pointerleave',()=>{S.hov.hidden=true});
   /* a click on a mine opens it */
