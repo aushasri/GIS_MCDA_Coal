@@ -58,7 +58,7 @@ function jobs(){const L=k=>g('Labour!'+k),days=L('B36');
   return{mw:g(DB+'C18'),ha:g('Crops!H23'),days,dha:L('B35'),build:JOB_W.map(([r,n])=>[n,L('C'+r),L('B'+r)]),once:L('B25'),omr:L('B31'),om:L('B6')+L('B7')+L('B8'),
     skills:JOB_SK.map(([n,r,p,who])=>({n,who,jobs:L('B'+r),share:L('B'+p),pay:L('D'+r)/100})),farm:L('B12')/days,farmPay:L('D12')/100,wash:L('B10')/days,washPay:L('D10')/100,sup:L('B13'),supPay:L('D13')/100,guard:L('B9'),guardPay:L('D9')/100,
     year:L('B17'),total:L('B18'),yrs:L('C18'),pay:(L('D6')+L('D7')+L('D8')+L('D9')+L('D10')+L('D12')+L('D13'))/100,local:L('D19')/100}}
-const jobFields=()=>fld(FARM_K,{label:'Farm labour on each hectare',unit:'days/ha',min:FARM_R[0],max:FARM_R[1],step:1,hint:'54 is the figure for Madhya Pradesh (Reddy et al., 2014).'})+fld('Labour!B31',{label:'Running the solar plant',unit:'jobs/MW'})+JOB_W.map(([r,n])=>fld('Labour!C'+r,{label:n,unit:'job-years/MW'})).join('')
+const jobFields=()=>fld(FARM_K,{label:'Farm labour on each hectare',unit:'days/ha',min:FARM_R[0],max:FARM_R[1],step:1,hint:'54 is the figure for Madhya Pradesh (Reddy et al., 2014).'})+fld('Labour!B31',{label:'Running the solar plant',unit:'job-years/MW, every year'})+JOB_W.map(([r,n])=>fld('Labour!C'+r,{label:n,unit:'job-years/MW'})).join('')
   +fld('Labour!B36',{label:'Working days in a full-time job',unit:'days',hint:'260 is a five-day week (Almeida et al., 2026).'});
 const skillFields=()=>fld('Labour!B32',{label:'Highly skilled share of solar jobs'})+fld('Labour!B33',{label:'Semi-skilled share of solar jobs',hint:'The rest are low-skilled.'});
 const washFields=()=>fld('Inputs!B96',{label:'Washes in a year',unit:'washes',hint:'Twice a month, as NTPC (2021) asks for at its Simhadri plant.'})+fld('Inputs!B98',{label:'Panels one person washes in a day',unit:'panels',hint:'An assumption, to confirm with NCL.'});
@@ -298,7 +298,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
     ${jp('Panel washing',N(J.wash),J.washPay,`${N(g('Tech_Design!B13'))} panels × ${N(FM.raw('Inputs!B96'))} washes ÷ ${N(FM.raw('Inputs!B98'))} panels a person a day ÷ ${N(J.days)} working days. ₹${N(L('B37'))} a day.`)}${J.guard?jp('Extra security guards',N(J.guard),J.guardPay,`${dec(L('B39'))} at each mine${sel_all?` × ${N(J.guard/L('B39'))} mines`:''}. ${W('B94')} a month.`):''}${J.sup?jp('Extra farm supervisors',N(J.sup),J.supPay,`${dec(L('B38'))} for each hectare × ${N(J.ha)} hectares under crops. ${W('B95')} a month.`):''}
     <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled, panel-washing${J.guard?', guarding':''} and farm workers.<\/td><\/tr><\/table><\/div>
     <div class="eq"><b>Farm jobs per year<\/b> = days per hectare × hectares under crops ÷ working days in a year<br>= ${dh} × ${N(J.ha)} ÷ ${N(J.days)} = <b>${N(J.farm)} jobs<\/b><\/div>
-    <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. Solar figures: Almeida et al. (2026).<\/p><\/div>
+    <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. We apply the O&amp;M coefficient (${N(J.omr,2)} FTE job-years/MW) to each year of operation (Almeida et al., 2026).<\/p><\/div>
    <div${S.jobs==='build'?'':' hidden'}><h3>Job-years to plan and build it <small>one time only<\/small><\/h3><div class="stack" role="img" aria-label="Job-years by kind of work">${J.build.map(([n,r,v],i)=>`<i style="flex:${v};background:${BC[i]}"><\/i>`).join('')}<\/div>
     <div class="keys">${J.build.map(([n,r,v],i)=>`<span><i class="sw" style="background:${BC[i]}"><\/i>${n} <b>${N(v)}<\/b><\/span>`).join('')}<\/div>
     <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>Total<\/td><td>${N(J.once)}<\/td><td><\/td><\/tr><\/table><\/div>
@@ -370,7 +370,7 @@ function renderCompare(){const pg=q('#pg-compare');if(!pg.dataset.b){pg.dataset.
   q('#cmp-n').textContent=`Each mine uses ${P(FM.raw(LAND_K),0)} of its own suitable land, with the weights and assumptions as they stand now. Investment, profit and return are for the option “${MODEL[S.model]}”. Mines overlap a little, so the total is less than the sum of the rows.`}
 
 /* ---------- method and assumptions ---------- */
-const SUMS={J:()=>{const j=jobs();return`${N(j.once/j.mw||0,2)} job-years to build each MW, then ${N(j.omr,2)} jobs a year for each MW and ${N(j.dha,j.dha%1?1:0)} person-days a year for each hectare of crops`},
+const SUMS={J:()=>{const j=jobs();return`${N(j.once/j.mw||0,2)} job-years to build each MW, then ${N(j.omr,2)} job-years for each MW, every year, and ${N(j.dha,j.dha%1?1:0)} person-days a year for each hectare of crops`},
   T:()=>`In use: ${reg(FM.get(DB+'C35'))}. NCL pays ₹${N(g(DB+'C48'),2)} a unit to the grid; the grid pays ₹${N(g(DB+'E48'),2)} a unit`,
   1:()=>`Building starts in financial year ${FM.raw('Inputs!B6')}`,
   2:()=>`Sunlight ${N(g('Inputs!B9'),2)} kWh/m² a day; mine water ${N(g('Inputs!B11'),1)} lakh kL a year`,
