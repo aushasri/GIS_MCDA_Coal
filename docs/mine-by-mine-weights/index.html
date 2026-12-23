@@ -1766,7 +1766,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
     <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. Solar figures: Almeida et al. (2026).<\/p><\/div>
    <div${S.jobs==='build'?'':' hidden'}><h3>Job-years to plan and build it <small>one time only<\/small><\/h3><div class="stack" role="img" aria-label="Job-years by kind of work">${J.build.map(([n,r,v],i)=>`<i style="flex:${v};background:${BC[i]}"><\/i>`).join('')}<\/div>
     <div class="keys">${J.build.map(([n,r,v],i)=>`<span><i class="sw" style="background:${BC[i]}"><\/i>${n} <b>${N(v)}<\/b><\/span>`).join('')}<\/div>
-    <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>To plan and build it<\/td><td>${N(J.once)}<\/td><td class="how">Its pay is already inside the investment.<\/td><\/tr><\/table><\/div>
+    <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>Total<\/td><td>${N(J.once)}<\/td><td><\/td><\/tr><\/table><\/div>
     <p class="note">One job-year is one person working full-time for a year. Figures: Almeida et al. (2026).<\/p><\/div><\/div>`);
   /* ----- crops ----- */
   qa('#crop-t [data-o]').forEach(td=>{const k=td.dataset.o,v=g(k);td.textContent=/F\d+$/.test(k)?N(v,1)+' ha':'₹'+N(v,1)+' lakh'});
