@@ -1,4 +1,4 @@
-"""Turn the georeferenced NCL 2024 land-use plates (data/land_use_plates_2024) into map images.
+"""Turn the georeferenced NCL 2025 land-use plates (data/land_use_plates_2025) into map images.
 
 Each plate is trimmed to its mine boundary (this removes the title, tables and legend printed on the
 sheet), re-drawn on the dashboard's Web Mercator map grid at 7x its 30 m pixels, and stored as WebP.
@@ -11,7 +11,7 @@ import json
 import numpy as np
 from PIL import Image, ImageDraw
 from gisio import read_shp, read_dbf, read_tif, path, BUILD_DIR
-from input_files import MINES_SHP, PLATES
+from input_files import MINES_LAND_SHP as MINES_SHP, PLATES_LAND as PLATES
 from proj import utm_fwd, merc_inv
 
 F = 7   # image pixels per 30 m map pixel (about 4 m on the ground)

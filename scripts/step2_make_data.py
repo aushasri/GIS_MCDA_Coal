@@ -10,13 +10,18 @@ import os
 from collections import Counter
 import numpy as np
 from gisio import read_shp, read_dbf, path, pack, BUILD_DIR, ROOT
-from input_files import MINES_SHP, MINE_WATER_FIELD, UTM_ZONE
+from input_files import MINES_SHP, MINES_LAND_SHP, MINE_WATER_FIELD, UTM_ZONE
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
 from labels_land_use import CLASSES as LAND_USE, GROUP, NO_PLATE
 
 LAND = os.environ.get("NCL_LAND_USE") == "1"      # the land-use version, see step 1
 IN = "grid_landuse" if LAND else "grid"
+if LAND:
+    MINES_SHP = MINES_LAND_SHP
+# The financial model has a row for each of the 11 mines, Nigahi Expansion ninth. In the land-use version Nigahi
+# includes it, so that row stays empty and the two mines after it keep their own rows.
+FIN_ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 9, 10] if LAND else None
 N = np.load(f"{BUILD_DIR}/{IN}.npz")
 M = json.load(open(f"{BUILD_DIR}/{IN}_meta.json", encoding="utf-8"))
 R, C = N["R"], N["C"]
@@ -112,6 +117,10 @@ for name, cells, pha, rr in zip(M["names"], M["mine_cells"], M["polyHa"], mrings
     mines.append(dict(name=name, cells=len(cells), polygonHa=pha,
                       indices=pack(np.diff(idx, prepend=0).astype(np.int32)),   # delta-encoded
                       drings=drings))
+if FIN_ROWS:
+    assert len(FIN_ROWS) == len(mines)
+    for m, r in zip(mines, FIN_ROWS):
+        m["row"] = r
 # label anchor: deepest point inside each mine (outside overlapping neighbours where possible)
 for m, lp in zip(mines, label_points([[np.array(r) for r in m["drings"]] for m in mines])):
     m["dlabel"] = lp
@@ -124,17 +133,17 @@ D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="data/",
          raw=raw, active=pack(N["active"].astype(np.uint8)), criteria=crit, mines=mines,
          disp=dict(w=w, h=h, x0=float(x0), y1=float(y1), p=P, ids=pack(ids)),
          center=[float(lonc), float(latc)])
-if LAND:   # NCL 2024 land use takes the place of LULC
-    v = N["raw_landuse2024"].astype(np.float32)
+if LAND:   # NCL 2025 land use takes the place of LULC
+    v = N["raw_landuse"].astype(np.float32)
     cnt = Counter(v.astype(int).tolist())
     at = [x["key"] for x in crit].index("lulc")
     raw[at] = pack(v)
-    crit[at] = dict(key="landuse2024", label="Land use", unit="", type="category",
+    crit[at] = dict(key="landuse", label="Land use", unit="", type="category",
                     excl=True, blank=NO_PLATE,             # excl: 4 = unsuitable; blank: left out
-                    file=M["info"]["landuse2024"]["file"], info=M["info"]["landuse2024"], defaultWeight=10,
+                    file=M["info"]["landuse"]["file"], info=M["info"]["landuse"], defaultWeight=10,
                     missingCells=0, min=float(v.min()), max=float(v.max()),
                     categories=[dict(code=k, name=LAND_USE[k][0], group=GROUP[k], score=LAND_USE[k][1], cells=cnt[k])
-                                for k in sorted(GROUP)])
+                                for k in GROUP])
 out = f"{BUILD_DIR}/data_landuse.json" if LAND else f"{ROOT}/dashboard/data.json"
 open(out, "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
 print("wrote", out)

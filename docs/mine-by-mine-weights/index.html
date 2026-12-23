@@ -430,11 +430,11 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 .plates-on .legend{margin-left:0;width:100%;gap:6px;font-size:12.5px;align-items:flex-start}
 .lg-col{display:grid;gap:5px}.legend .lg{display:grid;gap:0 10px;border:1px solid var(--line);border-radius:9px;padding:3px 7px;line-height:1.4}
 .legend .lg b{color:var(--ink);font-weight:600}.legend .lg span{gap:5px;white-space:nowrap}.legend .lg.one b{display:flex;align-items:center;gap:5px}
-.legend .lg.two{grid-template-rows:repeat(4,auto);grid-auto-flow:column}.legend .lg.two b{grid-column:1/-1}
+.home-r .legend .lg.two{grid-template-rows:repeat(4,auto);grid-auto-flow:column}.home-r .legend .lg.two b{grid-column:1/-1}
 .mapw .mhead-r,.mapw .adj{height:calc(clamp(400px,calc(100vh - 340px),620px) + var(--key,0px))}
 .home{margin-bottom:var(--key,0px)}.home-r #map-home{bottom:calc(-1*var(--key,0px))!important}
 .home-r .plates-on .legend{gap:4px;font-size:12px}.home-r .legend .lg{padding:3px 5px;column-gap:7px}
-@media (max-width:1100px){.plates-on .legend{gap:4px;font-size:12px}.legend .lg{padding:3px 5px}}
+.plates-on .legend{gap:4px;font-size:12px}.legend .lg{padding:3px 5px;column-gap:7px}
 @media (max-width:860px){.mapw .adj{height:340px}.mapw .mhead-r:has(.has-plates),.mapw:has(.has-plates) #map-mine{height:calc(400px + var(--key,0px))!important}.home{margin-bottom:0}#map-home{height:calc(400px + var(--key,0px))!important}.home-r #map-home{bottom:auto!important}}
 /* suitable-land line under the legend */
 .legend:has(.lg-suit){flex-direction:column;align-items:flex-end;gap:2px}.legend .lg-row{gap:4px 14px}
@@ -1069,8 +1069,10 @@ function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(type
  if(x<0&&+s.replace(/,/g,'')!==0)s='-'+s;let out=sec.replace(m[0],'\u0002');let i=0;out=out.replace(/\u0001/g,()=>lit[i++]).replace('\u0002',s);return out}
 const fmtK=k=>fmtX(FMG(k),FM_FMT[k]);
 const FM_ALL='All 11 mines',FM_LINKED={'Dashboard!C12':'Follows the mine selected on the Techno-economic Results tab.','Dashboard!C16':'Set in Assumptions (Capacity assumption).','Inputs!B14':'Set in Assumptions (FTE Job-years Per MW).'};
+const finRow=i=>5+(D.mines[i].row??i); // a mine's row on the model's Site_NCL sheet
 function finSync(){if(!FM||!results||!union)return;
- D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
+ D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;const n=finRow(i);FM.set('Site_NCL!A'+n,m.name);FM.set('Site_NCL!B'+n,s);FM.set('Site_NCL!C'+n,r.total-s)});
+ for(let n=5;n<16;n++)if(!D.mines.some((m,i)=>finRow(i)===n)){FM.set('Site_NCL!A'+n,'');FM.set('Site_NCL!B'+n,0);FM.set('Site_NCL!C'+n,0)}
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
  FM.set('Dashboard!C12',selected<0?FM_ALL:D.mines[selected].name);FM.set('Dashboard!C16',dens());FM.set('Inputs!B14',jobsPMW());
  finDirty=true;if(!$('view-financial').hidden||!$('view-suitability').hidden||!$('view-methods').hidden||($('view-socio')&&!$('view-socio').hidden)||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
@@ -1304,7 +1306,7 @@ if($('fin-cc')){$('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc
  finSvg('fin-ch2','Net profit / (loss) in each of Years 1-5 (INR crore)',['Year 1','Year 2','Year 3','Year 4','Year 5'],[{name:m1,v:p5(103)},{name:m2,v:p5(119)}],'bar');
  const ir=[];for(let r=128;r<=135;r++)ir.push(r);
  finSvg('fin-ch3','Where the investment goes (INR crore)',ir.map(r=>String(FMG(S+'!B'+r))),[{name:'',v:ir.map(r=>+FMG(S+'!C'+r)||0)}],'hbar');
- finSvg('fin-ch4','Solar capacity each mine can hold (MW)',D.mines.map(m=>m.name),[{name:'',v:D.mines.map((m,i)=>+FMG('Site_NCL!E'+(5+i))||0)}],'hbar');}
+ finSvg('fin-ch4','Solar capacity each mine can hold (MW)',D.mines.map(m=>m.name),[{name:'',v:D.mines.map((m,i)=>+FMG('Site_NCL!E'+finRow(i))||0)}],'hbar');}
 
 /* ---------- map ---------- */
 const canvas=$('map'),ctx=canvas.getContext('2d');let off,offCtx,img,needPixels=true,view={s:1,tx:0,ty:0},drawReq=false,dispIds,pixK,pixI,inspPx=null;
@@ -1510,8 +1512,10 @@ const brow=(l,v,max,txt,col)=>`<div class="brow"><span>${E(l)}<\/span><i style="
 
 /* ---------- reading the model ---------- */
 const sel=()=>selected<0?union:results[selected];
-const mineName=()=>selected<0?'all 11 mines':D.mines[selected].name;
-const siteRow=()=>selected<0?16:5+selected;
+/* how many mines there are, as a figure and as a word */
+const NM=()=>D.mines.length,NW=()=>['ten','eleven'][NM()-10]||NM(),NWc=()=>{const w=String(NW());return w[0].toUpperCase()+w.slice(1)};
+const mineName=()=>selected<0?`all ${NM()} mines`:D.mines[selected].name;
+const siteRow=()=>selected<0?16:finRow(selected);
 function kp(){const t=sel(),c=mc();return{suit:t.medium+t.high,mw:g(DB+'C18'),inv:g(DB+c+'70'),irr:g(DB+c+'81'),pay:FM.get(DB+c+'84'),jobs:g('Labour!B18')}}
 function lcoe(){for(const c of'BCDEFGH'){const v=FM.get('Opex!'+c+'27');if(typeof v==='number')return v}return NaN}
 const tariffRow=()=>43+(+g(DB+'D35')||1);
@@ -1521,11 +1525,11 @@ function fin(){const c=mc();return{mw:g(DB+'C18'),land:g(DB+'C19'),inv:g(DB+c+'7
   co2:g('Model2_SelfUse!B9')*100*g('Inputs!B15'),tariff:g(DB+'C48'),region:reg(FM.get(DB+'C35'))}}
 /* a mine with no data in a criterion marked blank (no land-use plate): its results are left blank */
 const blankMine=i=>{if(!blankCell||i<0)return false;const ids=mineIds[i];let n=0;for(const x of ids)n+=blankCell[x];return n>.99*ids.length};
-const NO_PLATE_MSG='No 2024 land use plate, so this mine is left blank.';
+const NO_PLATE_MSG='No land use plate, so this mine is left blank.';
 /* every mine at its own suitable land, with the current settings */
 function allMines(){if(S.cmpVer===S.ver&&S.cmp)return S.cmp;const k12=FM.raw(DB+'C12'),k13=FM.raw(DB+'C13');FM.set(DB+'C13','Full mine');
   const rows=[...D.mines.map((m,i)=>i),-1].map(i=>{FM.set(DB+'C12',i<0?FM_ALL:D.mines[i].name);const t=i<0?union:results[i],f=fin();
-    return{i,name:i<0?'All 11 mines':D.mines[i].name,total:t.total,suit:t.medium+t.high,share:(t.medium+t.high)/t.total,high:t.high,medium:t.medium,low:t.low,excl:t.excluded,state:i<0?'':FM.raw('Site_NCL!O'+(5+i)),...f,...(blankMine(i)?{blank:true,suit:NaN,share:NaN,mw:NaN,cult:NaN,inv:NaN,profit:NaN,irr:NaN}:{}),...(S.crit[i<0?D.mines.length:i])}});
+    return{i,name:i<0?`All ${NM()} mines`:D.mines[i].name,total:t.total,suit:t.medium+t.high,share:(t.medium+t.high)/t.total,high:t.high,medium:t.medium,low:t.low,excl:t.excluded,state:i<0?'':FM.raw('Site_NCL!O'+finRow(i)),...f,...(blankMine(i)?{blank:true,suit:NaN,share:NaN,mw:NaN,cult:NaN,inv:NaN,profit:NaN,irr:NaN}:{}),...(S.crit[i<0?D.mines.length:i])}});
   FM.set(DB+'C12',k12);FM.set(DB+'C13',k13);S.cmp=rows;S.cmpVer=S.ver;return rows}
 /* average site conditions per mine, straight from the study's 30 m rasters */
 function critMeans(){const out=[];const mean=(ids,j)=>{let s=0,n=0;const v=raw[j];if(ids){for(const i of ids){const x=v[i];if(x===x&&x>-9000){s+=x;n++}}}else for(let i=0;i<D.count;i++){const x=v[i];if(x===x&&x>-9000){s+=x;n++}}return n?s/n:NaN};
@@ -1535,7 +1539,7 @@ function critMeans(){const out=[];const mean=(ids,j)=>{let s=0,n=0;const v=raw[j
 const capMax=()=>Math.max(1,Math.floor((union.medium+union.high)*dens()*10)/10);
 function clampCap(){const m=capMax(),v=Math.min(Math.max(S.capWant,1),m);if(!same(FM.raw(DB+'C14'),v))FM.set(DB+'C14',v);
   qa('input[type=range][data-k="Dashboard!C14"]').forEach(e=>e.max=m);qa('input[type=number][data-k="Dashboard!C14"]').forEach(e=>{e.max=m;e.min=1});
-  qa('[data-f="Dashboard!C14"] .f-l small').forEach(e=>e.textContent=`Any size up to ${N(m,1)} MW, the most the suitable land of all 11 mines can hold.`)}
+  qa('[data-f="Dashboard!C14"] .f-l small').forEach(e=>e.textContent=`Any size up to ${N(m,1)} MW, the most the suitable land of all ${NM()} mines can hold.`)}
 function beginEdit(){const now=Date.now();if(now-S.lastEdit>1500)S.base=kp();S.lastEdit=now}
 function touch(){S.ver++;if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;render()})}
 function setK(k,v){if(k===DB+'C14'){S.capWant=v;v=Math.min(Math.max(v,1),capMax())}beginEdit();FM.set(k,v);S.touched.add(k);touch()}
@@ -1568,7 +1572,7 @@ function resetAll(){beginEdit();FM.reset();S.capWant=500;S.touched.clear();S.imp
 const TABS=[['fin','Finance results'],['jobs','Jobs created'],['crops','Crops'],['others','Others']];
 const H=(m,tab)=>'#/mine/'+(m<0?'all':m)+'/'+(tab||S.tab);
 const chev='<i class="chev"><\/i>';
-const mineOpts=()=>`<option value="-1">All 11 mines<\/option>`+D.mines.map((m,i)=>`<option value="${i}">${E(m.name)}<\/option>`).join('');
+const mineOpts=()=>`<option value="-1">All ${NM()} mines<\/option>`+D.mines.map((m,i)=>`<option value="${i}">${E(m.name)}<\/option>`).join('');
 /* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
 const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version with the weights beside the map
 function landInputs(){
@@ -1584,18 +1588,18 @@ function shell(){story.innerHTML=`<div class="wrap">
   <section class="home">
    <div class="home-l">
     <h1>Can solar panels and crops pay their way on NCL’s mine land?<\/h1>
-    <p class="lede">Eleven NCL mines in Singrauli, checked 30 metres at a time for land where panels and crops can share the ground, joined to a full financial model.<\/p>
+    <p class="lede">${NWc()} NCL mines in Singrauli, checked 30 metres at a time for land where panels and crops can share the ground, joined to a full financial model.<\/p>
     <ol class="steps3">
      <li><b>Click a mine on the map.<\/b><span>Point at a mine to see its numbers, click to open it.<\/span><\/li>
      <li><b>Read its results.<\/b><span>Money, jobs and crops, each on its own tab.<\/span><\/li>
      <li><b>Put in your own numbers.<\/b><span>Tariff, funding, staffing, crops. The results update as you type.<\/span><\/li><\/ol>
-    <p class="start"><a class="btn" href="#/mine/all/fin">See all 11 mines together<\/a><\/p>
+    <p class="start"><a class="btn" href="#/mine/all/fin">See all ${NM()} mines together<\/a><\/p>
    <\/div>
    <div class="home-r"><div id="map-home" style="position:absolute;inset:0"><\/div><span class="maphint">Click a mine to open it<\/span><\/div>
   <\/section>
   <section class="doors" aria-label="Where to go">
-   <a class="door d1" href="#/mine/all/fin"><b>Mine by mine<\/b><span>What one mine, or all eleven, would cost and earn. The jobs it creates and the crops it grows.<\/span><\/a>
-   <a class="door d2" href="#/compare"><b>Compare mines<\/b><span>The eleven mines side by side: land, suitable area, investment and profit.<\/span><\/a>
+   <a class="door d1" href="#/mine/all/fin"><b>Mine by mine<\/b><span>What one mine, or all ${NW()}, would cost and earn. The jobs it creates and the crops it grows.<\/span><\/a>
+   <a class="door d2" href="#/compare"><b>Compare mines<\/b><span>The ${NW()} mines side by side: land, suitable area, investment and profit.<\/span><\/a>
    <a class="door d3" href="#/method"><b>Method and assumptions<\/b><span>How the land was scored, and every number behind the results, open to change.<\/span><\/a>
   <\/section>
  <\/main>
@@ -1622,7 +1626,7 @@ function buildMine(){
     ${more('Tax, depreciation and construction',inputRows(116,122))}${more('Running costs of the solar plant',inputRows(82,87))}`)
   +tab('jobs',o('jobs'),
    `<h3>Jobs over the project’s life<\/h3>${lfld('job-years','Job-years per MW',{min:0,max:25,step:0.1,hint:'5.5 is the published figure for Agri-PV in India (Scherfler et al., 2025).'})}${fld('Labour!C22',{label:'of which ordinary solar work',unit:'per MW'})}
-${PER_MINE?`    <h4>Staff kept at each mine<\/h4>${fld('Labour!B31',{label:'Site engineers',unit:'a mine'})}${fld('Labour!B32',{label:'Technicians, electricians and supervisors',unit:'a mine'})}${fld('Labour!B33',{label:'Security guards',unit:'a mine',hint:'11 a mine gives about 120 across the 11 mines.'})}${fld('Labour!B34',{label:'Farm supervisors',unit:'a mine',hint:'4 a mine gives 44 across the 11 mines.'})}
+${PER_MINE?`    <h4>Staff kept at each mine<\/h4>${fld('Labour!B31',{label:'Site engineers',unit:'a mine'})}${fld('Labour!B32',{label:'Technicians, electricians and supervisors',unit:'a mine'})}${fld('Labour!B33',{label:'Security guards',unit:'a mine',hint:NM()===11?'11 a mine gives about 120 across the 11 mines.':`11 a mine gives ${11*NM()} across the ${NM()} mines.`})}${fld('Labour!B34',{label:'Farm supervisors',unit:'a mine',hint:`4 a mine gives ${4*NM()} across the ${NM()} mines.`})}
     <h4>Field labour<\/h4>${fld('Labour!B35',{label:'Plantation crew',unit:'people a mine'})}${fld('Labour!B37',{label:'Days the plantation crew works in a year',unit:'days'})}${fld('Labour!B38',{label:'Upkeep workers for every 10 acres under crops',unit:'people'})}`:`    <h4>Staff to run the plant<\/h4>${staffRows()}
     ${more('Smallest number on any plant',minRows())}
     ${more('Field labour for each crop',fieldRows())}`}
@@ -1791,16 +1795,16 @@ function renderSens(){if(S.page!=='mine'||S.tab!=='others'||!q('#acc-sens').open
 
 /* ---------- compare ---------- */
 const CMPC=[['total','Mine area','ha',0],['suit','Suitable land','ha',0],['share','Share suitable','%',0],['cult','Land under crops','ha',0],['inv','Investment','₹ crore',0],['profit','Profit over 25 years','₹ crore',0],['irr','Return a year','%',1]];
-function renderCompare(){const pg=q('#pg-compare');if(!pg.dataset.b){pg.dataset.b=1;pg.innerHTML=`<div class="pagehead"><h1>The eleven mines, side by side<\/h1><p id="cmp-lede"><\/p><\/div><p class="swipe">Swipe the table sideways to see every column.<\/p><div class="scroll"><table class="cmp" id="cmp-t"><\/table><\/div><p class="note" id="cmp-n"><\/p>`}
+function renderCompare(){const pg=q('#pg-compare');if(!pg.dataset.b){pg.dataset.b=1;pg.innerHTML=`<div class="pagehead"><h1>The ${NW()} mines, side by side<\/h1><p id="cmp-lede"><\/p><\/div><p class="swipe">Swipe the table sideways to see every column.<\/p><div class="scroll"><table class="cmp" id="cmp-t"><\/table><\/div><p class="note" id="cmp-n"><\/p>`}
   const rows=allMines(),cols=CMPC,sk=S.cmpSort&&cols.some(c=>c[0]===S.cmpSort)?S.cmpSort:'suit';
   const val=(r,k)=>{let v=r[k];if(k==='share'||k==='irr')v=v*100;return typeof v==='number'?v:NaN};
   const mines=rows.filter(r=>r.i>=0).sort((a,b)=>{const x=val(a,sk),y=val(b,sk);return(isNaN(x)?1:isNaN(y)?-1:(x-y)*S.cmpDir)}),all=rows.find(r=>r.i<0),mx=Math.max(...mines.map(r=>val(r,sk)).filter(isFinite),1e-9);
   const grown=[];for(let r=53;r<=60;r++)if(FM.raw(DB+'C'+r)==='Yes')grown.push(String(FM.raw(DB+'B'+r)).replace(/\s*\(.*\)/,'').toLowerCase());
-  q('#cmp-lede').innerHTML=`There are <b>${mines.length} mines<\/b> covering ${N(all.total)} hectares, and <b>${N(all.suit)} hectares<\/b> (${P(all.share,0)}) are suitable for panels and crops together. ${mines.some(r=>r.blank)?`${E(mines.filter(r=>r.blank).map(r=>r.name).join(', '))} has no 2024 land use plate, so it is left blank. Every other mine has suitable land`:'Every mine has suitable land'}, and the same crops can be grown at each: ${E(grown.join(', '))}. Click a column to sort; click a mine to open it.`;
+  q('#cmp-lede').innerHTML=`There are <b>${mines.length} mines<\/b> covering ${N(all.total)} hectares, and <b>${N(all.suit)} hectares<\/b> (${P(all.share,0)}) are suitable for panels and crops together. ${mines.some(r=>r.blank)?`${E(mines.filter(r=>r.blank).map(r=>r.name).join(', '))} has no land use plate, so it is left blank. Every other mine has suitable land`:'Every mine has suitable land'}, and the same crops can be grown at each: ${E(grown.join(', '))}. Click a column to sort; click a mine to open it.`;
   const cell=(r,[k,,u,d])=>{const v=val(r,k),t=isFinite(v)?N(v,d)+(u==='%'?'%':''):'–';return k===sk&&r.i>=0&&isFinite(v)?`<td class="bar-c"><i style="width:${Math.max(0,v/mx)*88}%"><\/i><span>${t}<\/span><\/td>`:`<td>${t}<\/td>`};
   q('#cmp-t').innerHTML=`<tr><th>Mine<\/th>${cols.map(([k,n,u])=>`<th data-s="${k}" class="${k===sk?'on':''}" tabindex="0">${n}${k===sk?(S.cmpDir<0?' ↓':' ↑'):''}${u&&u!=='%'?`<small>${u}<\/small>`:''}<\/th>`).join('')}<\/tr>`
    +mines.map(r=>`<tr><td><a href="${H(r.i,'fin')}">${E(r.name)}<\/a>${r.state?` <span class="wsum">${E(String(r.state))}<\/span>`:''}<\/td>${cols.map(c=>cell(r,c)).join('')}<\/tr>`).join('')
-   +`<tr class="all"><td><a href="${H(-1,'fin')}">All 11 mines<\/a><\/td>${cols.map(c=>cell(all,c)).join('')}<\/tr>`;
+   +`<tr class="all"><td><a href="${H(-1,'fin')}">All ${NM()} mines<\/a><\/td>${cols.map(c=>cell(all,c)).join('')}<\/tr>`;
   q('#cmp-n').textContent=`Each mine uses all of its own suitable land, with the weights and assumptions as they stand now. Investment, profit and return are for the option “${MODEL[S.model]}”. Mines overlap a little, so the total is less than the sum of the rows.`}
 
 /* ---------- method and assumptions ---------- */
@@ -1816,7 +1820,7 @@ const SUMS={T:()=>`In use: ${reg(FM.get(DB+'C35'))}. NCL pays ₹${N(g(DB+'C48')
   9:()=>`Crops and panel washing need ${N(g('Water!B19')/1e5,1)} lakh kL a year`,
   10:()=>`Crop sales ${crT(g('Opex!G17')/100)} in the first year`,
   11:()=>`Income tax ${P(FM.raw('Inputs!B121'),2)}; plant written off over ${N(FM.raw('Inputs!B117'))} years`};
-const CRE={ghi:/ghi/i,slope:/^slope/i,aspect:/aspect/i,wind:/wind/i,substation:/substation/i,soil:/soil/i,pm25:/pm/i,lulc:/^land use/i,landuse2024:/^land use/i,reservoir:/reservoir/i,rain:/precip/i,minewater:/mine water/i};
+const CRE={ghi:/ghi/i,slope:/^slope/i,aspect:/aspect/i,wind:/wind/i,substation:/substation/i,soil:/soil/i,pm25:/pm/i,lulc:/^land use/i,landuse:/^land use/i,reservoir:/reservoir/i,rain:/precip/i,minewater:/mine water/i};
 /* turn a run of "heading, text, heading, text" into collapsible sections */
 function accWrap(root,openRe){let cur=null;[...root.childNodes].forEach(n=>{if(n.nodeType===1&&n.tagName==='H3'){cur=document.createElement('details');cur.className='acc dacc';cur.innerHTML=`<summary><span class="acc-t">${E(n.textContent)}<\/span>${chev}<\/summary><div class="acc-b"><\/div>`;if(openRe&&openRe.test(n.textContent))cur.open=true;root.insertBefore(cur,n);n.remove()}else if(cur)cur.lastChild.appendChild(n)})}
 function buildMethod(){const pg=q('#pg-method');S.hints=true;
@@ -1908,13 +1912,16 @@ function events(){
   story.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.s)e.target.click()});
   addEventListener('hashchange',route)}
 
-/* ---------- 2024 land-use plates (only in the version that carries them) ---------- */
-/* classes, order and groups follow the area table printed on the plates; words that repeat the group name are left out */
-const PLATE_KEY=[['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]],['Scrubs',[['Scrubs','74bf3d']]],
-  ['Plantation Area',[['Social Forestry','6e7c3f'],['On Backfill','9aad6b'],['On OB Dump','9bca4a']]],
-  ['Agriculture',[['Crop Lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c']]],
-  ['Mining Area',[['Active Mining','5b666c'],['Barren OB Dump','ac9fa8'],['Barren Backfill','7a745e'],['Coal Dump','41322a'],['Advance Quarry Site','e1e1e1'],['Waterfilled Quarry','328fcd']]],
-  ['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Water Body',[['River/Ponds','3233fe']]]];
+/* ---------- land-use plates (only in the version that carries them) ---------- */
+/* names, order, groups and box colours are those of the legend on the 2025 plates */
+const PLATE_KEY=[['Settlements',[['Urban Settlements','bc5b8a'],['Rural Settlements','d54045'],['Industrial Settlements','e57a77']]],
+  ['Forest',[['Dense Forest','3a6626'],['Open Forest','579a3d']]],
+  ['Scrubs',[['Scrubs','75be5b']]],
+  ['Plantation Area',[['Social Forestry','6f7c41'],['Plantation on OB Dump','9aaf6a'],['Plantation on Backfill','9aca47']]],
+  ['Agriculture',[['Crop lands','e5db26'],['Fallow Land','d8fe90']]],
+  ['Waste Land',[['Wastelands','aa8876'],['Barren Rocky Land','9268a2'],['Fly Ash','b7cce5'],['Sand Body','ffffff']]],
+  ['Mining Area',[['Coal Quarry','40464d'],['Advance Quarry Site','e1e1e1'],['Barren OB Dump','ac9fa8'],['Coal Dump','3f3327'],['Barren Backfill','78755f'],['Waterfilled Quarry','318fce']]],
+  ['Water Body',[['Water Body','3632ff']]]];
 /* under the suitable / unsuitable legend: the number in the Suitable land box, out of the mine's hectares. renderBar writes it together with the box. */
 const suitText=()=>{const t=sel();return blankMine(selected)?NO_PLATE_MSG:`${N(kp().suit)} of ${N(t.total)} hectares are suitable for Agri-PV`};
 function suitLine(){const l0=legend;legend=function(){l0();if(!['final','onlyS','onlyU'].includes($('layer-sel').value))return;const lg=$('legend');
@@ -1933,10 +1940,10 @@ function platesLayer(mapEl){const src=$('plates');if(!src)return;
     document.documentElement.style.setProperty('--key',d+'px')}
   let ow=0;new ResizeObserver(()=>{const w=opts.clientWidth;if(w&&w!==ow){ow=w;grow()}}).observe(opts);
   legend=function(){mapEl.classList.toggle('plates-on',on);if(!on)return l0();
-    const sw=h=>`<span class="sw" style="background:#${h}"><\/span>`;
+    const sw=h=>`<span class="sw" style="background:#${h}${h==='ffffff'?';box-shadow:inset 0 0 0 1px #9AA59E':''}"><\/span>`;
     /* a box for each group; a group with one class is a single line */
-    const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg${c.length>3?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
-    $('legend').innerHTML=[[0,1],[2],[3,4],[5],[6,7]].map(a=>`<div class="lg-col">${a.map(i=>K[i]).join('')}<\/div>`).join('')};
+    const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg${c.length>4?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
+    $('legend').innerHTML=[[0],[1,2],[3],[4,7],[5],[6]].map(a=>`<div class="lg-col">${a.map(i=>K[i]).join('')}<\/div>`).join('')};
   /* the land-use map covers the results; land without a plate stays blank */
   mapOverlay=function(c){if(!on)return;const v=view;c.save();c.fillStyle='#fff';c.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
     c.imageSmoothingEnabled=true;const lay=(p,a)=>{if(p.img.complete){c.globalAlpha=a;c.drawImage(p.img,v.tx+p.x*v.s,v.ty+p.y*v.s,p.w*v.s,p.h*v.s)}};
@@ -1963,7 +1970,7 @@ function boot(){S.imp=D.criteria.map(()=>5);S.crit=critMeans();
   addEventListener('scroll',stick,{passive:true});addEventListener('resize',stick);addEventListener('hashchange',()=>setTimeout(stick,50));
   setTimeout(()=>{try{allMines()}catch(e){}},400);
   S.ready=true;route();touch()}
-story.innerHTML='<div class="wrap"><p class="loading">Loading the map of the eleven mines…<\/p><\/div>';
+story.innerHTML='<div class="wrap"><p class="loading">Loading the map of the mines…<\/p><\/div>';
 const wait=setInterval(()=>{let ok=false;try{ok=typeof ready!=='undefined'&&ready&&union&&results&&FM}catch(e){}if(ok){clearInterval(wait);boot()}},60);
 })();
 

@@ -1,6 +1,6 @@
-"""Read the NCL 2024 land-use plates into a 30 m land-use raster (run by hand when the plates change).
+"""Read the NCL 2025 land-use plates into a 30 m land-use raster (run by hand when the plates change).
 
-    python scripts/land_use_2024.py        (needs scipy as well as requirements.txt)
+    python scripts/land_use_2025.py        (needs scipy as well as requirements.txt)
 
 The plates are scanned map sheets, so each pixel's colour is matched to the plate key:
 1. pixels close to one of the 19 key colours, with enough of the same colour around them, are read directly;
@@ -8,17 +8,17 @@ The plates are scanned map sheets, so each pixel's colour is matched to the plat
 2. printed lines, labels and blurred edges take the class of the nearest pixel read in step 1;
 3. each 30 m cell takes the class that covers most of it. Where plates of neighbouring mines overlap and
    disagree, the more restrictive class is kept.
-Run scripts/ncl_boundaries.py first: the mines are cut to those boundaries.
-Cells with no plate (Nigahi Expansion) are stored as 20.
-Output: data/LandUse_2024_UTM44N.tif on the LULC snap grid (0 = outside the mines).
+Run scripts/boundaries_2025.py first: the mines are cut to those boundaries.
+Cells the plates leave white are stored as 20.
+Output: data/LandUse_2025_UTM44N.tif on the LULC snap grid (0 = outside the mines).
 """
 import numpy as np
 import tifffile
 from matplotlib.path import Path
 from scipy import ndimage as nd
 from gisio import read_shp, read_dbf, read_tif, path
-from input_files import MINES_SHP, PLATES, RASTERS, LAND_USE_2024
-from labels_land_use import BUILDINGS, KEY, NO_PLATE
+from input_files import MINES_LAND_SHP as MINES_SHP, PLATES_LAND as PLATES, RASTERS, LAND_USE
+from labels_land_use import BUILDINGS, KEY, NO_PLATE, QUARRY_WATER
 
 RGB = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for _, h, _ in KEY.values()])
 RANK = np.array([{4: 0, 1: 1, 2: 2, 3: 3}[s] for _, _, s in KEY.values()])   # 0 = most restrictive
@@ -40,6 +40,9 @@ def read_plate(a, m):
         e = np.sqrt(((a - p) ** 2).sum(-1))
         near = e < d
         d[near], c[near] = e[near], i
+    e = np.sqrt(((a - [int(QUARRY_WATER[i:i + 2], 16) for i in (0, 2, 4)]) ** 2).sum(-1))
+    near = e < d
+    d[near], c[near] = e[near], 14        # code 15, water-filled quarry
     ok, keep = (d < 10) & m, np.zeros(m.shape, bool)
     for i in range(len(RGB)):
         k = ok & (c == i)
@@ -90,5 +93,5 @@ print(f"overlapping plates: {both * .09:.1f} ha, different class on {differ * .0
 
 with tifffile.TiffFile(path(RASTERS["lulc"])) as t:   # same georeferencing as the snap raster
     tags = [(x.code, x.dtype, x.count, x.value, True) for x in t.pages[0].tags if x.code in (33550, 33922, 34735, 34736, 34737)]
-tifffile.imwrite(path(LAND_USE_2024), out, extratags=tags, metadata=None)
-print("wrote", path(LAND_USE_2024))
+tifffile.imwrite(path(LAND_USE), out, extratags=tags, metadata=None)
+print("wrote", path(LAND_USE))
