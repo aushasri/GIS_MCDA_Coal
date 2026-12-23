@@ -242,7 +242,6 @@ table.cmp tr.all td{background:#FAFBF8;font-weight:600;border-top:2px solid var(
 .asm-g .f-l small{max-width:60em}
 .asm-find{width:100%;max-width:420px;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:var(--card)}
 
-.foot{padding:26px 0 40px;color:var(--ink3);font-size:13.5px;border-top:1px solid var(--line);margin-top:30px}
 .loading{padding:60px 0;color:var(--ink3)}
 
 @media (max-width:1100px){
@@ -688,9 +687,9 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
   <h3>Step 4: Criteria Weights</h3>
   <p>Adding weights to each criteria incorporates the relative importance of different spatial considerations. Based on input from Agri-PV experts, this model aims to weigh the 11 criteria based on importance to viable Agri-PV generation. As a default, this model assigns equal weight to all criteria. In the Results tab, users can change the criteria weights and see the influence of these weights on site suitability results.</p>
   <h3>Step 5: Final Suitability Score</h3>
-  <p>The final suitability score is a weighted sum of all GIS criteria, on a continuous scale of 1 – 3. For this study, we considered a final score of below 2 as unsuitable, and a score above 2 as suitable for Agri-PV.</p>
+  <p>The final suitability score is a weighted sum of all GIS criteria, on a continuous scale of 1 – 3. For this study, we considered a final score of 2 or below as unsuitable, and a score above 2 as suitable for Agri-PV.</p>
   <p>NCL 2024 land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis. Land without a 2024 plate, mainly Nigahi Expansion, is left blank and is not scored. Active mining is similarly used as an exclusionary criteria, where active mining regions identified through remote imagery are scored as unsuitable.</p>
-  <p>Based on the final suitability scores, approximate areas of unsuitable (scores 1 – 2) and suitable (2 – 3) are calculated in hectares. This area estimate supports analysis on capacity generation opportunities and job potential from Agri-PV plans in each mine.</p>
+  <p>Based on the final suitability scores, approximate areas of unsuitable (scores of 2 or below) and suitable (scores above 2) are calculated in hectares. This area estimate supports analysis on capacity generation opportunities and job potential from Agri-PV plans in each mine.</p>
   <p>Continuous land parcels are advantageous for construction. Therefore, the model includes two optional assumptions for the results: A) a minimum land area required for suitable Agri-PV land parcels and B) a minimum land width for suitable Agri-PV land parcels. These optional controls would eliminate areas that are too small, too fragmented, or too thin for practical Agri-PV construction from the suitability results. The thresholds for the continuous areas can be changed in increments of 0.09 ha and continuous width can be changed in increments of 30 m (based on the raster cell size) in the assumption section.</p>
  <details class="page-refs"><summary>References</summary><ul class="refs">
   <li>Almeida, N., Tyagi, A., Roy, S., Tourani, D., Girolkar, P., &amp; Pujari, R. (2026). Driving Energy Transition: Workforce, Skills, and Gender in India&#8217;s Renewable Energy Sector. CEEW – NRDC.</li>
@@ -832,7 +831,7 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
   if(ex||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
-  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5-1e-9?2:v>=2-1e-9?1:0}}
+  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5-1e-9?2:v>2+1e-9?1:0}} /* suitable = above 2; 1e-9 absorbs computer rounding */
  kindBase.set(kind);applyParcels(false);
  syncWeights();
  updateAll();}
@@ -1595,8 +1594,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <\/section>
  <div id="bar-sent"><\/div>
  <div id="bar" class="bar" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><div class="bar-2" id="bar-2"><\/div><\/div>
- <main id="pg-mine" hidden><\/main><main id="pg-compare" hidden><\/main><main id="pg-method" hidden><\/main>
- <footer class="foot">Land suitability from the NCL GIS study (${D.criteria.length} criteria, 30 m grid). Money from the NCL Agri-PV financial model, calculated in this page with the same formulas as the Excel workbook. All money in Indian rupees; 1 crore = 100 lakh.<\/footer><\/div>`}
+ <main id="pg-mine" hidden><\/main><main id="pg-compare" hidden><\/main><main id="pg-method" hidden><\/main><\/div>`}
 
 function buildMine(){
   const body=(ans,adj)=>`<div class="ch-b${adj?'':' solo'}"><div class="ans">${ans}<\/div>${adj?`<aside class="adj" aria-label="Inputs for this section">${adj}<\/aside>`:''}<\/div>`;
@@ -1761,7 +1759,7 @@ ${PER_MINE?`    ${jr('Site engineers',N(L('B6')),perM('B31'))}${jr('Technicians,
   set('h-power','Who uses the electricity?');set('p-power',`A unit costs ₹${N(lc,2)} to make, replaces grid power at ₹${N(tar,2)}, and sells for ₹${N(sale,2)}`);
   set('o-power',`<div class="card"><h3>One unit of electricity <small>₹ per unit, ${E(String(f.region))} tariff<\/small><\/h3><div class="bars">${brow('Cost to make it here',lc,pm,'₹'+N(lc,2),'var(--ink3)')}${brow('Grid price NCL pays today',tar,pm,'₹'+N(tar,2),'var(--m2)')}${brow('Price the grid pays for it',sale,pm,'₹'+N(sale,2),'var(--m1)')}<\/div><p class="note">That gap is why using the power pays better than selling it.<\/p><\/div>
    <div class="figs">${fig('Saving on NCL’s power bill, year 1',cr(g(DB+c+'73')),MODEL[S.model])}${fig('Sales to the grid, year 1',cr(g(DB+c+'74')),P(g(DB+c+'69'),0)+' of the power is sold')}${fig('Worth of each unit made',`₹${N(g(DB+c+'76'),2)}`,'after grid losses and charges')}${fig('Power NCL must be able to use',N(need,1)+'<small>crore units<\/small>',need>buy?`More than the ${N(buy,1)} crore units NCL buys: lower the self-use share or the size`:`NCL buys ${N(buy,1)} crore units a year`)}<\/div>`);
-  set('h-sens','Which numbers move the answer most?');set('p-sens',`How the yearly return (${P(irr)} now) changes if one number alone is different`);
+  set('h-sens','Which financial numbers move the results most?');set('p-sens',`How the yearly return (${P(irr)} now) changes if one number alone is different`);
   if(S.sensVer!==S.ver){clearTimeout(S.st);S.st=setTimeout(renderSens,250)}}
 function renderSens(){if(S.page!=='mine'||S.tab!=='others'||!q('#acc-sens').open)return;const c=mc(),irr=()=>g(DB+c+'81'),base=irr(),sc=scenCol(),tr=tariffRow();
   const run=(k,v)=>{const o=FM.raw(k);FM.set(k,v);const r=irr();FM.set(k,o);return r},mul=(k,m)=>run(k,FM.raw(k)*m);

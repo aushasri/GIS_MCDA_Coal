@@ -77,7 +77,7 @@ score = A.sum(1) / A.shape[1]
 kind = np.full(n, 3)                      # 0 low, 1 medium, 2 high, 3 unclassified, 4 unsuitable
 kind[unsuitable] = 4
 v = ~unsuitable & ~unclassified
-kind[v] = np.where(score[v] >= 2.5, 2, np.where(score[v] >= 2, 1, 0))
+kind[v] = np.where(score[v] >= 2.5 - 1e-9, 2, np.where(score[v] > 2 + 1e-9, 1, 0))
 
 # Minimum parcel width and area, measured within each mine:
 # 1) width: keep suitable (medium/high) cells inside a solid BLOCK x BLOCK square of suitable cells (binary opening);

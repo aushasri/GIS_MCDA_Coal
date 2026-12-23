@@ -614,9 +614,9 @@ code{background:#eef3ee;padding:1px 4px;border-radius:3px;font-size:12px}
   <h3>Step 4: Criteria Weights</h3>
   <p>Adding weights to each criteria incorporates the relative importance of different spatial considerations. Based on input from Agri-PV experts, this model aims to weigh the 11 criteria based on importance to viable Agri-PV generation. As a default, this model assigns equal weight to all criteria. In the Results tab, users can change the criteria weights and see the influence of these weights on site suitability results.</p>
   <h3>Step 5: Final Suitability Score</h3>
-  <p>The final suitability score is a weighted sum of all GIS criteria, on a continuous scale of 1 – 3. For this study, we considered a final score of below 2 as unsuitable, and a score above 2 as suitable for Agri-PV.</p>
+  <p>The final suitability score is a weighted sum of all GIS criteria, on a continuous scale of 1 – 3. For this study, we considered a final score of 2 or below as unsuitable, and a score above 2 as suitable for Agri-PV.</p>
   <p>LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis. Active mining is similarly used as an exclusionary criteria, where active mining regions identified through remote imagery are scored as unsuitable.</p>
-  <p>Based on the final suitability scores, approximate areas of unsuitable (scores 1 – 2) and suitable (2 – 3) are calculated in hectares. This area estimate supports analysis on capacity generation opportunities and job potential from Agri-PV plans in each mine.</p>
+  <p>Based on the final suitability scores, approximate areas of unsuitable (scores of 2 or below) and suitable (scores above 2) are calculated in hectares. This area estimate supports analysis on capacity generation opportunities and job potential from Agri-PV plans in each mine.</p>
   <p>Continuous land parcels are advantageous for construction. Therefore, the model includes two optional assumptions for the results: A) a minimum land area required for suitable Agri-PV land parcels and B) a minimum land width for suitable Agri-PV land parcels. These optional controls would eliminate areas that are too small, too fragmented, or too thin for practical Agri-PV construction from the suitability results. The thresholds for the continuous areas can be changed in increments of 0.09 ha and continuous width can be changed in increments of 30 m (based on the raster cell size) in the assumption section.</p>
  <details class="page-refs"><summary>References</summary><ul class="refs">
   <li>Almeida, N., Tyagi, A., Roy, S., Tourani, D., Girolkar, P., &amp; Pujari, R. (2026). Driving Energy Transition: Workforce, Skills, and Gender in India&#8217;s Renewable Energy Sector. CEEW – NRDC.</li>
@@ -697,7 +697,7 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
   if(ex||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
-  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5-1e-9?2:v>=2-1e-9?1:0}}
+  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5-1e-9?2:v>2+1e-9?1:0}} /* suitable = above 2; 1e-9 absorbs computer rounding */
  kindBase.set(kind);applyParcels(false);
  syncWeights();
  updateAll();}
