@@ -150,8 +150,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <\/section>
  <div id="bar-sent"><\/div>
  <div id="bar" class="bar" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><div class="bar-2" id="bar-2"><\/div><\/div>
- <main id="pg-mine" hidden><\/main><main id="pg-compare" hidden><\/main><main id="pg-method" hidden><\/main>
- <footer class="foot">Land suitability from the NCL GIS study (${D.criteria.length} criteria, 30 m grid). Money from the NCL Agri-PV financial model, calculated in this page with the same formulas as the Excel workbook. All money in Indian rupees; 1 crore = 100 lakh.<\/footer><\/div>`}
+ <main id="pg-mine" hidden><\/main><main id="pg-compare" hidden><\/main><main id="pg-method" hidden><\/main><\/div>`}
 
 function buildMine(){
   const body=(ans,adj)=>`<div class="ch-b${adj?'':' solo'}"><div class="ans">${ans}<\/div>${adj?`<aside class="adj" aria-label="Inputs for this section">${adj}<\/aside>`:''}<\/div>`;
@@ -316,7 +315,7 @@ ${PER_MINE?`    ${jr('Site engineers',N(L('B6')),perM('B31'))}${jr('Technicians,
   set('h-power','Who uses the electricity?');set('p-power',`A unit costs ₹${N(lc,2)} to make, replaces grid power at ₹${N(tar,2)}, and sells for ₹${N(sale,2)}`);
   set('o-power',`<div class="card"><h3>One unit of electricity <small>₹ per unit, ${E(String(f.region))} tariff<\/small><\/h3><div class="bars">${brow('Cost to make it here',lc,pm,'₹'+N(lc,2),'var(--ink3)')}${brow('Grid price NCL pays today',tar,pm,'₹'+N(tar,2),'var(--m2)')}${brow('Price the grid pays for it',sale,pm,'₹'+N(sale,2),'var(--m1)')}<\/div><p class="note">That gap is why using the power pays better than selling it.<\/p><\/div>
    <div class="figs">${fig('Saving on NCL’s power bill, year 1',cr(g(DB+c+'73')),MODEL[S.model])}${fig('Sales to the grid, year 1',cr(g(DB+c+'74')),P(g(DB+c+'69'),0)+' of the power is sold')}${fig('Worth of each unit made',`₹${N(g(DB+c+'76'),2)}`,'after grid losses and charges')}${fig('Power NCL must be able to use',N(need,1)+'<small>crore units<\/small>',need>buy?`More than the ${N(buy,1)} crore units NCL buys: lower the self-use share or the size`:`NCL buys ${N(buy,1)} crore units a year`)}<\/div>`);
-  set('h-sens','Which numbers move the answer most?');set('p-sens',`How the yearly return (${P(irr)} now) changes if one number alone is different`);
+  set('h-sens','Which financial numbers move the results most?');set('p-sens',`How the yearly return (${P(irr)} now) changes if one number alone is different`);
   if(S.sensVer!==S.ver){clearTimeout(S.st);S.st=setTimeout(renderSens,250)}}
 function renderSens(){if(S.page!=='mine'||S.tab!=='others'||!q('#acc-sens').open)return;const c=mc(),irr=()=>g(DB+c+'81'),base=irr(),sc=scenCol(),tr=tariffRow();
   const run=(k,v)=>{const o=FM.raw(k);FM.set(k,v);const r=irr();FM.set(k,o);return r},mul=(k,m)=>run(k,FM.raw(k)*m);
