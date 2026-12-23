@@ -13,7 +13,7 @@ from gisio import read_shp, read_dbf, path, pack, BUILD_DIR, ROOT
 from input_files import MINES_SHP, MINE_WATER_FIELD, UTM_ZONE
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
-from labels_land_use import CLASSES as LAND_USE, NO_PLATE
+from labels_land_use import CLASSES as LAND_USE, GROUP, NO_PLATE
 
 LAND = os.environ.get("NCL_LAND_USE") == "1"      # the land-use version, see step 1
 IN = "grid_landuse" if LAND else "grid"
@@ -133,8 +133,8 @@ if LAND:   # NCL 2024 land use takes the place of LULC
                     excl=True, blank=NO_PLATE,             # excl: 4 = unsuitable; blank: left out
                     file=M["info"]["landuse2024"]["file"], info=M["info"]["landuse2024"], defaultWeight=10,
                     missingCells=0, min=float(v.min()), max=float(v.max()),
-                    categories=[dict(code=k, name=LAND_USE[k][0], score=LAND_USE[k][1], cells=cnt[k])
-                                for k in sorted(cnt) if k != NO_PLATE])
+                    categories=[dict(code=k, name=LAND_USE[k][0], group=GROUP[k], score=LAND_USE[k][1], cells=cnt[k])
+                                for k in sorted(GROUP)])
 out = f"{BUILD_DIR}/data_landuse.json" if LAND else f"{ROOT}/dashboard/data.json"
 open(out, "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
 print("wrote", out)
