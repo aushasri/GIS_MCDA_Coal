@@ -665,7 +665,7 @@ const CLS=[COL.low,COL.medium,COL.high,COL.unc,COL.exc,COL.exc];const BG=[214,22
 const SU=k=>k===1||k===2;
 const CLSNAME=['Low suitability','Medium suitability','High suitability','Unclassified','Unsuitable (land cover / active mining)','Unsuitable (parcel below minimum size or width)'];
 const DEF_LIM={ghiLow:3,ghiHigh:4,resLow:500,resHigh:1000,rainLow:500,rainHigh:1000,mwLow:15,mwHigh:30,pmHigh:5,pmLow:15,slopeHigh:10,slopeMed:15,aspStart:113,aspEnd:248,sub:3000,windHigh:20,windLow:40};
-let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
+let D,K,raw,rows,cols,mineIds,mineMask,S,score,kind,results,union,weights,limits={...DEF_LIM},catScores={},selected=-1,lulcJ,exclJ=[],active=null,useActive=true,ready=false,sortKey=null,sortDir=1,inspected=-1;
 
 async function unpack(b64,T){const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
  const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'));return new T(await new Response(ds).arrayBuffer());}
@@ -690,9 +690,10 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
    case'substation':if(x>=0)s=x<=q.sub?3:1;break;}}
   S[i*K+j]=s;}}
 
+let blankCell=null,blankJ=-1; // cells without data in a criterion marked `blank` are left out and not coloured (land-use version)
 function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
- for(let i=0;i<n;i++){const o=i*K,l=S[o+lulcJ];
-  if(l===4||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
+ for(let i=0;i<n;i++){const o=i*K,l=S[o+lulcJ];if(blankCell&&blankCell[i]){kind[i]=3;score[i]=NaN;continue}let ex=false;for(const j of exclJ)if(S[o+j]===4){ex=true;break}
+  if(ex||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
   if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
@@ -853,7 +854,7 @@ function buildRules(){
   const p=PAIRS.find(p=>p.includes(k));if(p){v=k===p[0]?Math.min(v,limits[p[1]]):Math.max(v,limits[p[0]])}
   limits[k]=v;buildRules();const key=NUM.find(sp=>JSON.stringify(sp.bands).includes('{'+k+'}')).key;reclass(D.criteria.findIndex(c=>c.key===key));calculate()});
  $('cat-rules').innerHTML=D.criteria.filter(c=>c.type==='category').map(c=>`<div class="rule"><h3>${esc(c.label)}</h3>`+
-  c.categories.map(x=>`<div class="crow"><span>${esc(x.name)}</span><select data-c="${c.key}" data-code="${x.code}" data-s="${catScores[c.key][x.code]}" aria-label="${esc(c.label+' '+x.name)}">${[0,1,2,3,...(c.key==='lulc'?[4]:[])].map(n=>`<option value="${n}" ${catScores[c.key][x.code]===n?'selected':''}>${['Unclassified','1 · Low','2 · Medium','3 · High','Unsuitable'][n]}</option>`).join('')}</select></div>`).join('')+'</div>').join('');
+  c.categories.map(x=>`<div class="crow"><span>${esc(x.name)}</span><select data-c="${c.key}" data-code="${x.code}" data-s="${catScores[c.key][x.code]}" aria-label="${esc(c.label+' '+x.name)}">${[0,1,2,3,...(c.key==='lulc'||c.excl?[4]:[])].map(n=>`<option value="${n}" ${catScores[c.key][x.code]===n?'selected':''}>${['Unclassified','1 · Low','2 · Medium','3 · High','Unsuitable'][n]}</option>`).join('')}</select></div>`).join('')+'</div>').join('');
  $('cat-rules').append($('active-card').content.cloneNode(true));
  $('cat-rules').querySelectorAll('select').forEach(s=>s.onchange=e=>{const k=e.target.dataset.c;catScores[k][+e.target.dataset.code]=+e.target.value;e.target.dataset.s=e.target.value;reclass(D.criteria.findIndex(c=>c.key===k));calculate()});}
 function ruleText(c){if(c.type==='category')return c.categories.map(x=>`${x.name} → ${['unclassified','1','2','3','unsuitable'][catScores[c.key][x.code]]}`).join('; ');
@@ -1167,14 +1168,15 @@ function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canv
  D.mines.forEach((m,i)=>$('mine-sel').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(m.name)}</option>`));}
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
 function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L==='onlyS'?1:L==='onlyU'?0:-1;
- for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;
+ for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;if(blankCell&&blankCell[i]&&(isNaN(L)||+L===blankJ))continue;
   if(L==='final')c=SU(kind[i])?COL.suit:COL.unsuit;else if(only>=0){if(+SU(kind[i])===only)c=only?COL.suit:COL.unsuit;else{c=BG;a=110}}
   else{const s=S[i*K+(+L)];c=s===0?COL.unc:s===4?COL.exc:CLS[s-1]}
   if(dim&&!mineMask[selected][i])a=Math.round(a*.25);
   const p=pixK[n]*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=a}
  offCtx.putImageData(img,0,0);needPixels=false;legend();}
 function legend(){const L=$('layer-sel').value;const sw=(c,t)=>`<span><span class="sw" style="background:rgb(${c})"></span>${t}</span>`;
- $('legend').innerHTML=L==='final'?sw(COL.suit,'Suitable')+sw(COL.unsuit,'Unsuitable'):L==='onlyS'?sw(COL.suit,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.unsuit,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(D.criteria[+L].key==='lulc'?sw(COL.exc,'Unsuitable'):'');}
+ $('legend').innerHTML=L==='final'?sw(COL.suit,'Suitable')+sw(COL.unsuit,'Unsuitable'):L==='onlyS'?sw(COL.suit,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.unsuit,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(exclJ.includes(+L)?sw(COL.exc,'Unsuitable'):'');}
+let mapOverlay=null; // optional extra map layer, drawn under the outlines and names (used by the land-use version)
 function draw(){if(drawReq)return;drawReq=true;requestAnimationFrame(()=>{drawReq=false;render()})}
 function tagLabel(g,text,x,y,fs){g.save();g.font=`600 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
  const w=g.measureText(text).width+fs*.9,h=fs*1.55,r=h/2;g.beginPath();g.moveTo(x-w/2+r,y-h/2);g.arcTo(x+w/2,y-h/2,x+w/2,y+h/2,r);g.arcTo(x+w/2,y+h/2,x-w/2,y+h/2,r);g.arcTo(x-w/2,y+h/2,x-w/2,y-h/2,r);g.arcTo(x-w/2,y-h/2,x+w/2,y-h/2,r);g.closePath();
@@ -1186,6 +1188,7 @@ function render(){if(!ready)return;const dpr=devicePixelRatio||1,W=canvas.client
  if(needPixels)paint();
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
  ctx.imageSmoothingEnabled=false;ctx.drawImage(off,view.tx,view.ty,D.disp.w*view.s,D.disp.h*view.s);
+ if(mapOverlay)mapOverlay(ctx);
  if($('show-outlines').checked||popMines)outlines(ctx,view.tx,view.ty,view.s,1.4,popMines);
  if($('show-names').checked){const fs=W<560?Math.max(8,Math.min(12,view.s*5)):12;D.mines.forEach(m=>tagLabel(ctx,m.name,view.tx+m.dlabel[0]*view.s,view.ty+m.dlabel[1]*view.s,fs))}
  if(inspPx){const x=view.tx+inspPx[0]*view.s,y=view.ty+inspPx[1]*view.s,z=Math.max(view.s,6);ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.strokeRect(x-(z-view.s)/2,y-(z-view.s)/2,z,z)}
@@ -1290,9 +1293,9 @@ function minFontWatch(){['introduction','methods','parameters','suitability','fi
  new MutationObserver(ms=>{for(const m of ms){m.addedNodes.forEach(n=>{if(n.nodeType===1)minFont(n)});if(m.target.nodeType===1)stackAll(m.target)}}).observe(s,{childList:true,subtree:true})})}
 async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
- D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc');
+ D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc'||c.excl);exclJ=D.criteria.map((c,j)=>c.key==='lulc'||c.excl?j:-1).filter(j=>j>=0);
  [rows,cols]=await Promise.all([unpack(D.rows,Uint16Array),unpack(D.cols,Uint16Array)]);
- raw=await Promise.all(D.raw.map(v=>unpack(v,Float32Array)));active=D.active?await unpack(D.active,Uint8Array):null;
+ raw=await Promise.all(D.raw.map(v=>unpack(v,Float32Array)));blankJ=D.criteria.findIndex(c=>c.blank!=null);if(blankJ>=0)blankCell=Uint8Array.from(raw[blankJ],v=>+(v===D.criteria[blankJ].blank));active=D.active?await unpack(D.active,Uint8Array):null;
  mineIds=await Promise.all(D.mines.map(async m=>{const v=await unpack(m.indices,Int32Array);for(let i=1;i<v.length;i++)v[i]+=v[i-1];return v}));
  dispIds=await unpack(D.disp.ids,Int32Array);
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
