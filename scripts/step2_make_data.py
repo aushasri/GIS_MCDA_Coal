@@ -129,7 +129,7 @@ if LAND:   # NCL 2024 land use takes the place of LULC
     cnt = Counter(v.astype(int).tolist())
     at = [x["key"] for x in crit].index("lulc")
     raw[at] = pack(v)
-    crit[at] = dict(key="landuse2024", label="NCL 2024 land use", unit="", type="category",
+    crit[at] = dict(key="landuse2024", label="Land use", unit="", type="category",
                     excl=True, blank=NO_PLATE,             # excl: 4 = unsuitable; blank: left out
                     file=M["info"]["landuse2024"]["file"], info=M["info"]["landuse2024"], defaultWeight=10,
                     missingCells=0, min=float(v.min()), max=float(v.max()),
