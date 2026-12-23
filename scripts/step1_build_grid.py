@@ -11,18 +11,16 @@ import os
 import numpy as np
 from matplotlib.path import Path
 from gisio import read_dbf, read_shp, read_tif, ring_area, path, BUILD_DIR
-from input_files import MINES_SHP, NCL_BOUNDARY_SHP, ACTIVE_SHP, RASTERS, SNAP_RASTER, LAND_USE_2024
+from input_files import MINES_SHP, ACTIVE_SHP, RASTERS, SNAP_RASTER, LAND_USE_2024
 
-# The land-use version (build_dashboard.py sets NCL_LAND_USE=1) uses the NCL boundaries and samples the NCL land use too
+# The land-use version (build_dashboard.py sets NCL_LAND_USE=1) samples the NCL land use too
 LAND = os.environ.get("NCL_LAND_USE") == "1"
 OUT = "grid_landuse" if LAND else "grid"
 FILES = list(RASTERS.items()) + ([("landuse2024", LAND_USE_2024)] if LAND else [])
 
 _, recs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
 names = [r["Name"] for r in recs]
-shapes = read_shp(path(NCL_BOUNDARY_SHP if LAND else MINES_SHP))
-if LAND:
-    assert [r["Name"] for r in read_dbf(path(NCL_BOUNDARY_SHP[:-4] + ".dbf"))[1]] == names, "mine order differs"
+shapes = read_shp(path(MINES_SHP))
 
 # The snap raster (LULC) defines the analysis grid (UTM_ZONE in input_files.py, 30 m)
 snap, (X0, DX, Y0, DY), _ = read_tif(SNAP_RASTER)
