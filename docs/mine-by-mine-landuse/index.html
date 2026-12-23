@@ -86,6 +86,7 @@ body>*:not(#story){display:none!important}
 
 /* sticky results bar */
 .bar{position:sticky;top:0;z-index:20;background:rgba(243,245,238,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -28px;padding:12px 28px 0}
+.bar.bar-k{border-bottom:0;padding-bottom:10px;z-index:21}.bar.bar-t{top:var(--kpih,0px);padding-top:0}.bar-t .bar-2{padding-top:2px}
 .bar-1{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
 .who{display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:210px}
 .who select{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;font:500 19px/1.2 var(--serif);cursor:pointer;max-width:250px}
@@ -1587,13 +1588,14 @@ function shell(){story.innerHTML=`<div class="wrap">
    <a class="door d3" href="#/method"><b>Method and assumptions<\/b><span>How the land was scored, and every number behind the results, open to change.<\/span><\/a>
   <\/section>
  <\/main>
+ <div id="bar" class="bar bar-k" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><\/div>
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><select id="mine-title" class="title-sel" aria-label="Mine">${mineOpts()}<\/select><p id="m-lede"><\/p>
    <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part is sold to the grid<\/button><\/span><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
  <\/section>
  <div id="bar-sent"><\/div>
- <div id="bar" class="bar" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><div class="bar-2" id="bar-2"><\/div><\/div>
+ <div id="bar-t" class="bar bar-t" hidden><div class="bar-2" id="bar-2"><\/div><\/div>
  <main id="pg-mine" hidden><\/main><main id="pg-compare" hidden><\/main><main id="pg-method" hidden><\/main><\/div>`}
 
 function buildMine(){
@@ -1843,7 +1845,9 @@ function renderBar(){const bl=blankMine(selected),k=kp(),b=S.base,T=[['suit','Su
   clearTimeout(S.ft);S.ft=setTimeout(()=>qa('.kpi.flash').forEach(e=>e.classList.remove('flash')),900);
   $('mine-title').value=selected;if(document.activeElement&&document.activeElement.id==='bar-mine')return;
   const ch=changes();q('#bar-2').innerHTML=(S.page==='mine'&&!bl?TABS.map(([id,n])=>`<button type="button" class="tab t-${id}${id===S.tab?' on':''}" data-tab="${id}"><i><\/i>${n}<\/button>`).join(''):'')+`<span class="sp"><\/span><label class="minesel">Mine <select id="bar-mine" aria-label="Mine">${mineOpts()}<\/select><\/label><span class="chg" title="${E(ch.join(', '))}">${ch.length?ch.length+(ch.length===1?' change':' changes')+' from the starting values':'Starting values'}<\/span>${ch.length?'<button type="button" class="reset" id="reset-all">Reset everything<\/button>':''}`;
-  $('bar-mine').value=selected;document.documentElement.style.setProperty('--barh',q('#bar').offsetHeight+'px')}
+  $('bar-mine').value=selected;barSizes()}
+/* the result boxes stick to the top of the page and the tabs row sticks under them */
+function barSizes(){const k=q('#bar').offsetHeight,t=q('#bar-t').offsetHeight,st=document.documentElement.style;st.setProperty('--kpih',k+'px');st.setProperty('--barh',k+t+'px');return k}
 function fitMap(){const W=canvas.clientWidth,H0=canvas.clientHeight;if(!W||!H0)return;const pt=52,pb=8,Hh=H0-pt-pb,[x0,y0,x1,y1]=boundsOf(selected),s=Math.min(W/(x1-x0),Hh/(y1-y0));
   fit();view={s,tx:(W-(x1-x0)*s)/2-x0*s,ty:pt+(Hh-(y1-y0)*s)/2-y0*s};draw()}
 function placeMap(host){if(!host)return;if(S.mapHost!==host){host.appendChild(S.map);S.mapHost=host}requestAnimationFrame(()=>requestAnimationFrame(fitMap))}
@@ -1853,18 +1857,18 @@ function hover(e){const card=S.hov;if(e.pointerType==='touch'||!card)return;cons
   if(S.hovK!==k||S.hovV!==S.ver){const m=allMines().find(x=>x.i===k);S.hovK=k;S.hovV=S.ver;card.innerHTML=`<b>${E(m.name)}<\/b><span>${E(String(m.state||''))}<\/span>${m.blank?`<p>${NO_PLATE_MSG}<\/p>`:`<dl><dt>Suitable land<\/dt><dd>${N(m.suit)} ha<\/dd><dt>Solar that fits<\/dt><dd>${N(m.mw)} MW<\/dd><dt>To build<\/dt><dd>${crT(m.inv)}<\/dd><dt>Return a year<\/dt><dd>${P(m.irr)}<\/dd><\/dl>`}${k===selected?'':'<em>Click to open<\/em>'}`}
   card.hidden=false;const x=e.clientX-r.left,y=e.clientY-r.top,w=card.offsetWidth,hh=card.offsetHeight;card.style.left=Math.max(6,Math.min(r.width-w-6,x+14))+'px';card.style.top=Math.max(6,Math.min(r.height-hh-6,y+14))+'px'}
 function render(){if(!S.ready)return;const p=S.page;clampCap();if(p==='home')return;renderBar();
-  if(p==='mine'){q('#pg-mine').hidden=blankMine(selected);renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar'));if(MAP_WEIGHTS)sync(q('#mhead'))}
+  if(p==='mine'){q('#pg-mine').hidden=blankMine(selected);renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar-t'));if(MAP_WEIGHTS)sync(q('#mhead'))}
 function route(){if(!S.ready)return;const h=location.hash.replace(/^#\/?/,'').split('/'),was=S.page;let page=['compare','method','mine'].includes(h[0])?h[0]:'home',m=selected;
   if(page==='mine'){m=h[1]!=null&&h[1]!=='all'&&+h[1]>=0&&+h[1]<D.mines.length?+h[1]:-1;S.tab=TABS.some(t=>t[0]===h[2])?h[2]:'fin'}
   if(page==='home')m=-1;
   if(S.hov)S.hov.hidden=true;
-  S.page=page;['home','mine','compare','method'].forEach(n=>q('#pg-'+n).hidden=n!==page);q('#mhead').hidden=page!=='mine';q('#bar').hidden=page==='home';
+  S.page=page;['home','mine','compare','method'].forEach(n=>q('#pg-'+n).hidden=n!==page);q('#mhead').hidden=page!=='mine';q('#bar').hidden=q('#bar-t').hidden=page==='home';
   qa('.nav a').forEach(a=>a.dataset.p===page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(page==='method'&&!q('#pg-method').firstChild)buildMethod();
   if(page==='mine')TABS.forEach(([id])=>q('#t-'+id).hidden=id!==S.tab);
   if(page==='home')placeMap(q('#map-home'));else if(page==='mine')placeMap(q('#map-mine'));
   if(m!==selected){S.base=null;selectMine(m);requestAnimationFrame(fitMap)}else render();
-  const top=q('#bar-sent').getBoundingClientRect().top+scrollY;
+  const top=q('#bar-sent').getBoundingClientRect().top+scrollY-barSizes();
   if(S.toBar){S.toBar=false;if(scrollY>top)scrollTo(0,top)}else if(was!==page)scrollTo(0,0)}
 
 /* ---------- events ---------- */
@@ -1940,7 +1944,7 @@ function boot(){S.imp=D.criteria.map(()=>5);S.crit=critMeans();
   buildMine();events();
   let rw=0,rh=0,rt=0;new ResizeObserver(()=>{const w=canvas.clientWidth,hh=canvas.clientHeight;if(w&&(w!==rw||hh!==rh)){rw=w;rh=hh;clearTimeout(rt);if(S.keepView){S.keepView=false;return}rt=setTimeout(fitMap,80)}}).observe(canvas);
   /* once the page is scrolled past the top of the bar, the bar also offers the mine list */
-  const bar=q('#bar');const stick=()=>{const top0=q('#bar-sent').getBoundingClientRect().top+scrollY;bar.classList.toggle('stuck',!bar.hidden&&scrollY>top0+4);document.documentElement.style.setProperty('--barh',bar.offsetHeight+'px')};
+  const bar=q('#bar-t');const stick=()=>{const top0=q('#bar-sent').getBoundingClientRect().top+scrollY-barSizes();bar.classList.toggle('stuck',!bar.hidden&&scrollY>top0+4)};
   addEventListener('scroll',stick,{passive:true});addEventListener('resize',stick);addEventListener('hashchange',()=>setTimeout(stick,50));
   setTimeout(()=>{try{allMines()}catch(e){}},400);
   S.ready=true;route();touch()}
