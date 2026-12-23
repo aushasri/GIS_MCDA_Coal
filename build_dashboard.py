@@ -214,12 +214,18 @@ def main():
         if out_land.count(old) != 1:
             sys.exit(f"Text to change for the land-use version not found once: {old}")
         out_land = out_land.replace(old, new)
+    # The mine-by-mine versions start with the land shared equally among the eight crops on the page
+    start = "FM_START={"
+    shares = "".join(f"'Dashboard!D{r}':0.125," for r in range(53, 61))
     for base, target, model, script, name in (
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
             (out, OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
             (out_land, OUT_MINE_LAND, plates + html_model_land, story_w, "weights version with NCL 2025 land use")):
         engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
+        if engine.count(start) != 1:
+            sys.exit("dashboard/index.html is missing FM_START")
+        engine = engine.replace(start, start + shares)
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
         open(target, "w", encoding="utf-8").write(
