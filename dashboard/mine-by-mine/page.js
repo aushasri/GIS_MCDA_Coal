@@ -50,17 +50,18 @@ const brow=(l,v,max,txt,col)=>`<div class="brow"><span>${E(l)}<\/span><i style="
    Solar work by MW: Almeida et al. (2026), Fig. 4, ground-mounted solar. The first three are one-time work; running the
    plant comes back every year (skills: Fig. 7). Farming by hectare: Reddy et al. (2014), Table 5, Madhya Pradesh.
    The figures and formulas are on the workbook's Labour sheet, which also turns the jobs into wage costs. */
-const JOB_W=[[22,'Business development'],[23,'Design and pre-construction'],[24,'Construction and commissioning']],JOB_SK=[['Highly skilled',6,32,'engineers'],['Semi-skilled',7,33,'technicians and electricians'],['Low-skilled',8,34,'washing, guarding, upkeep']],
+const JOB_W=[[22,'Business development'],[23,'Design and pre-construction'],[24,'Construction and commissioning']],JOB_SK=[['Highly skilled',6,32,'engineers'],['Semi-skilled',7,33,'technicians and electricians'],['Low-skilled',8,34,'guarding, grass cutting, upkeep']],
   FARM_K='Labour!B35',FARM_R=[30,100];
 function jobs(){const L=k=>g('Labour!'+k),days=L('B36');
   return{mw:g(DB+'C18'),ha:g('Crops!H23'),days,dha:L('B35'),build:JOB_W.map(([r,n])=>[n,L('C'+r),L('B'+r)]),once:L('B25'),omr:L('B31'),om:L('B6')+L('B7')+L('B8'),
     skills:JOB_SK.map(([n,r,p,who])=>({n,who,jobs:L('B'+r),share:L('B'+p),pay:L('D'+r)/100})),farm:L('B12')/days,farmPay:L('D12')/100,wash:L('B10')/days,washPay:L('D10')/100,sup:L('B13'),supPay:L('D13')/100,
-    year:L('B17'),total:L('B18'),yrs:L('C18'),pay:(L('D9')+L('D10')+L('D12')+L('D13'))/100,local:L('D19')/100,washNeed:L('B26')}}
+    year:L('B17'),total:L('B18'),yrs:L('C18'),pay:(L('D9')+L('D10')+L('D12')+L('D13'))/100,local:L('D19')/100}}
 const jobFields=()=>fld(FARM_K,{label:'Farm labour on each hectare',unit:'days/ha',min:FARM_R[0],max:FARM_R[1],step:1,hint:'54 is the figure for Madhya Pradesh (Reddy et al., 2014).'})+fld('Labour!B31',{label:'Running the solar plant',unit:'jobs/MW'})+JOB_W.map(([r,n])=>fld('Labour!C'+r,{label:n,unit:'job-years/MW'})).join('')
   +fld('Labour!B36',{label:'Working days in a full-time job',unit:'days',hint:'260 is a five-day week (Almeida et al., 2026).'});
 const skillFields=()=>fld('Labour!B32',{label:'Highly skilled share of solar jobs'})+fld('Labour!B33',{label:'Semi-skilled share of solar jobs',hint:'The rest are low-skilled.'});
-const extraFields=()=>fld('Labour!B37',{label:'Extra panel-washing crew',unit:'people'})+fld('Labour!B38',{label:'Extra farm supervisors',unit:'people'});
-const wageFields=()=>fld('Inputs!B92',{label:'Highly skilled: salary',unit:'₹ a month'})+fld('Inputs!B93',{label:'Semi-skilled: salary',unit:'₹ a month'})+fld('Inputs!B90',{label:'Low-skilled: day wage',unit:'₹ a day'})+fld('Inputs!B89',{label:'Farm work: day wage',unit:'₹ a day'})+fld('Inputs!B95',{label:'Farm supervisor: salary',unit:'₹ a month'})+fld('Inputs!B91',{label:'Yearly rise in wages'});
+const washFields=()=>fld('Inputs!B96',{label:'Washes in a year',unit:'washes',hint:'Twice a month, as NTPC (2021) asks for at its Simhadri plant.'})+fld('Inputs!B98',{label:'Panels one person washes in a day',unit:'panels',hint:'An assumption, to confirm with NCL.'});
+const extraFields=()=>fld('Labour!B38',{label:'Extra farm supervisors',unit:'people'});
+const wageFields=()=>fld('Inputs!B92',{label:'Highly skilled: salary',unit:'₹ a month'})+fld('Inputs!B93',{label:'Semi-skilled: salary',unit:'₹ a month'})+fld('Inputs!B90',{label:'Low-skilled: day wage',unit:'₹ a day'})+fld('Labour!B37',{label:'Panel washing: day wage',unit:'₹ a day'})+fld('Inputs!B89',{label:'Farm work: day wage',unit:'₹ a day'})+fld('Inputs!B95',{label:'Farm supervisor: salary',unit:'₹ a month'})+fld('Inputs!B91',{label:'Yearly rise in wages'});
 
 /* ---------- reading the model ---------- */
 const sel=()=>selected<0?union:results[selected];
@@ -179,9 +180,9 @@ function buildMine(){
   +tab('jobs',o('jobs'),
    `<h3>Jobs created<\/h3>${jobFields()}
     ${more('Skills of the solar jobs',skillFields())}
+    <h4>Panel washing<\/h4>${washFields()}
     <h4>Pay<\/h4>${wageFields()}
-    <h4>Extra staff on top of the published figures<\/h4>${extraFields()}
-    <h4>Panel washing<\/h4>${fld('Inputs!B96',{label:'Washes in a year',unit:'washes'})}${fld('Inputs!B98',{label:'Panels one person washes in a day',unit:'panels'})}`)
+    <h4>Extra staff on top of the published figures<\/h4>${extraFields()}`)
   +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; the shares should add up to 100%<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="w-warn" id="crop-warn" role="alert" hidden><\/p><p class="note">Six crops were tested on NCL mine soil (BHU study): their yields are used in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
    `<h3>Farm and water<\/h3>${fld(DB+'C17',{label:'Share of the land kept under crops',min:50,max:95,step:1})}${fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}${fld('Inputs!B100',{label:'Irrigation water saved by panel shade'})}
     ${fld('Inputs!B110',{label:'First-year yield of untested crops',hint:'As a share of full yield.'})}${fld('Inputs!B111',{label:'Second-year yield of untested crops'})}${fld('Inputs!B108',{label:'Yearly rise in crop prices'})}${fld('Inputs!B122',{label:'Share of crop profit kept by NCL'})}
@@ -288,16 +289,15 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   set('h-jobs',`${N(J.year)} jobs each year, and ${N(J.once)} job-years to build it`);
   set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. The same jobs set the wage costs in the financial results: about <b>${crT(J.pay)}<\/b> in the first year.`);
   const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`,jp=(a,b,p,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td>${crT(p)}<\/td><td class="how">${d}<\/td><\/tr>`;
-  const JC=['var(--m2)','#8E6BB5','#B39CCF'],mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
-  set('o-jobs',`<div class="card"><h3>Jobs each year, and what they are paid <small>full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs+(i===2?J.wash:0)};background:${JC[i]}"><\/i>`).join('')}<\/div>
-    <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm+J.sup)}<\/b><\/span>${J.skills.map((k,i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${k.n.toLowerCase()} <b>${N(k.jobs+(i===2?J.wash:0))}<\/b><\/span>`).join('')}<\/div>
+  const JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
+  set('o-jobs',`<div class="card"><h3>Jobs each year, and what they are paid <small>full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs};background:${JC[i]}"><\/i>`).join('')}<i style="flex:${J.wash};background:${WC}"><\/i><\/div>
+    <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm+J.sup)}<\/b><\/span>${J.skills.map((k,i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${k.n.toLowerCase()} <b>${N(k.jobs)}<\/b><\/span>`).join('')}<span><i class="sw" style="background:${WC}"><\/i>Panel washing <b>${N(J.wash)}<\/b><\/span><\/div>
     <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Jobs<\/th><th>Pay a year<\/th><th>How it is worked out<\/th><\/tr>
     ${jp('Farming',N(J.farm),J.farmPay,`${dh} days a hectare × ${N(J.ha)} hectares under crops ÷ ${N(J.days)} working days. ${W('B89')} a day.`)}
     ${J.skills.map((k,i)=>jp(`Solar, ${k.n.toLowerCase()}<div class="wsum">${k.who}<\/div>`,N(k.jobs),k.pay,`${mwx(J.omr)} × ${P(k.share,0)}. ${i===2?W('B90')+' a day.':W(i?'B93':'B92')+' a month.'}`)).join('')}
-    ${J.wash?jp('Extra panel-washing crew',N(J.wash),J.washPay,`${W('B90')} a day.`):''}${J.sup?jp('Extra farm supervisors',N(J.sup),J.supPay,`${W('B95')} a month.`):''}
-    <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled and farm workers.<\/td><\/tr><\/table><\/div>
+    ${jp('Panel washing',N(J.wash),J.washPay,`${N(g('Tech_Design!B13'))} panels × ${N(FM.raw('Inputs!B96'))} washes ÷ ${N(FM.raw('Inputs!B98'))} panels a person a day ÷ ${N(J.days)} working days. ₹${N(L('B37'))} a day.`)}${J.sup?jp('Extra farm supervisors',N(J.sup),J.supPay,`${W('B95')} a month.`):''}
+    <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled, panel-washing and farm workers.<\/td><\/tr><\/table><\/div>
     <div class="eq"><b>Farm jobs per year<\/b> = days per hectare × hectares under crops ÷ working days in a year<br>= ${dh} × ${N(J.ha)} ÷ ${N(J.days)} = <b>${N(J.farm)} jobs<\/b><\/div>
-    ${J.washNeed>J.skills[2].jobs+J.wash+.5?`<p class="note"><b>Check the panel washing.<\/b> Washing every panel ${N(FM.raw('Inputs!B96'))} times a year would take about ${N(J.washNeed)} people, but the published figure gives ${N(J.skills[2].jobs+J.wash)} low-skilled jobs. Add a washing crew, or wash less often.<\/p>`:''}
     <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. Solar figures: Almeida et al. (2026).<\/p><\/div>
    <div class="card"><h3>Work to build it <small>job-years, one time only<\/small><\/h3><div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>To build it<\/td><td>${N(J.once)}<\/td><td class="how">Its pay is already inside the investment.<\/td><\/tr>
     <tr><td>Added up over ${N(J.yrs)} years<\/td><td><b>${N(J.total)}<\/b><\/td><td class="how">${N(J.once)} to build it + ${N(J.year)} each year × ${N(J.yrs)} years.<\/td><\/tr><\/table><\/div><\/div>`);
@@ -377,7 +377,7 @@ const SUMS={J:()=>{const j=jobs();return`${N(j.once/j.mw||0,2)} job-years to bui
   5:()=>`Whole project ${crT(g(DB+'C136'))}, or ₹${N(g(DB+'C136')/g(DB+'C18'),2)} crore for each MW`,
   6:()=>`Farm set-up ${crT(g(DB+'C133'))}`,
   7:()=>`Running the solar plant costs ${crT(g('Opex!G14')/100)} in the first year`,
-  8:()=>`Jobs cost ${crT(jobs().pay)} a year in wages; ${crT(g('Labour!D19')/100)} of it goes to low-skilled and farm workers`,
+  8:()=>`Jobs cost ${crT(jobs().pay)} a year in wages; ${crT(g('Labour!D19')/100)} of it goes to low-skilled, panel-washing and farm workers`,
   9:()=>`Crops and panel washing need ${N(g('Water!B19')/1e5,1)} lakh kL a year`,
   10:()=>`Crop sales ${crT(g('Opex!G17')/100)} in the first year`,
   11:()=>`Income tax ${P(FM.raw('Inputs!B121'),2)}; plant written off over ${N(FM.raw('Inputs!B117'))} years`};

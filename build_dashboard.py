@@ -34,7 +34,7 @@ OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
 OUT_MINE_MAP = os.path.join(ROOT, "docs", "mine-by-mine-weights", "index.html")
 OUT_MINE_LAND = os.path.join(ROOT, "docs", "mine-by-mine-landuse", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
-FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model3.xlsx")  # mine-by-mine version
+FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model4.xlsx")  # mine-by-mine version
 
 
 # The source of the mine boundaries traced from the NCL 2024 land-use plates
@@ -52,6 +52,9 @@ REDDY = ('  <li>Reddy, A. A., Rani, Ch. R., &amp; Reddy, G. P. (2014). Labour sc
          '<em>Indian Journal of Agricultural Economics</em>, 69(3), 347&ndash;358. '
          '<a href="https://ageconsearch.umn.edu/record/229840/files/13-A%20Amarender-01-n.pdf" target="_blank" rel="noopener">'
          'https://ageconsearch.umn.edu/record/229840/files/13-A%20Amarender-01-n.pdf</a></li>\n')
+NTPC = ('  <li>NTPC. (2021). <em>Technical specification for operation &amp; maintenance for 25 MW (AC) floating solar PV power plant at NTPC, Simhadri</em>. '
+        '<a href="https://solarquarter.com/wp-content/uploads/2021/08/NIT_NTPC_SIMHADRI_25MW_OM-2021-08-07-11_37_29-29-42.pdf" target="_blank" rel="noopener">'
+        'https://solarquarter.com/wp-content/uploads/2021/08/NIT_NTPC_SIMHADRI_25MW_OM-2021-08-07-11_37_29-29-42.pdf</a></li>\n')
 # Method text that differs in the version with NCL 2025 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [
     ("land use / land cover, average wind speed", "land use, average wind speed"),
@@ -188,7 +191,7 @@ def main():
 
     # Fifth to eighth versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
     # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
-    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model3.xlsx, the other from the model
+    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model4.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
     # the fourth scores NCL 2025 land use, inside the 2025 boundaries, in place of LULC and adds the land-use plates as a second map.
@@ -225,8 +228,9 @@ def main():
         engine = engine.replace(start, start + shares)
         engine, n = re.subn(r"  <li>Scherfler, M\..*?</li>\n", "", engine)
         engine, n2 = re.subn(r"  <li>Reher, T\.", lambda m: REDDY + m.group(), engine)
-        if not n or n2 != n:
-            sys.exit("The Scherfler et al. or Reher et al. reference was not found")
+        engine, n3 = re.subn(r"  <li>OpenStreetMap contributors", lambda m: NTPC + m.group(), engine)
+        if not n or n2 != n or n3 != n:
+            sys.exit("The Scherfler et al., Reher et al. or OpenStreetMap reference was not found")
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
         open(target, "w", encoding="utf-8").write(
