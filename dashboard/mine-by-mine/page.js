@@ -440,27 +440,29 @@ function events(){
   addEventListener('hashchange',route)}
 
 /* ---------- 2024 land-use plates (only in the version that carries them) ---------- */
-/* classes, order and groups follow the area table printed on the plates */
+/* classes, order and groups follow the area table printed on the plates; words that repeat the group name are left out */
 const PLATE_KEY=[['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]],['Scrubs',[['Scrubs','74bf3d']]],
-  ['Plantation Area',[['Social Forestry','6e7c3f'],['Plantation on Backfill','9aad6b'],['Plantation on OB Dump','9bca4a']]],
+  ['Plantation Area',[['Social Forestry','6e7c3f'],['On Backfill','9aad6b'],['On OB Dump','9bca4a']]],
   ['Agriculture',[['Crop Lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c']]],
-  ['Mining Area',[['Active Mining Area','5b666c'],['Barren OB Dump','ac9fa8'],['Barren Backfill','7a745e'],['Coal Dump','41322a'],['Advance Quarry Site','e1e1e1'],['Waterfilled Quarry','328fcd']]],
-  ['Settlements',[['Urban Settlements','bd5c8a'],['Rural Settlements','d93b40'],['Industrial Settlements','e47b77']]],['Water Body',[['River/Ponds','3233fe']]]];
+  ['Mining Area',[['Active Mining','5b666c'],['Barren OB Dump','ac9fa8'],['Barren Backfill','7a745e'],['Coal Dump','41322a'],['Advance Quarry Site','e1e1e1'],['Waterfilled Quarry','328fcd']]],
+  ['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Water Body',[['River/Ponds','3233fe']]]];
 function platesLayer(mapEl){const src=$('plates');if(!src)return;
   const P=JSON.parse(src.textContent),lab=q('#layer-sel',mapEl).closest('label');let on=false;mapEl.classList.add('has-plates');
   P.forEach(p=>{p.img=new Image();p.img.onload=()=>draw();p.img.src=p.src});
   const seg=document.createElement('span');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','What the map shows');
   seg.innerHTML='<button type="button" data-v="0" aria-pressed="true">Suitable / unsuitable<\/button><button type="button" data-v="1" aria-pressed="false">NCL land use<\/button>';q('.mapopts',mapEl).prepend(seg);
-  seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(b.dataset.v==='1')===on)return;
-    /* the two legends differ in height: fit again, keeping any zoom and position */
-    const k={...view},W=canvas.clientWidth,H=canvas.clientHeight;fitMap();const f=view,moved=Math.abs(k.s/f.s-1)>.01||Math.abs(k.tx-f.tx)>2||Math.abs(k.ty-f.ty)>2;
-    on=b.dataset.v==='1';qa('button',seg).forEach(x=>x.setAttribute('aria-pressed',x===b));lab.style.display=on?'none':'';legend();fitMap();
-    if(moved){const s=k.s,cx=(W/2-k.tx)/s,cy=(H/2-k.ty)/s;view={s,tx:canvas.clientWidth/2-cx*s,ty:canvas.clientHeight/2-cy*s};draw()}
-    S.keepView=canvas.clientHeight!==H||canvas.clientWidth!==W}); // the view is set here, so the resize that follows must not fit it again
-  const l0=legend;
+  seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(b.dataset.v==='1')===on)return;const W=canvas.clientWidth,H=canvas.clientHeight;
+    on=b.dataset.v==='1';qa('button',seg).forEach(x=>x.setAttribute('aria-pressed',x===b));lab.style.display=on?'none':'';legend();grow();draw();
+    S.keepView=canvas.clientHeight!==H||canvas.clientWidth!==W}); // a pixel of rounding must not fit the map again
+  const l0=legend,opts=q('.mapopts',mapEl);
+  /* the land-use key is taller than the suitability one: the map card grows by the difference (--key in head.html), so the map keeps its size */
+  function grow(){let d=0;if(on&&opts.offsetHeight){const h=opts.offsetHeight;on=false;legend();const h0=opts.offsetHeight;on=true;legend();d=h-h0}
+    document.documentElement.style.setProperty('--key',d+'px')}
+  let ow=0;new ResizeObserver(()=>{const w=opts.clientWidth;if(w&&w!==ow){ow=w;grow()}}).observe(opts);
   legend=function(){mapEl.classList.toggle('plates-on',on);if(!on)return l0();
-    const grp=([g,c])=>`<div class="lg${c.length>3?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span><span class="sw" style="background:#${h}"><\/span>${n}<\/span>`).join('')}<\/div>`,K=PLATE_KEY.map(grp);
-    /* short groups share a column, so the key stays one row on a wide screen */
+    const sw=h=>`<span class="sw" style="background:#${h}"><\/span>`;
+    /* a box for each group; a group with one class is a single line */
+    const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg${c.length>3?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
     $('legend').innerHTML=[[0,1],[2],[3,4],[5],[6,7]].map(a=>`<div class="lg-col">${a.map(i=>K[i]).join('')}<\/div>`).join('')};
   /* the land-use map covers the results; land without a plate stays blank */
   mapOverlay=function(c){if(!on)return;const v=view;c.save();c.fillStyle='#fff';c.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
