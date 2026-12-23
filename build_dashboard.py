@@ -216,7 +216,7 @@ def main():
         out_land = out_land.replace(old, new)
     # The mine-by-mine versions start with the land shared equally among the eight crops on the page
     start = "FM_START={"
-    shares = "".join(f"'Dashboard!D{r}':0.125," for r in range(53, 61)) + "'Dashboard!C15':0.88,"  # and 88% of the suitable land is used
+    shares = "".join(f"'Dashboard!D{r}':0.125," for r in range(53, 61))
     for base, target, model, script, name in (
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),

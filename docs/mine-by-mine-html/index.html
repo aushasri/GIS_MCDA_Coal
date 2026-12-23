@@ -83,7 +83,7 @@ body>*:not(#story){display:none!important}
 .sw{width:11px;height:11px;border-radius:3px;display:inline-block}
 .mine-pop{display:none!important}
 .home-r .mapopts{padding-left:370px}
-.mapopts .landuse{cursor:default;white-space:nowrap}.landuse input{width:52px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;text-align:right;background:#FCFDFB;font-weight:600;font-size:13.5px;-moz-appearance:textfield}.landuse input::-webkit-inner-spin-button,.landuse input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.landsrc{color:var(--ink3);font-size:12.5px}.home-r .landuse,.home-r .landsrc{display:none}
+.mapopts .landuse{cursor:default;white-space:nowrap}.landuse input{width:52px;border:1px solid var(--line);border-radius:8px;padding:3px 6px;text-align:right;background:#FCFDFB;font-weight:600;font-size:13.5px;-moz-appearance:textfield}.landuse input::-webkit-inner-spin-button,.landuse input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.home-r .landuse{display:none}
 
 /* sticky results bar */
 .bar{position:sticky;top:0;z-index:20;background:rgba(243,245,238,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin:0 -28px;padding:12px 28px 0}
@@ -1063,7 +1063,7 @@ $('density').oninput=()=>{updateSummary();drawClassMaps();if(popMines)renderPop(
 let FM=null,finDirty=true,finOnEdit=null;
 /* Dashboard start values that differ from the workbook: size the plant from the selected mine's suitable land and
    take the tariff from the mine's state (the settings of the workbook's Mine_Results sheet), so picking a mine changes the results */
-const FM_START={'Dashboard!D53':0.125,'Dashboard!D54':0.125,'Dashboard!D55':0.125,'Dashboard!D56':0.125,'Dashboard!D57':0.125,'Dashboard!D58':0.125,'Dashboard!D59':0.125,'Dashboard!D60':0.125,'Dashboard!C15':0.88,'Dashboard!C13':'Full mine','Dashboard!C34':'Auto (state of mine)'};
+const FM_START={'Dashboard!D53':0.125,'Dashboard!D54':0.125,'Dashboard!D55':0.125,'Dashboard!D56':0.125,'Dashboard!D57':0.125,'Dashboard!D58':0.125,'Dashboard!D59':0.125,'Dashboard!D60':0.125,'Dashboard!C13':'Full mine','Dashboard!C34':'Auto (state of mine)'};
 const FMG=k=>FM.get(k),FMERR=v=>v&&typeof v==='object'&&'code' in v;
 /* Workbook notes shown without the "ask NCL" prompts */
 const finClean=t=>t.replace(/^ask NCL( per mine)?$/i,'').replace(/\s*[–-]\s*ASK NCL\./g,'.').replace(/^ASK NCL\.\s*/,'').replace(/ Ask NCL \/ the transmission utility\./,' Ask the transmission utility.');
@@ -1512,8 +1512,8 @@ const more=(t,h)=>`<details class="more"><summary><i class="chev sm"><\/i>${E(t)
 const fig=(b,v,s,cls)=>`<div class="fig${cls?' '+cls:''}"><b>${b}<\/b><strong>${v}<\/strong>${s?`<span>${s}<\/span>`:''}<\/div>`;
 const brow=(l,v,max,txt,col)=>`<div class="brow"><span>${E(l)}<\/span><i style="width:${Math.max(0,v/max*100)}%${col?';background:'+col:''}"><\/i><span>${txt}<\/span><\/div>`;
 
-/* how much of the suitable land the plant takes: beside the map's tick boxes. 88% is the share of an Agri-PV site that stays farmable in Singh et al. (2025). */
-const LAND_K='Dashboard!C15',LAND_USE=`<label class="landuse">Use <input type="number" min="1" max="100" step="any" data-k="${LAND_K}" data-pct="1" aria-label="Share of the suitable land to use"> % of Suitable Land<\/label><span class="landsrc">88% of an Agri-PV site stays farmable (Singh et al., 2025)<\/span>`;
+/* how much of the suitable land the plant takes: beside the map's tick boxes. */
+const LAND_K='Dashboard!C15',LAND_USE=`<label class="landuse">Use <input type="number" min="1" max="100" step="any" data-k="${LAND_K}" data-pct="1" aria-label="Share of the suitable land to use"> % of Suitable Land<\/label>`;
 /* ---------- jobs created ----------
    Solar work by MW: Almeida et al. (2026), Fig. 4, ground-mounted solar. The first three are one-time work; running the
    plant comes back every year (skills: Fig. 7). Farming by hectare: Reddy et al. (2014), Table 5, Madhya Pradesh.
@@ -1646,7 +1646,7 @@ function buildMine(){
     <h4>Pay<\/h4>${wageFields()}
     <h4>Extra staff on top of the published figures<\/h4>${extraFields()}`)
   +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; the shares should add up to 100%<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="w-warn" id="crop-warn" role="alert" hidden><\/p><p class="note">Six crops were tested on NCL mine soil (BHU study): their yields are used in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
-   `<h3>Farm and water<\/h3>${fld(DB+'C17',{label:'Share of the land kept under crops',min:50,max:95,step:1})}${fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}${fld('Inputs!B100',{label:'Irrigation water saved by panel shade'})}
+   `<h3>Farm and water<\/h3>${fld(DB+'C17',{label:'Share of the land kept under crops',min:50,max:95,step:1,hint:'88% of an Agri-PV site stays farmable (Singh et al., 2025).'})}${fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}${fld('Inputs!B100',{label:'Irrigation water saved by panel shade'})}
     ${fld('Inputs!B110',{label:'First-year yield of untested crops',hint:'As a share of full yield.'})}${fld('Inputs!B111',{label:'Second-year yield of untested crops'})}${fld('Inputs!B108',{label:'Yearly rise in crop prices'})}${fld('Inputs!B122',{label:'Share of crop profit kept by NCL'})}
     ${more('All water assumptions',inputRows(100,106))}${more('All crop assumptions',inputRows(108,114))}`)
   +`<section class="tabp" id="t-others" hidden><div class="ch-h"><h2>The details behind the answer<\/h2><p>${MAP_WEIGHTS?'Power':'Land, power'}, building cost, who uses the electricity, and which numbers matter most. Open a heading to see it and change its numbers.<\/p><\/div>`
@@ -1867,7 +1867,7 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
   let h=`<input class="asm-find" id="asm-find" type="search" placeholder="Find an assumption, for example steel or tariff" aria-label="Find an assumption">`;
-  h+=`<div class="asm-g"><h3>Main settings<\/h3><div class="f"><span class="f-l">1 crore = 100 lakh<\/span><\/div>${fld(DB+'C13',{label:'How to set the size of the plant',names:['Type a size','Use the suitable land'],hint:'Use the suitable land: the plant takes the share set below of the land the map finds suitable at the mine chosen above. Type a size: you enter the MW yourself.'})}${dk(14,{label:'Size of the plant when you type it',unit:'MW',when:'type',hint:' '})}${dk(15,{label:'Share of the suitable land used',when:'full',hint:'88% of an Agri-PV site stays farmable (Singh et al., 2025).'})}${[17,22,24,25,26,28,30,31,32,33,34,37,38,39].map(r=>dk(r,r===34?{select:1,names:FM_DV[DB+'C34'].map(reg)}:{select:1})).join('')}${lfld('density','Solar capacity per hectare (MW/ha)',{hint:clean(FM.raw(DB+'E16'))})}
+  h+=`<div class="asm-g"><h3>Main settings<\/h3><div class="f"><span class="f-l">1 crore = 100 lakh<\/span><\/div>${fld(DB+'C13',{label:'How to set the size of the plant',names:['Type a size','Use the suitable land'],hint:'Use the suitable land: the plant takes the share set below of the land the map finds suitable at the mine chosen above. Type a size: you enter the MW yourself.'})}${dk(14,{label:'Size of the plant when you type it',unit:'MW',when:'type',hint:' '})}${dk(15,{label:'Share of the suitable land used',when:'full'})}${[17,22,24,25,26,28,30,31,32,33,34,37,38,39].map(r=>dk(r,r===34?{select:1,names:FM_DV[DB+'C34'].map(reg)}:{select:1})).join('')}${lfld('density','Solar capacity per hectare (MW/ha)',{hint:clean(FM.raw(DB+'E16'))})}
     ${fld(DB+'C40',{label:'Scenario',opts:[1,2,3],names:['Base','Conservative','Optimistic'],hint:'A quick way to test a worse or a better case without changing each number.'})}
     <details class="more"><summary><i class="chev sm"><\/i>What base, conservative and optimistic mean<\/summary><p class="note" style="margin:4px 0 10px">Base uses every number exactly as entered. Conservative assumes things go worse than planned, optimistic that they go better. Each scenario nudges six groups of numbers at once:<\/p><div class="scroll"><table class="t"><tr><th><\/th><th>Base<\/th><th>Conservative<\/th><th>Optimistic<\/th><\/tr>${sc.map((n,i)=>`<tr><td>${n}<\/td>${'BCD'.split('').map(c=>`<td>${pc(FM.raw('Inputs!'+c+(125+i)))}<\/td>`).join('')}<\/tr>`).join('')}<\/table><\/div><\/details><\/div>`;
   h+=grp('J','Jobs created',jobFields()+skillFields()+extraFields());
