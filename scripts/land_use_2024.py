@@ -17,7 +17,7 @@ import tifffile
 from matplotlib.path import Path
 from scipy import ndimage as nd
 from gisio import read_shp, read_dbf, read_tif, path
-from input_files import MINES_SHP, NCL_BOUNDARY_SHP, PLATES, RASTERS, LAND_USE_2024
+from input_files import MINES_SHP, PLATES, RASTERS, LAND_USE_2024
 from labels_land_use import BUILDINGS, KEY, NO_PLATE
 
 RGB = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for _, h, _ in KEY.values()])
@@ -58,7 +58,7 @@ def read_plate(a, m):
 lulc, (X0, DX, Y0, DY), _ = read_tif(RASTERS["lulc"])
 H, W = lulc.shape
 names = [r["Name"] for r in read_dbf(path(MINES_SHP[:-4] + ".dbf"))[1]]
-shapes = read_shp(path(NCL_BOUNDARY_SHP))
+shapes = read_shp(path(MINES_SHP))
 yy, xx = np.mgrid[0:H, 0:W]
 cx, cy = X0 + (xx + .5) * 30, Y0 - (yy + .5) * 30
 out = np.zeros((H, W), np.uint8)

@@ -36,7 +36,7 @@ FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
 
-# The source of the NCL 2024 land-use plates
+# The source of the mine boundaries and the NCL 2024 land-use plates
 CIL_REPORT = ('Central Mine Planning &amp; Design Institute. (2025). <em>Land restoration / reclamation monitoring of 75 opencast '
               'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2024</em> '
               '(Job No. 564924124). Coal India Limited. <a href="https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf" '
@@ -47,7 +47,7 @@ LAND_USE_TEXT = [
     ("<li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>",
      "<li><b>Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
     ("This processed LULC layer was used as a snap raster for the remaining data.",
-     "This processed LULC layer was used only as a snap raster for the remaining data. Land use was read from the colours of the NCL plates onto the same 30 m cells. The mine boundaries are the edges of the mapped area on the same plates."),
+     "This processed LULC layer was used only as a snap raster for the remaining data. Land use was read from the colours of the NCL plates onto the same 30 m cells."),
     ("LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis.",
      "Land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis. Land without a 2024 plate, mainly Nigahi Expansion, is left blank and is not scored."),
     ('<tr><td>Land Use / Land Cover</td><td class="src-tools">', '<tr><td>Land Use / Land Cover</td><td class="src-tools"><span class="tool">Georeferencing</span> '),
@@ -125,7 +125,7 @@ def main():
     print("Data folder:", data_dir)
     os.environ["NCL_DATA_DIR"] = data_dir
     sys.path.insert(0, SCRIPTS)
-    # twice: with the mine boundary shapefile, then with the NCL boundaries and land use for the land-use version
+    # twice: with LULC, then with the NCL land use for the land-use version
     for land in ("0", "1"):
         os.environ["NCL_LAND_USE"] = land
         for step in ("step1_build_grid.py", "step2_make_data.py"):
@@ -133,6 +133,9 @@ def main():
             runpy.run_path(os.path.join(SCRIPTS, step), run_name="__main__")
 
     html = open(os.path.join(ROOT, "dashboard", "index.html"), encoding="utf-8").read()
+    # the reference lists cite the land reclamation report, the source of the mine boundaries (before Central Water Commission)
+    cwc = "  <li>Central Water Commission."
+    html = html.replace(cwc, f"  <li>{CIL_REPORT}</li>\n{cwc}")
     data = open(os.path.join(ROOT, "dashboard", "data.json"), encoding="utf-8").read().replace("</", "<\\/")
     marker = "<script>\n'use strict';"
     if marker not in html:
@@ -194,9 +197,6 @@ def main():
         if out_land.count(old) != 1:
             sys.exit(f"Text to change for the land-use version not found once: {old}")
         out_land = out_land.replace(old, new)
-    # its reference lists also cite the land reclamation report (alphabetical: before Central Water Commission)
-    cwc = "  <li>Central Water Commission."
-    out_land = out_land.replace(cwc, f"  <li>{CIL_REPORT}</li>\n{cwc}")
     for base, target, model, script, name in (
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),

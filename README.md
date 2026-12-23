@@ -38,7 +38,7 @@ All input file names are set in `scripts/input_files.py`. If you rename a datase
 
 | File | Criterion |
 |---|---|
-| `Mines_Final_UTM.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field and mine water availability in Lakh kilo liters per year (`Water_LKL_`) |
+| `NCL_Boundaries_2024_UTM44N.shp` (+ `.dbf`, `.shx`, `.prj`) | Mine boundaries, with a `Name` field and mine water availability in Lakh kilo liters per year (`Water_LKL_`). Traced from the 2024 land-use plates in the CMPDI land reclamation report by `scripts/ncl_boundaries.py` |
 | `ActiveMining12_22.shp` | Active mining polygons (exclusionary: cells inside are scored Unsuitable) |
 | `LULC_12_22.tif` | Snap raster (defines the 30 m analysis grid) and land use / land cover (Esri Sentinel-2 classes 1–9) |
 | `GHI_Projected_Resample_5.tif` | Global horizontal irradiance (kWh/m²/day) |
