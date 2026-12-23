@@ -145,8 +145,8 @@ function shell(){story.innerHTML=`<div class="wrap">
  <\/main>
  <div id="bar" class="bar bar-k" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><\/div>
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
-  <div class="mhead-l"><p class="crumb">Mine by mine<\/p><select id="mine-title" class="title-sel" aria-label="Mine">${mineOpts()}<\/select><p id="m-lede"><\/p>
-   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part is sold to the grid<\/button><\/span><\/div>
+  <div class="mhead-l"><p class="crumb">Mine by mine<\/p><select id="mine-title" class="title-sel" aria-label="Mine">${mineOpts()}<\/select>
+   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part sold to the grid<\/button><\/span><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
  <\/section>
  <div id="bar-sent"><\/div>
@@ -256,7 +256,6 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   const wf=q('#pg-mine .water-f');if(wf&&wf.dataset.f!=='Site_NCL!P'+siteRow()){wf.outerHTML=fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}
   const full=FM.raw(DB+'C13')==='Full mine',irr=f.irr,pay=f.pay,payT=typeof pay==='number'?N(pay)+' years':E(String(pay)),ver=String(FM.get(DB+c+'87')||''),ok=/^Meets/.test(ver),pl0=S.model===1?91:107,p25=g(DB+c+'80');
   /* ----- finance results ----- */
-  set('m-lede',blankMine(selected)?NO_PLATE_MSG:`${N(suit)} of ${N(t.total)} hectares are suitable for panels and crops together${selected>=0?'. '+E(String(FM.raw('Site_NCL!O'+siteRow())||'')):''}.`);
   set('h-fin','Investment and returns');
   set('p-fin',`At ${E(name)}, Coal India invests <b>${crT(f.inv)}<\/b> and earns <b>${P(irr)} a year<\/b> on it. The money is back in <b>${payT}<\/b>, and the project makes <b>${crT(p25)}<\/b> in profit over 25 years.`);
   let pl='<tr><th><\/th>'+[1,2,3,4,5].map(i=>`<th>Year ${i}<\/th>`).join('')+'<th>5 years<\/th><\/tr>';
@@ -397,6 +396,7 @@ function renderMethod(){qa('#m-asm [data-sum]').forEach(e=>{try{e.textContent=SU
 function renderBar(){const bl=blankMine(selected),k=kp(),b=S.base,T=[['suit','Suitable land',N(k.suit)+'<small>ha<\/small>',0],['mw','Solar capacity',N(k.mw,1)+'<small>MW<\/small>',1],['inv','Investment',cr(k.inv),0],['irr','Return a year',P(k.irr),null],['pay','Money back in',typeof k.pay==='number'?N(k.pay)+'<small>years<\/small>':E(String(k.pay)),0],['jobs','Job-years',N(k.jobs),0]];
   q('#kpis').innerHTML=T.map(([id,l,v,d])=>{let fl=false;if(b&&typeof k[id]==='number'&&typeof b[id]==='number'&&!same(k[id],b[id])){const df=id==='irr'?(k[id]-b[id])*100:k[id]-b[id];fl=Math.abs(df)>=(id==='irr'||d===1?0.05:0.5)}
     return`<div class="kpi${fl?' flash':''}" data-kpi="${id}"><b>${l}<\/b><strong>${bl?'–':v}<\/strong><\/div>`}).join('');
+  qa('.lg-suit').forEach(e=>e.textContent=suitText());
   clearTimeout(S.ft);S.ft=setTimeout(()=>qa('.kpi.flash').forEach(e=>e.classList.remove('flash')),900);
   $('mine-title').value=selected;if(document.activeElement&&document.activeElement.id==='bar-mine')return;
   const ch=changes();q('#bar-2').innerHTML=(S.page==='mine'&&!bl?TABS.map(([id,n])=>`<button type="button" class="tab t-${id}${id===S.tab?' on':''}" data-tab="${id}"><i><\/i>${n}<\/button>`).join(''):'')+`<span class="sp"><\/span><label class="minesel">Mine <select id="bar-mine" aria-label="Mine">${mineOpts()}<\/select><\/label><span class="chg" title="${E(ch.join(', '))}">${ch.length?ch.length+(ch.length===1?' change':' changes')+' from the starting values':'Starting values'}<\/span>${ch.length?'<button type="button" class="reset" id="reset-all">Reset everything<\/button>':''}`;
@@ -459,6 +459,10 @@ const PLATE_KEY=[['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]]
   ['Agriculture',[['Crop Lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c']]],
   ['Mining Area',[['Active Mining','5b666c'],['Barren OB Dump','ac9fa8'],['Barren Backfill','7a745e'],['Coal Dump','41322a'],['Advance Quarry Site','e1e1e1'],['Waterfilled Quarry','328fcd']]],
   ['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Water Body',[['River/Ponds','3233fe']]]];
+/* under the suitable / unsuitable legend: the number in the Suitable land box, out of the mine's hectares. renderBar writes it together with the box. */
+const suitText=()=>{const t=sel();return blankMine(selected)?NO_PLATE_MSG:`${N(kp().suit)} of ${N(t.total)} hectares are suitable for Agri-PV`};
+function suitLine(){const l0=legend;legend=function(){l0();if(!['final','onlyS','onlyU'].includes($('layer-sel').value))return;const lg=$('legend');
+    lg.innerHTML=`<span class="lg-row">${lg.innerHTML}<\/span><span class="lg-suit">${suitText()}<\/span>`}}
 function platesLayer(mapEl){const src=$('plates');if(!src)return;
   const P=JSON.parse(src.textContent),lab=q('#layer-sel',mapEl).closest('label');let on=false;mapEl.classList.add('has-plates');
   P.forEach(p=>{p.img=new Image();p.img.onload=()=>draw();p.img.src=p.src});
@@ -490,7 +494,7 @@ function boot(){S.imp=D.criteria.map(()=>5);S.crit=critMeans();
   shell();
   const mapEl=document.createElement('div');mapEl.className='mapcard';mapEl.style.height='100%';const tools=document.createElement('div');tools.className='map-tools';
   const fb=$('fit');fb.textContent='Fit';tools.append($('layer-sel').closest('label'),$('zin'),$('zout'),fb);mapEl.append(tools,q('.mapwrap'),q('.mapopts'));S.map=mapEl;
-  platesLayer(mapEl);
+  suitLine();platesLayer(mapEl);
   S.hov=document.createElement('div');S.hov.className='hovcard';S.hov.hidden=true;q('.mapwrap',mapEl).appendChild(S.hov);canvas.addEventListener('pointermove',hover);canvas.addEventListener('pointerleave',()=>{S.hov.hidden=true});
   /* a click on a mine opens it */
   inspectAt=function(cx,cy){const r=canvas.getBoundingClientRect(),ks=minesAt((cx-r.left-view.tx)/view.s,(cy-r.top-view.ty)/view.s);if(!ks.length)return;const k=ks.find(x=>x!==selected);if(k!=null)location.hash=H(k)};
