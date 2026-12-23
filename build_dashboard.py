@@ -12,6 +12,7 @@ that opens in any web browser.
 """
 import glob
 import os
+import re
 import runpy
 import subprocess
 import shutil
@@ -46,6 +47,11 @@ CIL_REPORT_2025 = ('Central Mine Planning &amp; Design Institute. (2026). <em>La
                    'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2025</em> '
                    '(Job No. 564924124). Coal India Limited. <a href="https://www.cmpdi.co.in/en/land-restoration-reclamation-monitoring-of-75-opencast-coal-mines-projects-of-cil-producing-more" '
                    'target="_blank" rel="noopener">https://www.cmpdi.co.in/en/land-restoration-reclamation-monitoring-of-75-opencast-coal-mines-projects-of-cil-producing-more</a>')
+# Source of the farm labour figures in the mine-by-mine versions, in place of the job-years-per-MW source they no longer use
+SHILPA = ('  <li>Shilpa, P. C., Mundinamani, S. M., &amp; Rudrapur, S. (2017). Comparative economic analysis of chickpea cultivation in '
+          'mechanized and non-mechanized farms of India. <em>Agriculture Update</em>, 12(3), 770&ndash;776. '
+          '<a href="https://researchjournal.co.in/upload/assignments/12_770-776.pdf" target="_blank" rel="noopener">'
+          'https://researchjournal.co.in/upload/assignments/12_770-776.pdf</a></li>\n')
 # Method text that differs in the version with NCL 2025 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [
     ("land use / land cover, average wind speed", "land use, average wind speed"),
@@ -217,6 +223,11 @@ def main():
     # The mine-by-mine versions start with the land shared equally among the eight crops on the page
     start = "FM_START={"
     shares = "".join(f"'Dashboard!D{r}':0.125," for r in range(53, 61))
+    # Published jobs figures (Agri-PV_Employment_Shilpa_2017.docx): solar job-years per MW, working days in a year,
+    # then person-days per acre for each farm task, in the order of JOB_F in page.js
+    jobs = dict(zip((1, 2, 3, 4, 5), (0.18, 0.11, 0.45, 0.26, 260)))
+    jobs.update(zip(range(11, 21), (2.07, 1.33, 1.96, 6.89, 10.11, 0.63, 0.96, 1.47, 6.23, 3.88)))
+    shares += "".join(f"'Jobs!B{i}':{v}," for i, v in jobs.items())
     for base, target, model, script, name in (
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
@@ -226,6 +237,9 @@ def main():
         if engine.count(start) != 1:
             sys.exit("dashboard/index.html is missing FM_START")
         engine = engine.replace(start, start + shares)
+        engine, n = re.subn(r"  <li>Scherfler, M\..*?</li>\n", lambda m: SHILPA, engine)
+        if not n:
+            sys.exit("The Scherfler et al. reference was not found")
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
         open(target, "w", encoding="utf-8").write(
