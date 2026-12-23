@@ -36,15 +36,22 @@ FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
 
+# The source of the NCL 2024 land-use plates
+CIL_REPORT = ('Central Mine Planning &amp; Design Institute. (2025). <em>Land restoration / reclamation monitoring of 75 opencast '
+              'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2024</em> '
+              '(Job No. 564924124). Coal India Limited. <a href="https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf" '
+              'target="_blank" rel="noopener">https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf</a>')
 # Method text that differs in the version with NCL 2024 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [
-    ("land use / land cover, average wind speed", "NCL 2024 land use, average wind speed"),
+    ("land use / land cover, average wind speed", "land use, average wind speed"),
     ("<li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>",
-     "<li><b>NCL 2024 Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
+     "<li><b>Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
     ("This processed LULC layer was used as a snap raster for the remaining data.",
-     "This processed LULC layer was used only as a snap raster for the remaining data. NCL 2024 land use was read from the colours of the NCL plates onto the same 30 m cells. The mine boundaries are the edges of the mapped area on the same plates."),
+     "This processed LULC layer was used only as a snap raster for the remaining data. Land use was read from the colours of the NCL plates onto the same 30 m cells. The mine boundaries are the edges of the mapped area on the same plates."),
     ("LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis.",
-     "NCL 2024 land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis. Land without a 2024 plate, mainly Nigahi Expansion, is left blank and is not scored."),
+     "Land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis. Land without a 2024 plate, mainly Nigahi Expansion, is left blank and is not scored."),
+    ('<tr><td>Land Use / Land Cover</td><td class="src-tools">', '<tr><td>Land Use / Land Cover</td><td class="src-tools"><span class="tool">Georeferencing</span> '),
+    ('<span class="tool">Resample</span></td><td class="src-cite">ESRI. (2025).', '<span class="tool">Resample</span></td><td class="src-cite">' + CIL_REPORT + '<br><br>ESRI. (2025).'),
 ]
 
 
@@ -187,6 +194,9 @@ def main():
         if out_land.count(old) != 1:
             sys.exit(f"Text to change for the land-use version not found once: {old}")
         out_land = out_land.replace(old, new)
+    # its reference lists also cite the land reclamation report (alphabetical: before Central Water Commission)
+    cwc = "  <li>Central Water Commission."
+    out_land = out_land.replace(cwc, f"  <li>{CIL_REPORT}</li>\n{cwc}")
     for base, target, model, script, name in (
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
