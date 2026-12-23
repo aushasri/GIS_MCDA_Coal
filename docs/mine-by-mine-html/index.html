@@ -188,6 +188,7 @@ svg.chart .lab{fill:var(--ink);font-weight:600}
 .f{position:relative}.f.changed:before{content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--sun)}
 .f.off{display:none}
 /* weights that do not add up to 100%: stays in view while the list scrolls */
+.w-sum{position:sticky;bottom:0;z-index:2;margin:8px 0 0;box-shadow:0 0 0 4px var(--card);padding:7px 11px;border-radius:10px;background:var(--green-l);color:var(--ink2);font-size:14px;line-height:1.4}.w-sum b{color:var(--ink)}.w-sum[hidden]{display:none}
 .adj .w-warn,.w-warn{position:sticky;bottom:0;z-index:2;margin:8px 0 0;box-shadow:0 0 0 4px var(--card);padding:8px 11px;border:1px solid #D9A9A0;border-radius:10px;background:#FBEDEA;color:#7A2718;font-size:14px;line-height:1.4}.w-warn b{display:block;color:inherit}.w-warn[hidden]{display:none}
 .f[data-w]{padding:5px 0 3px}.f[data-w] input[type=number]{width:64px;padding:3px 6px}.f[data-w] input[type=range]{margin:0;height:16px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14.5px;padding:8px 0;border-bottom:1px solid var(--line2);cursor:pointer}
@@ -1560,23 +1561,17 @@ function setL(id,v){beginEdit();const e=$(id);if(e.type==='checkbox'){e.checked=
 const lval=id=>{const e=$(id);return e.type==='checkbox'?e.checked:id==='min-width'?(+e.value>1?+e.value*30:0):+e.value};
 const L_DEF={'density':0.42,'job-years':5.5,'min-parcel':5,'min-width':3,'use-area':true,'use-width':false,'use-active':true};
 const L_NAME={'density':'Solar capacity per hectare','job-years':'Job-years per MW','min-parcel':'Smallest parcel','min-width':'Narrowest parcel','use-area':'Minimum parcel size','use-width':'Minimum parcel width','use-active':'Active mining excluded'};
-/* the criteria weights as shares in %; S.imp holds them scaled so that equal weights are 5 each */
-function shares(){return S.imp.map(x=>x*20/S.imp.length)}
-const shareTotal=()=>shares().reduce((a,b)=>a+b,0),sharesOk=()=>Math.abs(shareTotal()-100)<.05;
-/* set one criterion's share to any value from 0 to 100%. The criteria below it share out what is left, in the proportions they had;
-   the ones above never change. When that cannot give 100%, a warning shows and the results keep the last weights that did.
-   While the total is above 100%, lowering a criterion only lowers the total, until it is back to 100%. */
-function setShare(j,p,sh=shares()){const n=sh.length,low=sh.slice(j+1).reduce((a,b)=>a+b,0);p=Math.max(0,Math.min(100,p));
-  const rest=100-sh.slice(0,j).reduce((a,b)=>a+b,0);
-  if(Math.abs(p-sh[j])<=.005)p=sh[j];else if(Math.abs(p-rest)<=.0051)p=Math.max(0,rest); // the boxes show two decimals: a retyped value means the exact one
-  const left=Math.max(0,rest-p);
-  const was=sh.reduce((a,b)=>a+b,0),keep=was>100.05&&was-sh[j]+p>=99.95;
-  S.imp=sh.map((x,i)=>i===j?p:i<j||keep?x:low>1e-9?x*left/low:left/(n-1-j)).map(x=>x*n/20);applyWeights();return p}
-function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{weights=shares();wDraft=weights.slice();calculate()},70)}
+/* the criteria weights as typed, in %; NaN is a blank box. All blank means equal weights; once a number is in, a blank counts as 0.
+   Nothing is adjusted for the user: the results change only when the total is 100%, and keep the last weights that did until then. */
+const wBlankAll=()=>D.criteria.map(()=>NaN),wEmpty=()=>S.imp.every(x=>x!==x);
+const shareTotal=()=>S.imp.reduce((a,b)=>a+(b||0),0),sharesOk=()=>wEmpty()||Math.abs(shareTotal()-100)<.05;
+function shares(){return wEmpty()?S.imp.map(()=>100/S.imp.length):S.imp.map(x=>x||0)}
+function setShare(j,p){beginEdit();S.imp[j]=isFinite(p)?Math.max(0,Math.min(100,p)):NaN;applyWeights();touch()}
+function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{const w=shares();if(w.every((x,i)=>Math.abs(x-weights[i])<1e-9))return;weights=w;wDraft=weights.slice();calculate()},70)}
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
-  if(S.imp.some(x=>Math.abs(x-5)>1e-6))out.push('Criteria weights');if(S.rules)out.push('Scoring rules');return out}
-function resetAll(){beginEdit();FM.reset();S.capWant=500;S.touched.clear();S.imp=D.criteria.map(()=>5);S.rules=false;
+  if(!wEmpty())out.push('Criteria weights');if(S.rules)out.push('Scoring rules');return out}
+function resetAll(){beginEdit();FM.reset();S.capWant=500;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;
   for(const id of['density','job-years','min-parcel','min-width']){const e=$(id);e.value=L_DEF[id];e.dispatchEvent(new Event('input'))}
   $('use-area').checked=true;$('use-width').checked=false;$('use-active').checked=true;useActive=true;
   $('reset-r').click();weights=shares();wDraft=weights.slice();calculate();S.base=null;touch()}
@@ -1589,8 +1584,8 @@ const mineOpts=()=>`<option value="-1">All ${NM()} mines<\/option>`+D.mines.map(
 /* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
 const MAP_WEIGHTS=false; // build_dashboard.py sets this to true for the version with the weights beside the map
 function landInputs(){
-  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="any" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="0.1" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`).join('');
-  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Work down the list: drag a criterion or type its share. The criteria below it change to keep the total at 100%.<\/p>${W}<p class="w-warn" role="alert" hidden><\/p>
+  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="any" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="1" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`).join('');
+  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Leave every box blank for equal weights, or type the percent you want for each criterion.<\/p>${W}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
     <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
     ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}${lchk('use-width','Leave out parcels narrower than a minimum')}${lfld('min-width','Narrowest parcel kept',{unit:'m',nstep:30,min:0,max:600,step:30})}
     <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
@@ -1702,9 +1697,10 @@ function sync(root){root=root||story;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',changed(k))});
   qa('[data-lg]',root).forEach(el=>{const id=el.dataset.lg,v=lval(id);if(el.type==='checkbox')el.checked=v;else if(el!==document.activeElement)el.value=v;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
-  const sh=shares();qa('[data-wn]',root).forEach(el=>{if(el!==document.activeElement)el.value=+sh[+el.dataset.wn].toFixed(2)});
-  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=sh[+el.dataset.wr]});
-  {const t=shareTotal(),ok=sharesOk();qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=ok;const m=ok?'':`<b>Criteria ${t>100?'above':'below'} 100%<\/b> The total is ${+t.toFixed(2)}%. The results will update when it is 100%.`;if(el.innerHTML!==m)el.innerHTML=m})}
+  qa('[data-wn]',root).forEach(el=>{const v=S.imp[+el.dataset.wn];if(el!==document.activeElement)el.value=v===v?+v.toFixed(2):''});
+  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=S.imp[+el.dataset.wr]||0});
+  {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
+    qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}`;if(el.innerHTML!==m)el.innerHTML=m})}
   const full=FM.raw(DB+'C13')==='Full mine';qa('[data-when]',root).forEach(el=>el.classList.toggle('off',(el.dataset.when==='full')!==full));
   qa('[data-model] button,#bar-model button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===S.model)))}
 
@@ -1746,7 +1742,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   const cr0=q('#cash-rel');if(cr0)delete cr0.dataset.h;hookCash();
   /* ----- jobs created ----- */
   const J=jobs(),L=k=>g('Labour!'+k);
-  set('h-jobs',`${N(J.once)} job-years for planning and construction phases. ${N(J.year)} annual jobs created for regular operations, maintenance and farming.`);
+  const jobsHead=`${N(J.once)} job-years for planning and construction phases. ${N(J.year)} annual jobs created for regular operations, maintenance and farming.`;set('h-jobs',jobsHead);
   set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. The same jobs set the wage costs in the financial results: about <b>${crT(J.pay)}<\/b> in the first year.`);
   const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`,jp=(a,b,p,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td>${crT(p)}<\/td><td class="how">${d}<\/td><\/tr>`;
   const JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
@@ -1769,7 +1765,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   set('crop-ta',N(g('Crops!H23'))+' ha');set('crop-ts','₹'+N(g('Crops!N23'),1)+' lakh');
   const wn=f.wNeed,wa=f.wAvail,wm=Math.max(wn,wa,g('Water!B22')/1e5)||1,grown=[];for(let r=53;r<=60;r++)if(FM.raw(DB+'C'+r)==='Yes')grown.push(String(FM.raw(DB+'B'+r)).replace(/\s*\(.*\)/,'').toLowerCase());
   const fl=L('D12')/100,cult=g('Opex!G18')/100;
-  set('h-crops',`${N(f.cult)} hectares under ${grown.length} ${grown.length===1?'crop':'crops'}`);
+  set('h-crops',jobsHead);
   set('p-crops',`At ${E(name)} the land between and under the panels grows ${grown.length?E(grown.slice(0,-1).join(', ')+(grown.length>1?' and ':'')+grown.slice(-1)):'nothing yet'}. Sales begin at <b>${crT(f.crop)}<\/b> a year.`);
   set('o-crops',`<div class="two"><div class="card"><h3>Farm money, first year<\/h3><table class="t kv"><tr><td>Crop sales<\/td><td><b>${crT(f.crop)}<\/b><\/td><\/tr><tr><td>Field labour<\/td><td>${crT(fl)}<\/td><\/tr><tr><td>Seed, fertiliser, machinery and other costs<\/td><td>${crT(cult-fl)}<\/td><\/tr><tr><td>Water and farm supervisors<\/td><td>${crT((g('Opex!G19')+g('Opex!G20'))/100)}<\/td><\/tr><tr class="tot"><td>${f.farmNet<0?'Farm runs short by':'Left for NCL'}<\/td><td>${crT(Math.abs(f.farmNet))}<\/td><\/tr><\/table><p class="note">${f.farmNet<0?'Growing the crops costs more than they earn in the first year. The solar income covers it.':'Crops are a small part of the money. Their value is the land staying in farming, and the work.'}<\/p><\/div>
    <div class="card"><h3>Water <small>lakh kilolitres a year<\/small><\/h3><div class="bars">${brow('Needed by crops and panel washing',wn,wm,N(wn,1),'var(--green)')}${brow('Mine water available',wa,wm,N(wa,1),'#3B82B8')}${brow('Rain that can be caught off the panels',g('Water!B22')/1e5,wm,N(g('Water!B22')/1e5,1),'#9CC3DE')}<\/div><\/div><\/div>`);
@@ -1913,10 +1909,11 @@ function events(){
   story.addEventListener('input',e=>{const el=e.target;if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k&&el.tagName==='INPUT'&&el.type!=='checkbox'){if(el.type==='text'){setK(el.dataset.k,el.value);return}let v=parseFloat(el.value);if(!isFinite(v))return;if('share' in el.dataset)v=Math.min(Math.max(v,0),100);if(el.dataset.pct)v/=100;setK(el.dataset.k,v)}
     else if(el.dataset.lg&&el.type!=='checkbox'){const v=parseFloat(el.value);if(isFinite(v))setL(el.dataset.lg,v)}
-    else if(el.dataset.wr){beginEdit();S.wDrag=S.wDrag||shares();setShare(+el.dataset.wr,+el.value,S.wDrag);sync(el.closest('.adj'))} // one drag always starts from the same shares, so dragging back undoes it
+    else if(el.dataset.wr){setShare(+el.dataset.wr,+el.value||NaN);sync(el.closest('.adj'))} // a slider back at 0 leaves its box blank
+    else if(el.dataset.wn){setShare(+el.dataset.wn,parseFloat(el.value));sync(el.closest('.adj'))}
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
-  story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr){S.wDrag=null;return}if(el.closest('#m-score,#m-study'))return;
+  story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr)return;if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k===FARM_K&&el.type==='number'){el.value=FM.raw(FARM_K);return}
     if(el.dataset.k===DB+'C14'&&el.type==='number'){const v=FM.raw(DB+'C14');S.capWant=v;el.value=v;return}
     if(el.closest('.croprow')&&el.type==='checkbox')setCrop(el.dataset.k,el.checked?'Yes':'No');
@@ -1924,14 +1921,14 @@ function events(){
     else if(el.dataset.k&&el.type==='checkbox')setK(el.dataset.k,el.checked?'Yes':'No');
     else if(el.dataset.k&&el.tagName==='SELECT'){const o=FM.raw(el.dataset.k);setK(el.dataset.k,typeof o==='number'&&/^-?\d+(\.\d+)?$/.test(el.value)?+el.value:el.value)}
     else if(el.dataset.lg&&el.type==='checkbox')setL(el.dataset.lg,el.checked);
-    else if(el.dataset.wn){const p=parseFloat(el.value),j=+el.dataset.wn;if(isFinite(p)){beginEdit();el.value=+setShare(j,p).toFixed(2)}else el.value=+shares()[j].toFixed(2);sync(el.closest('.adj'))}
+    else if(el.dataset.wn){const v=S.imp[+el.dataset.wn];el.value=v===v?+v.toFixed(2):''}
     else if(el.id==='bar-mine'||el.id==='mine-title'){el.blur();if(S.page==='mine')location.hash=H(+el.value);else{S.base=null;selectMine(+el.value)}}});
   story.addEventListener('click',e=>{const b=e.target.closest('button,a,th');if(!b||b.closest('#m-score,#m-study'))return;
     if(b.dataset.m){S.model=+b.dataset.m;S.base=null;touch();return}
     if(b.dataset.v!=null&&b.parentElement.dataset.k){const k=b.parentElement.dataset.k,o=FM.raw(k);setK(k,typeof o==='number'?+b.dataset.v:b.dataset.v);return}
     if(b.dataset.tab){const t=b.dataset.tab;S.toBar=true;if(location.hash===H(selected,t)){S.tab=t;route()}else location.hash=H(selected,t);return}
     if(b.id==='reset-all'){resetAll();return}
-    if(b.id==='w-eq'){beginEdit();S.imp=D.criteria.map(()=>5);applyWeights();sync(b.closest('.adj'));return}
+    if(b.id==='w-eq'){beginEdit();S.imp=wBlankAll();applyWeights();touch();sync(b.closest('.adj'));return}
     if(b.dataset.t&&b.closest('#m-tabs')){qa('#m-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['study','score','asm'].forEach(n=>q('#m-'+n).hidden=n!==b.dataset.t);return}
     if(b.dataset.s){if(S.cmpSort===b.dataset.s)S.cmpDir=-S.cmpDir;else{S.cmpSort=b.dataset.s;S.cmpDir=-1}renderCompare();return}});
   story.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.s)e.target.click()});
@@ -1978,7 +1975,7 @@ function platesLayer(mapEl){const src=$('plates');if(!src)return;
   }
 
 /* ---------- start ---------- */
-function boot(){S.imp=D.criteria.map(()=>5);S.crit=critMeans();
+function boot(){S.imp=wBlankAll();S.crit=critMeans();
   /* the Excel's areas were made with parcels under 5 ha left out, so the page starts the same way */
   $('use-area').checked=true;$('min-parcel').value=5;$('parcel-out').value='5.00';applyParcels(true);
   shell();
