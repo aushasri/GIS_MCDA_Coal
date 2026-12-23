@@ -35,15 +35,20 @@ RASTERS = {
 }
 
 # NCL 2024 land-use plates (georeferenced map sheets, WGS 1984 UTM Zone 44N), one per mine.
-# There is no plate for Nigahi Expansion.
+# scripts/ncl_boundaries.py traces MINES_SHP from them.
 PLATES = {mine: f"land_use_plates_2024/{f}_2024_UTM44N.tif" for mine, f in {
     "Jhingurda": "Jhingurdah", "Kakri": "Kakri", "Bina": "Bina", "Krishnashila": "Krishnashila",
     "Khadia": "Khadia", "Dudhichua": "Dudhichua", "Jayant": "Jayant", "Nigahi Existing": "Nigahi",
     "Amlohri": "Amlohri", "Block-B 4.5Mty": "Block-B"}.items()}
 
-# 30 m land-use raster read from the plates by scripts/land_use_2024.py. Takes the place of "lulc" in the
-# mine-by-mine-landuse version.
-LAND_USE_2024 = "LandUse_2024_UTM44N.tif"
+# The mine-by-mine-landuse version uses the 2025 set instead: boundaries (scripts/boundaries_2025.py), plates, and
+# the 30 m land-use raster read from the plates by scripts/land_use_2025.py, which takes the place of "lulc".
+MINES_LAND_SHP = "NCL_Boundaries_2025_UTM44N.shp"
+PLATES_LAND = {mine: f"land_use_plates_2025/{f}_2025_UTM44N.tif" for mine, f in {
+    "Jhingurda": "Jhingurdah", "Kakri": "Kakri", "Bina": "Bina", "Krishnashila": "Krishnashila",
+    "Khadia": "Khadia", "Dudhichua": "Dudhichua", "Jayant": "Jayant", "Nigahi": "Nigahi",
+    "Amlohri": "Amlohri", "Block-B 4.5Mty": "Block-B"}.items()}
+LAND_USE = "LandUse_2025_UTM44N.tif"
 
 # Snap raster: its 30 m cells form the analysis grid (the same snap raster used in ArcGIS Pro)
 SNAP_RASTER = RASTERS["lulc"]

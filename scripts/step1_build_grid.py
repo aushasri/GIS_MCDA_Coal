@@ -11,12 +11,14 @@ import os
 import numpy as np
 from matplotlib.path import Path
 from gisio import read_dbf, read_shp, read_tif, ring_area, path, BUILD_DIR
-from input_files import MINES_SHP, ACTIVE_SHP, RASTERS, SNAP_RASTER, LAND_USE_2024
+from input_files import MINES_SHP, ACTIVE_SHP, RASTERS, SNAP_RASTER, MINES_LAND_SHP, LAND_USE
 
-# The land-use version (build_dashboard.py sets NCL_LAND_USE=1) samples the NCL land use too
+# The land-use version (build_dashboard.py sets NCL_LAND_USE=1) samples the NCL land use too, inside the 2025 boundaries
 LAND = os.environ.get("NCL_LAND_USE") == "1"
+if LAND:
+    MINES_SHP = MINES_LAND_SHP
 OUT = "grid_landuse" if LAND else "grid"
-FILES = list(RASTERS.items()) + ([("landuse2024", LAND_USE_2024)] if LAND else [])
+FILES = list(RASTERS.items()) + ([("landuse", LAND_USE)] if LAND else [])
 
 _, recs = read_dbf(path(MINES_SHP[:-4] + ".dbf"))
 names = [r["Name"] for r in recs]

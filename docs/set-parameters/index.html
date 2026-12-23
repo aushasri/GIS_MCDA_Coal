@@ -927,8 +927,10 @@ function fmtX(v,f){if(FMERR(v))return v.code;if(v==null||v==='')return'';if(type
  if(x<0&&+s.replace(/,/g,'')!==0)s='-'+s;let out=sec.replace(m[0],'\u0002');let i=0;out=out.replace(/\u0001/g,()=>lit[i++]).replace('\u0002',s);return out}
 const fmtK=k=>fmtX(FMG(k),FM_FMT[k]);
 const FM_ALL='All 11 mines',FM_LINKED={'Dashboard!C12':'Follows the mine selected on the Techno-economic Results tab.','Dashboard!C16':'Set in Assumptions (Capacity assumption).','Inputs!B14':'Set in Assumptions (FTE Job-years Per MW).'};
+const finRow=i=>5+(D.mines[i].row??i); // a mine's row on the model's Site_NCL sheet
 function finSync(){if(!FM||!results||!union)return;
- D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;FM.set('Site_NCL!A'+(5+i),m.name);FM.set('Site_NCL!B'+(5+i),s);FM.set('Site_NCL!C'+(5+i),r.total-s)});
+ D.mines.forEach((m,i)=>{const r=results[i],s=r.medium+r.high;const n=finRow(i);FM.set('Site_NCL!A'+n,m.name);FM.set('Site_NCL!B'+n,s);FM.set('Site_NCL!C'+n,r.total-s)});
+ for(let n=5;n<16;n++)if(!D.mines.some((m,i)=>finRow(i)===n)){FM.set('Site_NCL!A'+n,'');FM.set('Site_NCL!B'+n,0);FM.set('Site_NCL!C'+n,0)}
  {const s=union.medium+union.high;FM.set('Site_NCL!B16',s);FM.set('Site_NCL!C16',union.total-s)}
  FM.set('Dashboard!C12',selected<0?FM_ALL:D.mines[selected].name);FM.set('Dashboard!C16',dens());FM.set('Inputs!B14',jobsPMW());
  finDirty=true;if(!$('view-financial').hidden||!$('view-suitability').hidden||!$('view-methods').hidden||($('view-socio')&&!$('view-socio').hidden)||($('view-parameters')&&!$('view-parameters').hidden))renderFinTab()}
@@ -1162,7 +1164,7 @@ if($('fin-cc')){$('fin-cc-h').textContent=fmtX(FMG('Crops!A26'));finGrid('fin-cc
  finSvg('fin-ch2','Net profit / (loss) in each of Years 1-5 (INR crore)',['Year 1','Year 2','Year 3','Year 4','Year 5'],[{name:m1,v:p5(103)},{name:m2,v:p5(119)}],'bar');
  const ir=[];for(let r=128;r<=135;r++)ir.push(r);
  finSvg('fin-ch3','Where the investment goes (INR crore)',ir.map(r=>String(FMG(S+'!B'+r))),[{name:'',v:ir.map(r=>+FMG(S+'!C'+r)||0)}],'hbar');
- finSvg('fin-ch4','Solar capacity each mine can hold (MW)',D.mines.map(m=>m.name),[{name:'',v:D.mines.map((m,i)=>+FMG('Site_NCL!E'+(5+i))||0)}],'hbar');}
+ finSvg('fin-ch4','Solar capacity each mine can hold (MW)',D.mines.map(m=>m.name),[{name:'',v:D.mines.map((m,i)=>+FMG('Site_NCL!E'+finRow(i))||0)}],'hbar');}
 
 /* ---------- map ---------- */
 const canvas=$('map'),ctx=canvas.getContext('2d');let off,offCtx,img,needPixels=true,view={s:1,tx:0,ty:0},drawReq=false,dispIds,pixK,pixI,inspPx=null;

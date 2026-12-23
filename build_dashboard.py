@@ -36,22 +36,29 @@ FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
 
 
-# The source of the mine boundaries and the NCL 2024 land-use plates
+# The source of the mine boundaries traced from the NCL 2024 land-use plates
 CIL_REPORT = ('Central Mine Planning &amp; Design Institute. (2025). <em>Land restoration / reclamation monitoring of 75 opencast '
               'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2024</em> '
               '(Job No. 564924124). Coal India Limited. <a href="https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf" '
               'target="_blank" rel="noopener">https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf</a>')
-# Method text that differs in the version with NCL 2024 land use in place of LULC (LULC stays the snap raster only)
+# The 2025 report, the source of the land-use version's plates and boundaries
+CIL_REPORT_2025 = ('Central Mine Planning &amp; Design Institute. (2026). <em>Land restoration / reclamation monitoring of 75 opencast '
+                   'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2025</em>. '
+                   'Coal India Limited. <a href="https://www.cmpdi.co.in/en/land-restoration-reclamation-monitoring-of-75-opencast-coal-mines-projects-of-cil-producing-more" '
+                   'target="_blank" rel="noopener">https://www.cmpdi.co.in/en/land-restoration-reclamation-monitoring-of-75-opencast-coal-mines-projects-of-cil-producing-more</a>')
+# Method text that differs in the version with NCL 2025 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [
     ("land use / land cover, average wind speed", "land use, average wind speed"),
     ("<li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>",
-     "<li><b>Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
+     "<li><b>Land Use</b>: Land use classes read from the NCL 2025 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
     ("This processed LULC layer was used as a snap raster for the remaining data.",
      "This processed LULC layer was used only as a snap raster for the remaining data. Land use was read from the colours of the NCL plates onto the same 30 m cells."),
     ("LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis.",
-     "Land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis. Land without a 2024 plate, mainly Nigahi Expansion, is left blank and is not scored."),
+     "Land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis."),
     ('<tr><td>Land Use / Land Cover</td><td class="src-tools">', '<tr><td>Land Use / Land Cover</td><td class="src-tools"><span class="tool">Georeferencing</span> '),
-    ('<span class="tool">Resample</span></td><td class="src-cite">ESRI. (2025).', '<span class="tool">Resample</span></td><td class="src-cite">' + CIL_REPORT + '<br><br>ESRI. (2025).'),
+    ('<span class="tool">Resample</span></td><td class="src-cite">ESRI. (2025).', '<span class="tool">Resample</span></td><td class="src-cite">' + CIL_REPORT_2025 + '<br><br>ESRI. (2025).'),
+    ("The mine boundaries were traced from the 2024 land use plates in the land reclamation report (Central Mine Planning &amp; Design Institute, 2025).",
+     "The mine boundaries were traced from the 2025 land use plates in the land reclamation report (Central Mine Planning &amp; Design Institute, 2026)."),
 ]
 
 
@@ -178,7 +185,7 @@ def main():
     # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
-    # the fourth scores NCL 2024 land use in place of LULC and adds the land-use plates as a second map.
+    # the fourth scores NCL 2025 land use, inside the 2025 boundaries, in place of LULC and adds the land-use plates as a second map.
     page = os.path.join(ROOT, "dashboard", "mine-by-mine")
     head = open(os.path.join(page, "head.html"), encoding="utf-8").read()
     story = open(os.path.join(page, "page.js"), encoding="utf-8").read()
@@ -191,8 +198,18 @@ def main():
     runpy.run_path(os.path.join(SCRIPTS, "land_use_plates.py"), run_name="__main__")
     plates = ('<script id="plates" type="application/json">'
               + open(os.path.join(BUILD, "land_use_plates.json"), encoding="utf-8").read() + "</script>\n")
+    # Nigahi and its expansion are one mine in 2025: the model's "all mines" choice counts 10 for the per-mine staff
+    count = '"All 11 mines"),()=>11,()=>1)'
+    if html_model.count(count) != 1:
+        sys.exit("The number of mines (Labour!B41) was not found in the HTML model")
+    html_model_land = html_model.replace(count, count.replace("()=>11", "()=>10"))
+    for old, new in (("121 across the 11 mines", "110 across the 10 mines"), ("44 across the 11 mines", "40 across the 10 mines")):
+        if html_model_land.count(old) != 1:
+            sys.exit(f"Staffing note not found once in the HTML model: {old}")
+        html_model_land = html_model_land.replace(old, new)
     data_land = open(os.path.join(BUILD, "data_landuse.json"), encoding="utf-8").read().replace("</", "<\\/")
     out_land = html.replace(marker, '<script id="data" type="application/json">' + data_land + "</script>\n" + marker, 1)
+    out_land = out_land.replace(CIL_REPORT, CIL_REPORT_2025)
     for old, new in LAND_USE_TEXT:
         if out_land.count(old) != 1:
             sys.exit(f"Text to change for the land-use version not found once: {old}")
@@ -201,7 +218,7 @@ def main():
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
             (out, OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
-            (out_land, OUT_MINE_LAND, plates + html_model, story_w, "weights version with NCL 2024 land use")):
+            (out_land, OUT_MINE_LAND, plates + html_model_land, story_w, "weights version with NCL 2025 land use")):
         engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
