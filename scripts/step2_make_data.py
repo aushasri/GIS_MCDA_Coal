@@ -10,7 +10,7 @@ import os
 from collections import Counter
 import numpy as np
 from gisio import read_shp, read_dbf, path, pack, BUILD_DIR, ROOT
-from input_files import MINES_SHP, NCL_BOUNDARY_SHP, MINE_WATER_FIELD, UTM_ZONE
+from input_files import MINES_SHP, MINE_WATER_FIELD, UTM_ZONE
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
 from labels_land_use import CLASSES as LAND_USE, NO_PLATE
@@ -79,7 +79,7 @@ for c in crit:
         c["categories"] = [dict(code=k, name=mp[k][0], score=mp[k][1], cells=cnt[k]) for k in sorted(cnt)]
 
 # ---- Web Mercator display grid (30 m pixels) for the map and basemap tiles ----
-shapes = read_shp(path(NCL_BOUNDARY_SHP if LAND else MINES_SHP))
+shapes = read_shp(path(MINES_SHP))
 P, pad = 30.0, 60
 mrings, allx, ally = [], [], []
 for s in shapes:
