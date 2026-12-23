@@ -311,6 +311,7 @@ h4.sub{font:600 14px var(--sans);color:var(--ink2);margin:16px 0 2px}
 .warn{margin:0;padding:10px 14px;border-radius:12px;background:var(--down-l);color:var(--down);font-weight:600;font-size:15px}
 .mapcard.mirror{min-height:0;padding:0;background:#EEF2E9}
 #map2{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.jobseg{margin-bottom:16px}.jobseg button{padding:7px 14px;font-size:14.5px}@media(max-width:480px){.jobseg{display:flex;flex-wrap:nowrap}#story .jobseg button{flex:1 1 auto;padding:7px 2px;font-size:clamp(10.5px,3.4vw,13.5px);white-space:nowrap}}
 table.jobs td{vertical-align:top;text-align:left}table.jobs th{text-align:left}
 table.jobs td:nth-child(2),table.jobs td:nth-child(3):not(.how){white-space:nowrap}
 table.jobs td.how{color:var(--ink2);font-size:13.5px;line-height:1.45;min-width:220px}
@@ -1477,7 +1478,7 @@ const g=k=>{const v=FM.get(k);return v&&typeof v==='object'?NaN:v};
 const DB='Dashboard!';
 const cr=(x,u='crore')=>typeof x==='number'&&isFinite(x)?`₹${N(x,Math.abs(x)<100?1:0)}<small>${u}<\/small>`:'–';
 const crT=x=>typeof x==='number'&&isFinite(x)?`₹${N(x,Math.abs(x)<100?1:0)} crore`:'–';
-const S={tab:'fin',capWant:500,model:2,ver:0,raf:0,base:null,lastEdit:0,touched:new Set(),labels:{},imp:null,cmpTab:'land',cmpSort:null,cmpDir:-1,cmp:null,cmpVer:-1,sens:null,sensVer:-1,page:null,flash:{}};
+const S={tab:'fin',jobs:'run',capWant:500,model:2,ver:0,raf:0,base:null,lastEdit:0,touched:new Set(),labels:{},imp:null,cmpTab:'land',cmpSort:null,cmpDir:-1,cmp:null,cmpVer:-1,sens:null,sensVer:-1,page:null,flash:{}};
 const MODEL={1:'NCL uses part, sells the rest',2:'NCL uses all the power'},MODEL_L={1:'part used by NCL, the rest sold',2:'all the power used by NCL'};
 const mc=()=>S.model===1?'C':'D';
 const story=document.getElementById('story');
@@ -1750,7 +1751,9 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. The same jobs set the wage costs in the financial results: about <b>${crT(J.pay)}<\/b> in the first year.`);
   const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`,jp=(a,b,p,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td>${crT(p)}<\/td><td class="how">${d}<\/td><\/tr>`;
   const JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
-  set('o-jobs',`<div class="card"><h3>Jobs each year, and what they are paid <small>full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs};background:${JC[i]}"><\/i>`).join('')}<i style="flex:${J.wash};background:${WC}"><\/i><\/div>
+  const jv=(v,l)=>`<button type="button" data-jv="${v}" aria-pressed="${S.jobs===v}">${l}<\/button>`,BC=['#C9CFCB','#8C9590','#4E5953'];
+  set('o-jobs',`<div class="card"><div class="seg jobseg" role="group" aria-label="Which jobs to show">${jv('run','Operations and farming')}${jv('build','Planning and construction')}<\/div>
+   <div${S.jobs==='run'?'':' hidden'}><h3>Jobs each year, and what they are paid <small>every year for ${N(J.yrs)} years; full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs};background:${JC[i]}"><\/i>`).join('')}<i style="flex:${J.wash};background:${WC}"><\/i><\/div>
     <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm+J.sup)}<\/b><\/span>${J.skills.map((k,i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${k.n.toLowerCase()} <b>${N(k.jobs)}<\/b><\/span>`).join('')}<span><i class="sw" style="background:${WC}"><\/i>Panel washing <b>${N(J.wash)}<\/b><\/span><\/div>
     <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Jobs<\/th><th>Pay a year<\/th><th>How it is worked out<\/th><\/tr>
     ${jp('Farming',N(J.farm),J.farmPay,`${dh} days a hectare × ${N(J.ha)} hectares under crops ÷ ${N(J.days)} working days. ${W('B89')} a day.`)}
@@ -1759,8 +1762,11 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
     <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled, panel-washing and farm workers.<\/td><\/tr><\/table><\/div>
     <div class="eq"><b>Farm jobs per year<\/b> = days per hectare × hectares under crops ÷ working days in a year<br>= ${dh} × ${N(J.ha)} ÷ ${N(J.days)} = <b>${N(J.farm)} jobs<\/b><\/div>
     <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. Solar figures: Almeida et al. (2026).<\/p><\/div>
-   <div class="card"><h3>Work to build it <small>job-years, one time only<\/small><\/h3><div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>To build it<\/td><td>${N(J.once)}<\/td><td class="how">Its pay is already inside the investment.<\/td><\/tr>
-    <tr><td>Added up over ${N(J.yrs)} years<\/td><td><b>${N(J.total)}<\/b><\/td><td class="how">${N(J.once)} to build it + ${N(J.year)} each year × ${N(J.yrs)} years.<\/td><\/tr><\/table><\/div><\/div>`);
+   <div${S.jobs==='build'?'':' hidden'}><h3>Job-years to plan and build it <small>first 2 to 3 years only<\/small><\/h3><div class="stack" role="img" aria-label="Job-years by kind of work">${J.build.map(([n,r,v],i)=>`<i style="flex:${v};background:${BC[i]}"><\/i>`).join('')}<\/div>
+    <div class="keys">${J.build.map(([n,r,v],i)=>`<span><i class="sw" style="background:${BC[i]}"><\/i>${n} <b>${N(v)}<\/b><\/span>`).join('')}<\/div>
+    <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>To plan and build it<\/td><td>${N(J.once)}<\/td><td class="how">Its pay is already inside the investment.<\/td><\/tr><\/table><\/div>
+    <p class="note">One job-year is one person working full-time for a year. Figures: Almeida et al. (2026).<\/p><\/div>
+   <p class="note">Added up over ${N(J.yrs)} years: ${N(J.once)} job-years to plan and build it + ${N(J.year)} jobs each year × ${N(J.yrs)} years = <b>${N(J.total)} job-years<\/b>.<\/p><\/div>`);
   /* ----- crops ----- */
   qa('#crop-t [data-o]').forEach(td=>{const k=td.dataset.o,v=g(k);td.textContent=/F\d+$/.test(k)?N(v,1)+' ha':'₹'+N(v,1)+' lakh'});
   qa('#crop-t .croprow').forEach(tr=>tr.classList.toggle('offc',FM.raw(DB+'C'+tr.dataset.r)!=='Yes'));
@@ -1931,6 +1937,7 @@ function events(){
     if(b.dataset.m){S.model=+b.dataset.m;S.base=null;touch();return}
     if(b.dataset.v!=null&&b.parentElement.dataset.k){const k=b.parentElement.dataset.k,o=FM.raw(k);setK(k,typeof o==='number'?+b.dataset.v:b.dataset.v);return}
     if(b.dataset.tab){const t=b.dataset.tab;S.toBar=true;if(location.hash===H(selected,t)){S.tab=t;route()}else location.hash=H(selected,t);return}
+    if(b.dataset.jv){S.jobs=b.dataset.jv;renderMine();q(`[data-jv="${S.jobs}"]`).focus({preventScroll:true});return}
     if(b.id==='reset-all'){resetAll();return}
     if(b.id==='w-eq'){beginEdit();S.imp=wBlankAll();applyWeights();touch();sync(b.closest('.adj'));return}
     if(b.dataset.t&&b.closest('#m-tabs')){qa('#m-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['study','score','asm'].forEach(n=>q('#m-'+n).hidden=n!==b.dataset.t);return}
