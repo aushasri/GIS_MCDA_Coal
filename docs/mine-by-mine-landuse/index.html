@@ -438,6 +438,8 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 @media (max-width:860px){.mapw .adj{height:340px}.mapw .mhead-r:has(.has-plates),.mapw:has(.has-plates) #map-mine{height:calc(400px + var(--key,0px))!important}.home{margin-bottom:0}#map-home{height:calc(400px + var(--key,0px))!important}.home-r #map-home{bottom:auto!important}}
 /* suitable-land line under the legend */
 .legend:has(.lg-suit){flex-direction:column;align-items:flex-end;gap:2px}.legend .lg-row{gap:4px 14px}
+/* phones: the two electricity options stay on one row */
+@media (max-width:860px){#story #bar-model{display:flex;flex-wrap:nowrap;width:100%;max-width:520px}#story #bar-model button{flex:1 1 auto;white-space:nowrap;padding:8px 8px;font-size:clamp(11.5px,3.45vw,15px)}}
 </style>
 </head>
 <body>
@@ -1592,7 +1594,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <div id="bar" class="bar bar-k" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><\/div>
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><select id="mine-title" class="title-sel" aria-label="Mine">${mineOpts()}<\/select>
-   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part is sold to the grid<\/button><\/span><\/div>
+   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part sold to the grid<\/button><\/span><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
  <\/section>
  <div id="bar-sent"><\/div>
