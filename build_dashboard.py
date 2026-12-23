@@ -39,7 +39,8 @@ FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mi
 # The source of the NCL 2024 land-use plates
 CIL_REPORT = ('Central Mine Planning &amp; Design Institute. (2025). <em>Land restoration / reclamation monitoring of 75 opencast '
               'coal mines projects of CIL producing more than 5 mcm (coal+OB) annually based on satellite data for the year 2024</em> '
-              '(Job No. 564924124). Coal India Limited.')
+              '(Job No. 564924124). Coal India Limited. <a href="https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf" '
+              'target="_blank" rel="noopener">https://d3u7ubx0okog7j.cloudfront.net/documents/CIL_Land_Reclamation_MT5_2024-25.pdf</a>')
 # Method text that differs in the version with NCL 2024 land use in place of LULC (LULC stays the snap raster only)
 LAND_USE_TEXT = [
     ("land use / land cover, average wind speed", "land use, average wind speed"),
