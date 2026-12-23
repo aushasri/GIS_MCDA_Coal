@@ -67,7 +67,7 @@ The text for each tab is in a `<section id="view-…">` block: `view-introductio
 (Results) and `view-limitations` (Discussion). The model logic is in these functions:
 
 - `reclass()`: turns raw values into scores 1–3. The default thresholds are in `DEF_LIM`.
-- `calculate()`: weighted mean, unsuitable/unclassified rules, and class breaks at 2 and 2.5.
+- `calculate()`: weighted mean, unsuitable/unclassified rules, and class breaks: above 2 is medium, 2.5 and up is high; 2 or below is unsuitable.
 - `summ()`: area per class (cells × 0.09 ha).
 
 ## Repository layout
