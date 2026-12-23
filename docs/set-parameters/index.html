@@ -697,7 +697,7 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
   if(ex||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
-  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
+  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5-1e-9?2:v>=2-1e-9?1:0}}
  kindBase.set(kind);applyParcels(false);
  syncWeights();
  updateAll();}
