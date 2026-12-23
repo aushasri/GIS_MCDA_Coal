@@ -40,8 +40,12 @@ PLATES = {mine: f"land_use_plates_2024/{f}_2024_UTM44N.tif" for mine, f in {
     "Khadia": "Khadia", "Dudhichua": "Dudhichua", "Jayant": "Jayant", "Nigahi Existing": "Nigahi",
     "Amlohri": "Amlohri", "Block-B 4.5Mty": "Block-B"}.items()}
 
-# 30 m land-use raster read from the plates by scripts/land_use_2024.py. An extra criterion next to
-# "lulc", in the mine-by-mine-landuse version only.
+# Mine boundaries traced from the plates by scripts/ncl_boundaries.py, in the same order as MINES_SHP. Used in the
+# mine-by-mine-landuse version only; names and mine water still come from MINES_SHP.
+NCL_BOUNDARY_SHP = "NCL_Boundaries_2024_UTM44N.shp"
+
+# 30 m land-use raster read from the plates by scripts/land_use_2024.py. Takes the place of "lulc" in the
+# mine-by-mine-landuse version.
 LAND_USE_2024 = "LandUse_2024_UTM44N.tif"
 
 # Snap raster: its 30 m cells form the analysis grid (the same snap raster used in ArcGIS Pro)

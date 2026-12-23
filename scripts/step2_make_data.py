@@ -6,16 +6,19 @@ Reclassification tab. Category labels come from the rasters' attribute tables (.
 and the supplied land-cover legend.
 """
 import json
+import os
 from collections import Counter
 import numpy as np
 from gisio import read_shp, read_dbf, path, pack, BUILD_DIR, ROOT
-from input_files import MINES_SHP, MINE_WATER_FIELD, UTM_ZONE
+from input_files import MINES_SHP, NCL_BOUNDARY_SHP, MINE_WATER_FIELD, UTM_ZONE
 from proj import utm_inv, utm_fwd, merc, merc_inv
 from labels import label_points
 from labels_land_use import CLASSES as LAND_USE, NO_PLATE
 
-N = np.load(f"{BUILD_DIR}/grid.npz")
-M = json.load(open(f"{BUILD_DIR}/grid_meta.json", encoding="utf-8"))
+LAND = os.environ.get("NCL_LAND_USE") == "1"      # the land-use version, see step 1
+IN = "grid_landuse" if LAND else "grid"
+N = np.load(f"{BUILD_DIR}/{IN}.npz")
+M = json.load(open(f"{BUILD_DIR}/{IN}_meta.json", encoding="utf-8"))
 R, C = N["R"], N["C"]
 X0, Y0 = M["grid"]["x0"], M["grid"]["y0"]          # analysis grid origin (UTM, from the LULC snap raster)
 GW, GH = M["grid"]["w"], M["grid"]["h"]            # analysis grid size
@@ -76,7 +79,7 @@ for c in crit:
         c["categories"] = [dict(code=k, name=mp[k][0], score=mp[k][1], cells=cnt[k]) for k in sorted(cnt)]
 
 # ---- Web Mercator display grid (30 m pixels) for the map and basemap tiles ----
-shapes = read_shp(path(MINES_SHP))
+shapes = read_shp(path(NCL_BOUNDARY_SHP if LAND else MINES_SHP))
 P, pad = 30.0, 60
 mrings, allx, ally = [], [], []
 for s in shapes:
@@ -121,17 +124,17 @@ D = dict(title="NCL mine-boundary Agri-PV suitability", inputArchive="data/",
          raw=raw, active=pack(N["active"].astype(np.uint8)), criteria=crit, mines=mines,
          disp=dict(w=w, h=h, x0=float(x0), y1=float(y1), p=P, ids=pack(ids)),
          center=[float(lonc), float(latc)])
-out = f"{ROOT}/dashboard/data.json"
+if LAND:   # NCL 2024 land use takes the place of LULC
+    v = N["raw_landuse2024"].astype(np.float32)
+    cnt = Counter(v.astype(int).tolist())
+    at = [x["key"] for x in crit].index("lulc")
+    raw[at] = pack(v)
+    crit[at] = dict(key="landuse2024", label="NCL 2024 land use", unit="", type="category",
+                    excl=True, blank=NO_PLATE,             # excl: 4 = unsuitable; blank: left out
+                    file=M["info"]["landuse2024"]["file"], info=M["info"]["landuse2024"], defaultWeight=10,
+                    missingCells=0, min=float(v.min()), max=float(v.max()),
+                    categories=[dict(code=k, name=LAND_USE[k][0], score=LAND_USE[k][1], cells=cnt[k])
+                                for k in sorted(cnt) if k != NO_PLATE])
+out = f"{BUILD_DIR}/data_landuse.json" if LAND else f"{ROOT}/dashboard/data.json"
 open(out, "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))
 print("wrote", out)
-
-# ---- the land-use version: the same data with NCL 2024 land use in place of LULC ----
-v = N["raw_landuse2024"].astype(np.float32)
-cnt = Counter(v.astype(int).tolist())
-c = dict(key="landuse2024", label="NCL 2024 land use", unit="", type="category", excl=True, blank=NO_PLATE,   # excl: 4 = unsuitable; blank: left out
-         file=M["info"]["landuse2024"]["file"], info=M["info"]["landuse2024"], defaultWeight=10, missingCells=0,
-         min=float(v.min()), max=float(v.max()),
-         categories=[dict(code=k, name=LAND_USE[k][0], score=LAND_USE[k][1], cells=cnt[k]) for k in sorted(cnt) if k != NO_PLATE])
-at = [x["key"] for x in crit].index("lulc")
-D["criteria"], D["raw"] = crit[:at] + [c] + crit[at + 1:], raw[:at] + [pack(v)] + raw[at + 1:]
-open(f"{BUILD_DIR}/data_landuse.json", "w", encoding="utf-8").write(json.dumps(D, separators=(",", ":"), ensure_ascii=False))

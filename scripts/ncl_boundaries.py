@@ -1,0 +1,116 @@
+"""Trace each mine's boundary from its NCL 2024 land-use plate (run by hand when the plates change).
+
+    python scripts/ncl_boundaries.py       (needs scipy, opencv-python and pyshp as well as requirements.txt)
+
+The plates are pictures, so the boundary is the edge of the coloured land-use area (NCL's red project line):
+1. rough extent: every pixel goes to the nearer of solid land-use colour and white paper;
+2. exact edge: the edge of the white paper, once thin lines and labels drawn on it are removed, close to that extent.
+White areas of 5 ha or more inside a mine, which NCL did not classify, stay out of it.
+Names come from the mine boundary shapefile. Nigahi Expansion has no plate: it keeps its outline from that
+shapefile, less the land that falls inside a traced mine.
+Output: data/NCL_Boundaries_2024_UTM44N.shp, and each area next to the total printed on the plate.
+Run scripts/land_use_2024.py afterwards.
+"""
+import shutil
+import cv2
+import numpy as np
+import shapefile
+from scipy import ndimage as nd
+from gisio import read_shp, read_dbf, read_tif, ring_area, path
+from input_files import MINES_SHP, NCL_BOUNDARY_SHP, PLATES
+from labels_land_use import KEY
+
+RGB = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for _, h, _ in KEY.values()])
+PRINTED = {"Jhingurda": 1200, "Kakri": 828, "Bina": 1798, "Krishnashila": 852, "Khadia": 1640, "Dudhichua": 2391,
+           "Jayant": 3177, "Nigahi Existing": 3018, "Amlohri": 2175, "Block-B 4.5Mty": 1339}   # hectares
+
+
+def disc(k):
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+
+
+def main_part(m, px):
+    """The largest patch, with any other patch over 2 ha within 60 m of it."""
+    lab, n = nd.label(m)
+    ha = nd.sum(m, lab, range(1, n + 1)) * px * px / 1e4
+    big = lab == np.argmax(ha) + 1
+    near = nd.binary_dilation(big, iterations=int(60 / px))
+    for t in range(1, n + 1):
+        if ha[t - 1] > 2 and near[lab == t].any():
+            big |= lab == t
+    return big
+
+
+def trace(a, px):
+    a = a[..., :3].astype(int)
+    sure = np.zeros(a.shape[:2], bool)
+    for p in RGB:
+        k = ((a - p) ** 2).sum(-1) < 14 ** 2
+        sure |= k & (cv2.blur(k.astype(np.float32), (5, 5)) > .45)
+    paper = a.min(-1) > 240
+    paper &= cv2.blur(paper.astype(np.float32), (7, 7)) > .4
+    m = nd.distance_transform_edt(~sure) < nd.distance_transform_edt(~paper)
+    rough = nd.binary_fill_holes(main_part(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, disc(5)), px))
+    white = np.pad((a.min(-1) > 246).astype(np.uint8), 20, constant_values=1)
+    m = cv2.morphologyEx(white, cv2.MORPH_CLOSE, disc(9))[20:-20, 20:-20] == 0
+    m = nd.binary_erosion(m & (nd.distance_transform_edt(~rough) <= 6), iterations=2)
+    m = main_part(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, disc(11)), px)
+    holes, n = nd.label(nd.binary_fill_holes(m) & ~m)
+    for t in range(1, n + 1):
+        if (holes == t).sum() * px * px / 1e4 < 5:
+            m |= holes == t
+    return m
+
+
+def rings(m, g):
+    """Outlines of a mask as closed rings in metres: outer rings clockwise, holes counter-clockwise."""
+    big = np.kron(np.pad(m, 1).astype(np.uint8), np.ones((4, 4), np.uint8))
+    cs, tree = cv2.findContours(big, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    out = []
+    for c, h in zip(cs, tree[0]):
+        c = cv2.approxPolyDP(c, 4, True)[:, 0].astype(float)
+        if len(c) < 3:
+            continue
+        r = np.c_[g[0] + ((c[:, 0] + .5) / 4 - 1) * g[1], g[2] + ((c[:, 1] + .5) / 4 - 1) * g[3]]
+        r = np.vstack([r, r[:1]])
+        if (ring_area(r) > 0) != (h[3] >= 0):
+            r = r[::-1]
+        out.append(r)
+    return out
+
+
+def fill(rs, g, shape):
+    m = np.zeros(shape, np.uint8)
+    cv2.fillPoly(m, [np.round(np.c_[(r[:, 0] - g[0]) / g[1], (r[:, 1] - g[2]) / g[3]]).astype(np.int32) for r in rs], 1)
+    return m > 0
+
+
+if __name__ == "__main__":
+    names = [r["Name"] for r in read_dbf(path(MINES_SHP[:-4] + ".dbf"))[1]]
+    old = dict(zip(names, read_shp(path(MINES_SHP))))
+    new = {}
+    for n, fn in PLATES.items():
+        a, g, _ = read_tif(fn)
+        new[n] = rings(trace(a, g[1]), g)
+        ha = -sum(ring_area(r) for r in new[n]) / 1e4
+        print(f"  {n:17s} traced {ha:7.1f} ha, printed {PRINTED[n]} ha ({100 * (ha / PRINTED[n] - 1):+.1f}%)")
+    for n in names:
+        if n in new:
+            continue
+        p = np.vstack(old[n])
+        g = (p[:, 0].min() - 50, 5.0, p[:, 1].max() + 50, -5.0)
+        shape = (int(np.ptp(p[:, 1]) / 5) + 20, int(np.ptp(p[:, 0]) / 5) + 20)
+        m = fill(old[n], g, shape)
+        for rs in list(new.values()):
+            m &= ~fill(rs, g, shape)
+        new[n] = rings(main_part(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, disc(9)), 5), g)
+        print(f"  {n:17s} no plate, {-sum(ring_area(r) for r in new[n]) / 1e4:7.1f} ha left of the old outline")
+    dst = path(NCL_BOUNDARY_SHP)
+    with shapefile.Writer(dst[:-4], shapeType=shapefile.POLYGON) as w:
+        w.field("Name", "C", 60)
+        w.field("Source", "C", 60)
+        for n in names:                       # same order as the mine boundary shapefile
+            w.poly([r.tolist() for r in new[n]])
+            w.record(n, "NCL 2024 land-use plate" if n in PLATES else MINES_SHP)
+    shutil.copy(path(MINES_SHP[:-4] + ".prj"), dst[:-4] + ".prj")
+    print("wrote", dst)
