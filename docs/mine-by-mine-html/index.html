@@ -1746,7 +1746,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   const cr0=q('#cash-rel');if(cr0)delete cr0.dataset.h;hookCash();
   /* ----- jobs created ----- */
   const J=jobs(),L=k=>g('Labour!'+k);
-  set('h-jobs',`${N(J.once)} job-years before and during construction. ${N(J.year)} annual jobs created for regular operations, maintenance and farming.`);
+  set('h-jobs',`${N(J.once)} job-years for planning and construction phases. ${N(J.year)} annual jobs created for regular operations, maintenance and farming.`);
   set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. The same jobs set the wage costs in the financial results: about <b>${crT(J.pay)}<\/b> in the first year.`);
   const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`,jp=(a,b,p,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td>${crT(p)}<\/td><td class="how">${d}<\/td><\/tr>`;
   const JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
