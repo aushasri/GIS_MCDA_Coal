@@ -34,7 +34,7 @@ OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
 OUT_MINE_MAP = os.path.join(ROOT, "docs", "mine-by-mine-weights", "index.html")
 OUT_MINE_LAND = os.path.join(ROOT, "docs", "mine-by-mine-landuse", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
-FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model4.xlsx")  # mine-by-mine version
+FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model5.xlsx")  # mine-by-mine version
 
 
 # The source of the mine boundaries traced from the NCL 2024 land-use plates
@@ -191,7 +191,7 @@ def main():
 
     # Fifth to eighth versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
     # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
-    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model4.xlsx, the other from the model
+    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model5.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
     # the fourth scores NCL 2025 land use, inside the 2025 boundaries, in place of LULC and adds the land-use plates as a second map.
