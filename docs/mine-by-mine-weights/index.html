@@ -186,6 +186,8 @@ svg.chart .lab{fill:var(--ink);font-weight:600}
 .f .seg button{padding:4px 10px;font-size:13px}
 .f{position:relative}.f.changed:before{content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--sun)}
 .f.off{display:none}
+/* weights that do not add up to 100%: stays in view while the list scrolls */
+.adj .w-warn,.w-warn{position:sticky;bottom:0;z-index:2;margin:8px 0 0;box-shadow:0 0 0 4px var(--card);padding:8px 11px;border:1px solid #D9A9A0;border-radius:10px;background:#FBEDEA;color:#7A2718;font-size:14px;line-height:1.4}.w-warn b{display:block;color:inherit}.w-warn[hidden]{display:none}
 .f[data-w]{padding:5px 0 3px}.f[data-w] input[type=number]{width:64px;padding:3px 6px}.f[data-w] input[type=range]{margin:0;height:16px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14.5px;padding:8px 0;border-bottom:1px solid var(--line2);cursor:pointer}
 .chk input{accent-color:var(--green);width:16px;height:16px}
@@ -829,7 +831,7 @@ function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
   if(ex||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
-  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5?2:v>=2?1:0}}
+  if(bad){kind[i]=3;score[i]=NaN}else{const v=t/sum;score[i]=v;kind[i]=v>=2.5-1e-9?2:v>=2-1e-9?1:0}}
  kindBase.set(kind);applyParcels(false);
  syncWeights();
  updateAll();}
@@ -1529,8 +1531,19 @@ function setL(id,v){beginEdit();const e=$(id);if(e.type==='checkbox'){e.checked=
 const lval=id=>{const e=$(id);return e.type==='checkbox'?e.checked:id==='min-width'?(+e.value>1?+e.value*30:0):+e.value};
 const L_DEF={'density':0.42,'job-years':5.5,'min-parcel':5,'min-width':3,'use-area':true,'use-width':false,'use-active':true};
 const L_NAME={'density':'Solar capacity per hectare','job-years':'Job-years per MW','min-parcel':'Smallest parcel','min-width':'Narrowest parcel','use-area':'Minimum parcel size','use-width':'Minimum parcel width','use-active':'Active mining excluded'};
-function shares(){const s=S.imp.reduce((a,b)=>a+b,0);return S.imp.map(x=>s?x*100/s:100/S.imp.length)}
-function applyWeights(){clearTimeout(S.wt);S.wt=setTimeout(()=>{weights=shares();wDraft=weights.slice();calculate()},70)}
+/* the criteria weights as shares in %; S.imp holds them scaled so that equal weights are 5 each */
+function shares(){return S.imp.map(x=>x*20/S.imp.length)}
+const shareTotal=()=>shares().reduce((a,b)=>a+b,0),sharesOk=()=>Math.abs(shareTotal()-100)<.05;
+/* set one criterion's share to any value from 0 to 100%. The criteria below it share out what is left, in the proportions they had;
+   the ones above never change. When that cannot give 100%, a warning shows and the results keep the last weights that did.
+   While the total is above 100%, lowering a criterion only lowers the total, until it is back to 100%. */
+function setShare(j,p,sh=shares()){const n=sh.length,low=sh.slice(j+1).reduce((a,b)=>a+b,0);p=Math.max(0,Math.min(100,p));
+  const rest=100-sh.slice(0,j).reduce((a,b)=>a+b,0);
+  if(Math.abs(p-sh[j])<=.005)p=sh[j];else if(Math.abs(p-rest)<=.0051)p=Math.max(0,rest); // the boxes show two decimals: a retyped value means the exact one
+  const left=Math.max(0,rest-p);
+  const was=sh.reduce((a,b)=>a+b,0),keep=was>100.05&&was-sh[j]+p>=99.95;
+  S.imp=sh.map((x,i)=>i===j?p:i<j||keep?x:low>1e-9?x*left/low:left/(n-1-j)).map(x=>x*n/20);applyWeights();return p}
+function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{weights=shares();wDraft=weights.slice();calculate()},70)}
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
   if(S.imp.some(x=>Math.abs(x-5)>1e-6))out.push('Criteria weights');if(S.rules)out.push('Scoring rules');return out}
@@ -1547,8 +1560,8 @@ const mineOpts=()=>`<option value="-1">All 11 mines<\/option>`+D.mines.map((m,i)
 /* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
 const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version with the weights beside the map
 function landInputs(){
-  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="0.1" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="10" step="0.25" data-wr="${j}" aria-label="${E(c.label)}, importance"><\/div>`).join('');
-  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Drag a criterion to make it matter more or less, or type its share. Shares always add up to 100%.<\/p>${W}
+  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="any" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="0.1" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`).join('');
+  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Work down the list: drag a criterion or type its share. The criteria below it change to keep the total at 100%.<\/p>${W}<p class="w-warn" role="alert" hidden><\/p>
     <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
     ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}${lchk('use-width','Leave out parcels narrower than a minimum')}${lfld('min-width','Narrowest parcel kept',{unit:'m',nstep:30,min:0,max:600,step:30})}
     <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
@@ -1655,8 +1668,9 @@ function sync(root){root=root||story;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',changed(k))});
   qa('[data-lg]',root).forEach(el=>{const id=el.dataset.lg,v=lval(id);if(el.type==='checkbox')el.checked=v;else if(el!==document.activeElement)el.value=v;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
-  const sh=shares();qa('[data-wn]',root).forEach(el=>{if(el!==document.activeElement)el.value=+sh[+el.dataset.wn].toFixed(1)});
-  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement){const v=S.imp[+el.dataset.wr];if(v>+el.max)el.max=Math.ceil(v);el.value=v}});
+  const sh=shares();qa('[data-wn]',root).forEach(el=>{if(el!==document.activeElement)el.value=+sh[+el.dataset.wn].toFixed(2)});
+  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=sh[+el.dataset.wr]});
+  {const t=shareTotal(),ok=sharesOk();qa('.w-warn',root).forEach(el=>{el.hidden=ok;const m=ok?'':`<b>Criteria ${t>100?'above':'below'} 100%<\/b> The total is ${+t.toFixed(2)}%. The results will update when it is 100%.`;if(el.innerHTML!==m)el.innerHTML=m})}
   const full=FM.raw(DB+'C13')==='Full mine';qa('[data-when]',root).forEach(el=>el.classList.toggle('off',(el.dataset.when==='full')!==full));
   qa('[data-model] button,#bar-model button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===S.model)))}
 
@@ -1859,16 +1873,15 @@ function events(){
   story.addEventListener('input',e=>{const el=e.target;if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k&&el.tagName==='INPUT'&&el.type!=='checkbox'){if(el.type==='text'){setK(el.dataset.k,el.value);return}let v=parseFloat(el.value);if(!isFinite(v))return;if(el.dataset.pct)v/=100;setK(el.dataset.k,v)}
     else if(el.dataset.lg&&el.type!=='checkbox'){const v=parseFloat(el.value);if(isFinite(v))setL(el.dataset.lg,v)}
-    else if(el.dataset.wr){beginEdit();S.imp[+el.dataset.wr]=+el.value;applyWeights();sync(el.closest('.adj'))}
+    else if(el.dataset.wr){beginEdit();S.wDrag=S.wDrag||shares();setShare(+el.dataset.wr,+el.value,S.wDrag);sync(el.closest('.adj'))} // one drag always starts from the same shares, so dragging back undoes it
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
-  story.addEventListener('change',e=>{const el=e.target;if(el.closest('#m-score,#m-study'))return;
+  story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr){S.wDrag=null;return}if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k===DB+'C14'&&el.type==='number'){const v=FM.raw(DB+'C14');S.capWant=v;el.value=v;return}
     if(el.dataset.k&&el.type==='checkbox')setK(el.dataset.k,el.checked?'Yes':'No');
     else if(el.dataset.k&&el.tagName==='SELECT'){const o=FM.raw(el.dataset.k);setK(el.dataset.k,typeof o==='number'&&/^-?\d+(\.\d+)?$/.test(el.value)?+el.value:el.value)}
     else if(el.dataset.lg&&el.type==='checkbox')setL(el.dataset.lg,el.checked);
-    else if(el.dataset.wn){let p=parseFloat(el.value);if(!isFinite(p))return;p=Math.min(100,Math.max(0,p));beginEdit();const j=+el.dataset.wn,sh=shares(),rest=100-sh[j],f=rest>0?(100-p)/rest:0;
-      const ns=sh.map((x,i)=>i===j?p:rest>0?x*f:(100-p)/(sh.length-1));S.imp=ns.map(x=>x*sh.length/100*5);applyWeights();sync(el.closest('.adj'))}
+    else if(el.dataset.wn){const p=parseFloat(el.value),j=+el.dataset.wn;if(isFinite(p)){beginEdit();el.value=+setShare(j,p).toFixed(2)}else el.value=+shares()[j].toFixed(2);sync(el.closest('.adj'))}
     else if(el.id==='bar-mine'||el.id==='mine-title'){el.blur();if(S.page==='mine')location.hash=H(+el.value);else{S.base=null;selectMine(+el.value)}}});
   story.addEventListener('click',e=>{const b=e.target.closest('button,a,th');if(!b||b.closest('#m-score,#m-study'))return;
     if(b.dataset.m){S.model=+b.dataset.m;S.base=null;touch();return}
