@@ -93,6 +93,7 @@ body>*:not(#story){display:none!important}
 .who select{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:7px 10px;font:500 19px/1.2 var(--serif);cursor:pointer;max-width:250px}
 .seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:500;cursor:pointer;color:var(--ink2);line-height:1.3}
+.soldp{font-weight:inherit}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(22,36,29,.18);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;min-width:0}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px 12px;box-shadow:0 8px 22px -18px rgba(22,36,29,.5);min-width:0;transition:background .5s,border-color .5s}
@@ -1622,7 +1623,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <div id="bar" class="bar bar-k" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><\/div>
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><select id="mine-title" class="title-sel" aria-label="Mine">${mineOpts()}<\/select>
-   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part sold to the grid<\/button><\/span><\/div>
+   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1"><b class="soldp"><\/b> power sold to grid<\/button><\/span><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
  <\/section>
  <div id="bar-sent"><\/div>
@@ -1634,7 +1635,7 @@ function buildMine(){
   const tab=(id,ans,adj)=>`<section class="tabp" id="t-${id}" hidden><div class="ch-h"><h2 id="h-${id}"><\/h2><p id="p-${id}"><\/p><\/div>${body(ans,adj)}<\/section>`;
   const acc=(id,ans,adj)=>`<details class="acc" id="acc-${id}"><summary><span class="acc-t" id="h-${id}"><\/span><span class="acc-s" id="p-${id}"><\/span>${chev}<\/summary><div class="acc-b">${body(ans,adj)}<\/div><\/details>`;
   const o=id=>`<div id="o-${id}" class="og"><\/div>`;
-  const model=`<div class="f"><span class="f-l">Who uses the electricity<\/span><span class="f-c"><span class="seg" data-model role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all<\/button><button type="button" data-m="1">Part sold<\/button><\/span><\/span><\/div>`;
+  const model=`<div class="f"><span class="f-l">Who uses the electricity<\/span><span class="f-c"><span class="seg" data-model role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all<\/button><button type="button" data-m="1"><b class="soldp"><\/b> sold<\/button><\/span><\/span><\/div>`;
   q('#pg-mine').innerHTML=
   tab('fin',o('fin'),
    `<h3>Funding<\/h3>${model}${fld(DB+'C22',{label:'Share paid for with a bank loan',min:0,max:80,step:5,hint:'0% means Coal India pays for everything from its own funds.'})}${fld(DB+'C24',{label:'Loan interest rate',min:6,max:12,step:0.1})}${fld(DB+'C25',{label:'Loan tenure',unit:'years',min:5,max:25,step:1})}
@@ -1710,6 +1711,7 @@ function sync(root){root=root||story;
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
     qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}`;if(el.innerHTML!==m)el.innerHTML=m})}
   const full=FM.raw(DB+'C13')==='Full mine';qa('[data-when]',root).forEach(el=>el.classList.toggle('off',(el.dataset.when==='full')!==full));
+  {const p=+(100*(1-FM.raw(DB+'C28'))).toFixed(1)+'%';qa('.soldp').forEach(e=>{if(e.textContent!==p)e.textContent=p})}
   qa('[data-model] button,#bar-model button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===S.model)))}
 
 /* ---------- charts ---------- */
