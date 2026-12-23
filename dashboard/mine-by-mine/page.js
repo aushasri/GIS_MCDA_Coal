@@ -40,12 +40,6 @@ function lfld(id,label,o={}){const al=` aria-label="${E(label)}"`;
   return`<div class="f" data-f="l:${id}"><span class="f-l">${E(label)}${o.hint?`<small>${E(o.hint)}<\/small>`:''}<\/span><span class="f-c"><input type="number" step="${o.nstep||'any'}" data-lg="${id}"${al}>${o.unit?`<span>${E(o.unit)}<\/span>`:''}<\/span>${o.min!=null?`<input type="range" data-lg="${id}" min="${o.min}" max="${o.max}" step="${o.step}"${al}>`:''}<\/div>`}
 const lchk=(id,label)=>`<label class="chk"><input type="checkbox" data-lg="${id}"> ${E(label)}<\/label>`;
 function inputRows(a,b){let h='';for(let r=a;r<=b;r++){const k='Inputs!B'+r,raw=FM.raw(k);if(raw==null||FM.isFormula(k)||FM_LINKED[k])continue;if(typeof raw!=='number'&&!FM_DV[k])continue;h+=fld(k,{hint:S.hints?clean(FM.raw('Inputs!D'+r)):''})}return h}
-/* the model inside the v7 HTML staffs each mine with a fixed crew; the Excel workbook staffs by MW and hectares */
-const PER_MINE=FM_VALS['Labour!A41']!=null;
-/* staffing inputs, as laid out on the workbook's Labour sheet (rows 31-36) and Crops sheet (column E) */
-const staffRows=()=>fld('Labour!B31',{label:'One site engineer for every',unit:'MW'})+fld('Labour!B32',{label:'One technician or electrician for every',unit:'MW'})+fld('Labour!B33',{label:'One security post for every',unit:'MW'})+fld('Labour!B34',{label:'Guards for each security post',unit:'guards',hint:'To cover the shifts.'})+fld('Labour!B35',{label:'One farm supervisor for every',unit:'ha under crops'});
-const minRows=()=>fld('Labour!C31',{label:'Site engineers, at least',unit:''})+fld('Labour!C32',{label:'Technicians and electricians, at least',unit:''})+fld('Labour!C33',{label:'Security guards, at least',unit:''})+fld('Labour!C35',{label:'Farm supervisors, at least',unit:''});
-const fieldRows=()=>[28,29,30,31,32,33,34,35].map(r=>fld('Crops!E'+r,{label:String(FM.raw(DB+'B'+(r+25)))+', field labour',unit:'days/ha'})).join('');
 /* tariff region without the note on where its values came from */
 const reg=x=>String(x??'').replace(/\s*\(SECL model\)/,'');
 const more=(t,h)=>`<details class="more"><summary><i class="chev sm"><\/i>${E(t)}<\/summary>${h}<\/details>`;
@@ -55,12 +49,18 @@ const brow=(l,v,max,txt,col)=>`<div class="brow"><span>${E(l)}<\/span><i style="
 /* ---------- jobs created ----------
    Solar work by MW: Almeida et al. (2026), Fig. 4, ground-mounted solar. The first three are one-time work; running the
    plant comes back every year (skills: Fig. 7). Farming by hectare: Reddy et al. (2014), Table 5, Madhya Pradesh.
-   The starting values are the Jobs!B cells set in build_dashboard.py. */
-const JOB_W=[[1,'Business development'],[2,'Design and pre-construction'],[3,'Construction and commissioning']],JOB_SK=[['Highly skilled',.16],['Semi-skilled',.32],['Low-skilled',.52]],FARM_K='Jobs!B6',FARM_R=[30,100];
-function jobs(){const v=i=>+FM.raw('Jobs!B'+i)||0,mw=g(DB+'C18'),ha=g('Crops!H23'),days=Math.max(v(5),1),dha=v(6);
-  const build=JOB_W.map(([i,n])=>[n,v(i),v(i)*mw]),once=build.reduce((s,b)=>s+b[2],0),om=v(4)*mw,farm=dha*ha/days;
-  return{mw,ha,days,dha,build,once,omr:v(4),om,farm,year:om+farm,yrs:+FM.raw('Labour!C25')||25}}
-const jobFields=()=>fld(FARM_K,{label:'Farm labour on each hectare',unit:'days/ha',min:FARM_R[0],max:FARM_R[1],step:1,hint:'54 is the figure for Madhya Pradesh (Reddy et al., 2014).'})+JOB_W.map(([i,n])=>fld('Jobs!B'+i,{label:n,unit:'job-years/MW'})).join('')+fld('Jobs!B4',{label:'Running the solar plant',unit:'jobs/MW'})+fld('Jobs!B5',{label:'Working days in a full-time job',unit:'days',hint:'260 is a five-day week (Almeida et al., 2026).'});
+   The figures and formulas are on the workbook's Labour sheet, which also turns the jobs into wage costs. */
+const JOB_W=[[22,'Business development'],[23,'Design and pre-construction'],[24,'Construction and commissioning']],JOB_SK=[['Highly skilled',6,32,'engineers'],['Semi-skilled',7,33,'technicians and electricians'],['Low-skilled',8,34,'washing, guarding, upkeep']],
+  FARM_K='Labour!B35',FARM_R=[30,100];
+function jobs(){const L=k=>g('Labour!'+k),days=L('B36');
+  return{mw:g(DB+'C18'),ha:g('Crops!H23'),days,dha:L('B35'),build:JOB_W.map(([r,n])=>[n,L('C'+r),L('B'+r)]),once:L('B25'),omr:L('B31'),om:L('B6')+L('B7')+L('B8'),
+    skills:JOB_SK.map(([n,r,p,who])=>({n,who,jobs:L('B'+r),share:L('B'+p),pay:L('D'+r)/100})),farm:L('B12')/days,farmPay:L('D12')/100,wash:L('B10')/days,washPay:L('D10')/100,sup:L('B13'),supPay:L('D13')/100,
+    year:L('B17'),total:L('B18'),yrs:L('C18'),pay:(L('D9')+L('D10')+L('D12')+L('D13'))/100,local:L('D19')/100,washNeed:L('B26')}}
+const jobFields=()=>fld(FARM_K,{label:'Farm labour on each hectare',unit:'days/ha',min:FARM_R[0],max:FARM_R[1],step:1,hint:'54 is the figure for Madhya Pradesh (Reddy et al., 2014).'})+fld('Labour!B31',{label:'Running the solar plant',unit:'jobs/MW'})+JOB_W.map(([r,n])=>fld('Labour!C'+r,{label:n,unit:'job-years/MW'})).join('')
+  +fld('Labour!B36',{label:'Working days in a full-time job',unit:'days',hint:'260 is a five-day week (Almeida et al., 2026).'});
+const skillFields=()=>fld('Labour!B32',{label:'Highly skilled share of solar jobs'})+fld('Labour!B33',{label:'Semi-skilled share of solar jobs',hint:'The rest are low-skilled.'});
+const extraFields=()=>fld('Labour!B37',{label:'Extra panel-washing crew',unit:'people'})+fld('Labour!B38',{label:'Extra farm supervisors',unit:'people'});
+const wageFields=()=>fld('Inputs!B92',{label:'Highly skilled: salary',unit:'₹ a month'})+fld('Inputs!B93',{label:'Semi-skilled: salary',unit:'₹ a month'})+fld('Inputs!B90',{label:'Low-skilled: day wage',unit:'₹ a day'})+fld('Inputs!B89',{label:'Farm work: day wage',unit:'₹ a day'})+fld('Inputs!B95',{label:'Farm supervisor: salary',unit:'₹ a month'})+fld('Inputs!B91',{label:'Yearly rise in wages'});
 
 /* ---------- reading the model ---------- */
 const sel=()=>selected<0?union:results[selected];
@@ -73,7 +73,7 @@ function lcoe(){for(const c of'BCDEFGH'){const v=FM.get('Opex!'+c+'27');if(typeo
 const tariffRow=()=>43+(+g(DB+'D35')||1);
 const scenCol=()=>['B','C','D'][(+FM.raw(DB+'C40')||1)-1]||'B';
 function fin(){const c=mc();return{mw:g(DB+'C18'),land:g(DB+'C19'),inv:g(DB+c+'70'),irr1:g(DB+'C81'),irr2:g(DB+'D81'),irr:g(DB+c+'81'),npv:g(DB+c+'83'),pay:FM.get(DB+c+'84'),units:g(DB+'H6'),
-  profit:g(DB+c+'80'),cult:g('Inputs!B135'),crop:g('Opex!G17')/100,farmNet:g('Opex!G22')/100,wNeed:g('Water!B19')/1e5,wAvail:g('Water!B20')/1e5,staff:g('Labour!B17'),wages:g('Labour!D19')/100,
+  profit:g(DB+c+'80'),cult:g('Inputs!B135'),crop:g('Opex!G17')/100,farmNet:g('Opex!G22')/100,wNeed:g('Water!B19')/1e5,wAvail:g('Water!B20')/1e5,
   co2:g('Model2_SelfUse!B9')*100*g('Inputs!B15'),tariff:g(DB+'C48'),region:reg(FM.get(DB+'C35'))}}
 /* a mine with no data in a criterion marked blank (no land-use plate): its results are left blank */
 const blankMine=i=>{if(!blankCell||i<0)return false;const ids=mineIds[i];let n=0;for(const x of ids)n+=blankCell[x];return n>.99*ids.length};
@@ -178,13 +178,10 @@ function buildMine(){
     ${more('Tax, depreciation and construction',inputRows(116,122))}${more('Running costs of the solar plant',inputRows(82,87))}`)
   +tab('jobs',o('jobs'),
    `<h3>Jobs created<\/h3>${jobFields()}
-    <h3 class="sub-h">Staffing for the wage costs<\/h3>
-${PER_MINE?`    <h4>Staff kept at each mine<\/h4>${fld('Labour!B31',{label:'Site engineers',unit:'a mine'})}${fld('Labour!B32',{label:'Technicians, electricians and supervisors',unit:'a mine'})}${fld('Labour!B33',{label:'Security guards',unit:'a mine',hint:NM()===11?'11 a mine gives about 120 across the 11 mines.':`11 a mine gives ${11*NM()} across the ${NM()} mines.`})}${fld('Labour!B34',{label:'Farm supervisors',unit:'a mine',hint:`4 a mine gives ${4*NM()} across the ${NM()} mines.`})}
-    <h4>Field labour<\/h4>${fld('Labour!B35',{label:'Plantation crew',unit:'people a mine'})}${fld('Labour!B37',{label:'Days the plantation crew works in a year',unit:'days'})}${fld('Labour!B38',{label:'Upkeep workers for every 10 acres under crops',unit:'people'})}`:`    <h4>Staff to run the plant<\/h4>${staffRows()}
-    ${more('Smallest number on any plant',minRows())}
-    ${more('Field labour for each crop',fieldRows())}`}
-    <h4>Panel washing<\/h4>${fld('Inputs!B96',{label:'Washes in a year',unit:'washes'})}${fld('Inputs!B98',{label:'Panels one person washes in a day',unit:'panels'})}${fld('Labour!B36',{label:'Working days in a year',unit:'days'})}
-    ${more('Wages and salaries',inputRows(89,95))}`)
+    ${more('Skills of the solar jobs',skillFields())}
+    <h4>Pay<\/h4>${wageFields()}
+    <h4>Extra staff on top of the published figures<\/h4>${extraFields()}
+    <h4>Panel washing<\/h4>${fld('Inputs!B96',{label:'Washes in a year',unit:'washes'})}${fld('Inputs!B98',{label:'Panels one person washes in a day',unit:'panels'})}`)
   +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; the shares should add up to 100%<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="w-warn" id="crop-warn" role="alert" hidden><\/p><p class="note">Six crops were tested on NCL mine soil (BHU study): their yields are used in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
    `<h3>Farm and water<\/h3>${fld(DB+'C17',{label:'Share of the land kept under crops',min:50,max:95,step:1})}${fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}${fld('Inputs!B100',{label:'Irrigation water saved by panel shade'})}
     ${fld('Inputs!B110',{label:'First-year yield of untested crops',hint:'As a share of full yield.'})}${fld('Inputs!B111',{label:'Second-year yield of untested crops'})}${fld('Inputs!B108',{label:'Yearly rise in crop prices'})}${fld('Inputs!B122',{label:'Share of crop profit kept by NCL'})}
@@ -287,29 +284,23 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
    <div class="card"><h3>Profit and loss, first five years <small>₹ crore, ${MODEL_L[S.model]}<\/small><\/h3><div class="scroll"><table class="t">${pl}<\/table><\/div><p class="note">Depreciation writes the plant off over ${N(FM.raw('Inputs!B117'))} years. Electricity falls a little each year as panels age (${P(FM.raw('Inputs!B39'),1)} in year 1, then ${P(FM.raw('Inputs!B40'),1)} a year).<\/p><\/div>`);
   const cr0=q('#cash-rel');if(cr0)delete cr0.dataset.h;hookCash();
   /* ----- jobs created ----- */
-  const J=jobs(),L=k=>g('Labour!'+k),wd=FM.raw('Labour!B36'),nm=L('B41'),perM=k=>`${N(FM.raw('Labour!'+k))} at each mine × ${N(nm)} ${nm===1?'mine':'mines'}`,acres=g('Inputs!B135')*2.4711,per=(r,u)=>`One for every ${N(FM.raw('Labour!B'+r))} ${u}, and at least ${N(FM.raw('Labour!C'+r))}.`;
+  const J=jobs(),L=k=>g('Labour!'+k);
   set('h-jobs',`${N(J.year)} jobs each year, and ${N(J.once)} job-years to build it`);
-  set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. A job-year is one person working full-time for one year.`);
-  const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`;
-  const JC=['var(--m2)','#8E6BB5','#B39CCF'],mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`;
-  set('o-jobs',`<div class="card"><h3>Jobs each year <small>full-time, while the project runs<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm};background:var(--green)"><\/i>${JOB_SK.map(([,p],i)=>`<i style="flex:${J.om*p};background:${JC[i]}"><\/i>`).join('')}<\/div>
-    <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm)}<\/b><\/span>${JOB_SK.map(([n,p],i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${n.toLowerCase()} <b>${N(J.om*p)}<\/b><\/span>`).join('')}<\/div>
-    <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Jobs<\/th><th>How it is worked out<\/th><\/tr>
-    ${jr('Farming',N(J.farm),`${N(J.dha,J.dha%1?1:0)} person-days a hectare × ${N(J.ha)} hectares under crops ÷ ${N(J.days)} working days.`)}${jr('Running the solar plant',N(J.om),mwx(J.omr)+`. ${JOB_SK.map(([n,p])=>`${n} ${P(p,0)}`).join(', ')}.`)}
-    <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td><\/td><\/tr><\/table><\/div>
-    <div class="eq"><b>Farm jobs per year<\/b> = days per hectare × hectares under crops ÷ working days in a year<br>= ${N(J.dha,J.dha%1?1:0)} × ${N(J.ha)} ÷ ${N(J.days)} = <b>${N(J.farm)} jobs<\/b><\/div>
+  set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. The same jobs set the wage costs in the financial results: about <b>${crT(J.pay)}<\/b> in the first year.`);
+  const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`,jp=(a,b,p,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td>${crT(p)}<\/td><td class="how">${d}<\/td><\/tr>`;
+  const JC=['var(--m2)','#8E6BB5','#B39CCF'],mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
+  set('o-jobs',`<div class="card"><h3>Jobs each year, and what they are paid <small>full-time, first-year pay<\/small><\/h3><div class="stack" role="img" aria-label="Jobs each year by kind of work"><i style="flex:${J.farm+J.sup};background:var(--green)"><\/i>${J.skills.map((k,i)=>`<i style="flex:${k.jobs+(i===2?J.wash:0)};background:${JC[i]}"><\/i>`).join('')}<\/div>
+    <div class="keys"><span><i class="sw" style="background:var(--green)"><\/i>Farming <b>${N(J.farm+J.sup)}<\/b><\/span>${J.skills.map((k,i)=>`<span><i class="sw" style="background:${JC[i]}"><\/i>Solar, ${k.n.toLowerCase()} <b>${N(k.jobs+(i===2?J.wash:0))}<\/b><\/span>`).join('')}<\/div>
+    <div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Jobs<\/th><th>Pay a year<\/th><th>How it is worked out<\/th><\/tr>
+    ${jp('Farming',N(J.farm),J.farmPay,`${dh} days a hectare × ${N(J.ha)} hectares under crops ÷ ${N(J.days)} working days. ${W('B89')} a day.`)}
+    ${J.skills.map((k,i)=>jp(`Solar, ${k.n.toLowerCase()}<div class="wsum">${k.who}<\/div>`,N(k.jobs),k.pay,`${mwx(J.omr)} × ${P(k.share,0)}. ${i===2?W('B90')+' a day.':W(i?'B93':'B92')+' a month.'}`)).join('')}
+    ${J.wash?jp('Extra panel-washing crew',N(J.wash),J.washPay,`${W('B90')} a day.`):''}${J.sup?jp('Extra farm supervisors',N(J.sup),J.supPay,`${W('B95')} a month.`):''}
+    <tr class="tot"><td>Each year<\/td><td>${N(J.year)}<\/td><td>${crT(J.pay)}<\/td><td class="how">${crT(J.local)} of it goes to low-skilled and farm workers.<\/td><\/tr><\/table><\/div>
+    <div class="eq"><b>Farm jobs per year<\/b> = days per hectare × hectares under crops ÷ working days in a year<br>= ${dh} × ${N(J.ha)} ÷ ${N(J.days)} = <b>${N(J.farm)} jobs<\/b><\/div>
+    ${J.washNeed>J.skills[2].jobs+J.wash+.5?`<p class="note"><b>Check the panel washing.<\/b> Washing every panel ${N(FM.raw('Inputs!B96'))} times a year would take about ${N(J.washNeed)} people, but the published figure gives ${N(J.skills[2].jobs+J.wash)} low-skilled jobs. Add a washing crew, or wash less often.<\/p>`:''}
     <p class="note">Farm labour is the Madhya Pradesh average (Reddy et al., 2014), used here for every crop and mine, with one crop a year. Solar figures: Almeida et al. (2026).<\/p><\/div>
-   <div class="card"><h3>Work to build it <small>job-years, one time only<\/small><\/h3><div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>To build it<\/td><td>${N(J.once)}<\/td><td><\/td><\/tr>
-    <tr><td>Added up over ${N(J.yrs)} years<\/td><td><b>${N(J.once+J.year*J.yrs)}<\/b><\/td><td class="how">${N(J.once)} to build it + ${N(J.year)} each year × ${N(J.yrs)} years.<\/td><\/tr><\/table><\/div><\/div>
-   <div class="card"><h3>Staffing used for the wage costs<\/h3><p class="note">The financial results pay for this staffing, not for the published figures above.<\/p><div class="scroll"><table class="t jobs"><tr><th>Role<\/th><th>People<\/th><th>How it is worked out<\/th><\/tr>
-${PER_MINE?`    ${jr('Site engineers',N(L('B6')),perM('B31'))}${jr('Technicians, electricians and supervisors',N(L('B7')),perM('B32'))}${jr('Security guards',N(L('B8')),perM('B33'))}${jr('Farm supervisors',N(L('B13')),perM('B34'))}
-    ${jr('Panel washing',N(L('B42'))+` people<br><span class="wsum">${N(L('B10'))} person-days<\/span>`,`${N(g('Tech_Design!B13'))} panels × ${N(FM.raw('Inputs!B96'))} washes a year ÷ ${N(FM.raw('Inputs!B98'))} panels a person a day = ${N(L('B10'))} person-days. Divided by ${N(FM.raw('Labour!B36'))} working days = ${N(L('B42'))} people.`)}
-    ${jr('Field labour: planting',N(L('B43'))+` people<br><span class="wsum">${N(L('B44'))} person-days<\/span>`,`${N(FM.raw('Labour!B35'))} people at each mine × ${N(nm)} ${nm===1?'mine':'mines'}, for ${N(FM.raw('Labour!B37'))} days a year.`)}
-    ${jr('Field labour: upkeep',N(L('B45'))+` people<br><span class="wsum">${N(L('B46'))} person-days<\/span>`,`${N(FM.raw('Labour!B38'))} people for every 10 acres × ${N(acres)} acres under crops, all year.`)}`:`    ${jr('Site engineers',N(L('B6')),per(31,'MW'))}${jr('Technicians and electricians',N(L('B7')),per(32,'MW'))}${jr('Security guards',N(L('B8')),`${N(FM.raw('Labour!B34'))} for each post, with one post for every ${N(FM.raw('Labour!B33'))} MW, and at least ${N(FM.raw('Labour!C33'))}.`)}${jr('Farm supervisors',N(L('B13')),per(35,'hectares under crops'))}
-    ${jr('Panel washing',N(L('B10')/wd)+` people<br><span class="wsum">${N(L('B10'))} person-days<\/span>`,`${N(g('Tech_Design!B13'))} panels × ${N(FM.raw('Inputs!B96'))} washes a year ÷ ${N(FM.raw('Inputs!B98'))} panels a person a day = ${N(L('B10'))} person-days. Divided by ${N(wd)} working days = ${N(L('B10')/wd)} people.`)}
-    ${jr('Field labour',N(L('B12')/wd)+` people<br><span class="wsum">${N(L('B12'))} person-days<\/span>`,`The days of work each crop needs on a hectare × its area: ${N(L('B12')/g('Inputs!B135'),0)} days a hectare on average over ${N(g('Inputs!B135'))} hectares. Divided by ${N(wd)} working days = ${N(L('B12')/wd)} people.`)}`}
-    <tr class="tot"><td>All together, full-time<\/td><td>${N(f.staff)}<\/td><td class="how">Engineers, technicians, guards and supervisors, plus washing and field person-days ÷ ${N(FM.raw('Labour!B36'))} working days.<\/td><\/tr><\/table><\/div><\/div>
-   <div class="card"><h3>What they are paid in a year<\/h3><table class="t kv"><tr><td>Engineers, technicians and guards<\/td><td>${crT(L('D9')/100)}<\/td><\/tr><tr><td>Panel washing<\/td><td>${crT(L('D10')/100)}<\/td><\/tr><tr><td>Field labour<\/td><td>${crT(L('D12')/100)}<\/td><\/tr><tr><td>Farm supervisors<\/td><td>${crT(L('D13')/100)}<\/td><\/tr><tr class="tot"><td>Of which wages to local workers<\/td><td>${crT(f.wages)}<\/td><\/tr><\/table><p class="note">Local workers here means washing, field labour, farm supervisors and guards.<\/p><\/div>`);
+   <div class="card"><h3>Work to build it <small>job-years, one time only<\/small><\/h3><div class="scroll"><table class="t jobs"><tr><th>Work<\/th><th>Job-years<\/th><th>How it is worked out<\/th><\/tr>${J.build.map(([n,r,v])=>jr(n,N(v),mwx(r)+'.')).join('')}<tr class="tot"><td>To build it<\/td><td>${N(J.once)}<\/td><td class="how">Its pay is already inside the investment.<\/td><\/tr>
+    <tr><td>Added up over ${N(J.yrs)} years<\/td><td><b>${N(J.total)}<\/b><\/td><td class="how">${N(J.once)} to build it + ${N(J.year)} each year × ${N(J.yrs)} years.<\/td><\/tr><\/table><\/div><\/div>`);
   /* ----- crops ----- */
   qa('#crop-t [data-o]').forEach(td=>{const k=td.dataset.o,v=g(k);td.textContent=/F\d+$/.test(k)?N(v,1)+' ha':'₹'+N(v,1)+' lakh'});
   qa('#crop-t .croprow').forEach(tr=>tr.classList.toggle('offc',FM.raw(DB+'C'+tr.dataset.r)!=='Yes'));
@@ -320,7 +311,7 @@ ${PER_MINE?`    ${jr('Site engineers',N(L('B6')),perM('B31'))}${jr('Technicians,
   const fl=L('D12')/100,cult=g('Opex!G18')/100;
   set('h-crops',`${N(f.cult)} hectares under ${grown.length} ${grown.length===1?'crop':'crops'}`);
   set('p-crops',`At ${E(name)} the land between and under the panels grows ${grown.length?E(grown.slice(0,-1).join(', ')+(grown.length>1?' and ':'')+grown.slice(-1)):'nothing yet'}. Sales begin at <b>${crT(f.crop)}<\/b> a year.`);
-  set('o-crops',`<div class="two"><div class="card"><h3>Farm money, first year<\/h3><table class="t kv"><tr><td>Crop sales<\/td><td><b>${crT(f.crop)}<\/b><\/td><\/tr><tr><td>Field labour<\/td><td>${crT(fl)}<\/td><\/tr><tr><td>Seed, fertiliser, machinery and other costs<\/td><td>${crT(cult-fl)}<\/td><\/tr><tr><td>Water and farm supervisors<\/td><td>${crT((g('Opex!G19')+g('Opex!G20'))/100)}<\/td><\/tr><tr class="tot"><td>${f.farmNet<0?'Farm runs short by':'Left for NCL'}<\/td><td>${crT(Math.abs(f.farmNet))}<\/td><\/tr><\/table><p class="note">${f.farmNet<0?PER_MINE?'With upkeep at '+N(FM.raw('Labour!B38'))+' people for every 10 acres, field labour costs more than the crops earn. The solar income covers it. Change the staffing on the Jobs tab.':'Growing the crops costs more than they earn in the first year. The solar income covers it.':'Crops are a small part of the money. Their value is the land staying in farming, and the work.'}<\/p><\/div>
+  set('o-crops',`<div class="two"><div class="card"><h3>Farm money, first year<\/h3><table class="t kv"><tr><td>Crop sales<\/td><td><b>${crT(f.crop)}<\/b><\/td><\/tr><tr><td>Field labour<\/td><td>${crT(fl)}<\/td><\/tr><tr><td>Seed, fertiliser, machinery and other costs<\/td><td>${crT(cult-fl)}<\/td><\/tr><tr><td>Water and farm supervisors<\/td><td>${crT((g('Opex!G19')+g('Opex!G20'))/100)}<\/td><\/tr><tr class="tot"><td>${f.farmNet<0?'Farm runs short by':'Left for NCL'}<\/td><td>${crT(Math.abs(f.farmNet))}<\/td><\/tr><\/table><p class="note">${f.farmNet<0?'Growing the crops costs more than they earn in the first year. The solar income covers it.':'Crops are a small part of the money. Their value is the land staying in farming, and the work.'}<\/p><\/div>
    <div class="card"><h3>Water <small>lakh kilolitres a year<\/small><\/h3><div class="bars">${brow('Needed by crops and panel washing',wn,wm,N(wn,1),'var(--green)')}${brow('Mine water available',wa,wm,N(wa,1),'#3B82B8')}${brow('Rain that can be caught off the panels',g('Water!B22')/1e5,wm,N(g('Water!B22')/1e5,1),'#9CC3DE')}<\/div><\/div><\/div>`);
   /* ----- others: land ----- */
   const uns=t.total-suit;
@@ -386,7 +377,7 @@ const SUMS={J:()=>{const j=jobs();return`${N(j.once/j.mw||0,2)} job-years to bui
   5:()=>`Whole project ${crT(g(DB+'C136'))}, or ₹${N(g(DB+'C136')/g(DB+'C18'),2)} crore for each MW`,
   6:()=>`Farm set-up ${crT(g(DB+'C133'))}`,
   7:()=>`Running the solar plant costs ${crT(g('Opex!G14')/100)} in the first year`,
-  8:()=>`${N(g('Labour!B17'))} people in a normal year; ${crT(g('Labour!D19')/100)} a year in local wages`,
+  8:()=>`Jobs cost ${crT(jobs().pay)} a year in wages; ${crT(g('Labour!D19')/100)} of it goes to low-skilled and farm workers`,
   9:()=>`Crops and panel washing need ${N(g('Water!B19')/1e5,1)} lakh kL a year`,
   10:()=>`Crop sales ${crT(g('Opex!G17')/100)} in the first year`,
   11:()=>`Income tax ${P(FM.raw('Inputs!B121'),2)}; plant written off over ${N(FM.raw('Inputs!B117'))} years`};
@@ -412,9 +403,9 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   h+=`<div class="asm-g"><h3>Main settings<\/h3><div class="f"><span class="f-l">1 crore = 100 lakh<\/span><\/div>${fld(DB+'C13',{label:'How to set the size of the plant',names:['Type a size','Use the suitable land'],hint:'Use the suitable land: the plant fills the land the map finds suitable at the mine chosen above. Type a size: you enter the MW yourself.'})}${dk(14,{label:'Size of the plant when you type it',unit:'MW',when:'type',hint:' '})}${dk(15,{label:'Share of the suitable land used',when:'full'})}${[17,22,24,25,26,28,30,31,32,33,34,37,38,39].map(r=>dk(r,r===34?{select:1,names:FM_DV[DB+'C34'].map(reg)}:{select:1})).join('')}${lfld('density','Solar capacity per hectare (MW/ha)',{hint:clean(FM.raw(DB+'E16'))})}
     ${fld(DB+'C40',{label:'Scenario',opts:[1,2,3],names:['Base','Conservative','Optimistic'],hint:'A quick way to test a worse or a better case without changing each number.'})}
     <details class="more"><summary><i class="chev sm"><\/i>What base, conservative and optimistic mean<\/summary><p class="note" style="margin:4px 0 10px">Base uses every number exactly as entered. Conservative assumes things go worse than planned, optimistic that they go better. Each scenario nudges six groups of numbers at once:<\/p><div class="scroll"><table class="t"><tr><th><\/th><th>Base<\/th><th>Conservative<\/th><th>Optimistic<\/th><\/tr>${sc.map((n,i)=>`<tr><td>${n}<\/td>${'BCD'.split('').map(c=>`<td>${pc(FM.raw('Inputs!'+c+(125+i)))}<\/td>`).join('')}<\/tr>`).join('')}<\/table><\/div><\/details><\/div>`;
-  h+=grp('J','Jobs created',jobFields());
+  h+=grp('J','Jobs created',jobFields()+skillFields()+extraFields());
   h+=grp('T','Tariff table',`<div class="scroll"><table class="t"><tr><th>Region<\/th>${'CDEFG'.split('').map(c=>`<th>${E(clean(FM.raw(DB+c+'43')))}<\/th>`).join('')}<\/tr>${[44,45,46,47].map(r=>`<tr><td>${E(reg(FM.raw(DB+'B'+r)))}<\/td>${'CDEFG'.split('').map(c=>{const k=DB+c+r,p=finPct(k);S.labels[k]=reg(FM.raw(DB+'B'+r))+' tariff';return`<td><input type="number" step="any" data-k="${k}"${p?' data-pct="1"':''} aria-label="${E(reg(FM.raw(DB+'B'+r))+', '+FM.raw(DB+c+'43'))}">${p?' %':''}<\/td>`}).join('')}<\/tr>`).join('')}<\/table><\/div>`);
-  let cur=null,body='';const flush=()=>{if(cur){if(cur.id===8)body+=PER_MINE?`<h4 class="sub">Staff kept at each mine, and field labour<\/h4>`+[31,32,33,34,35,37,38,36].map(r=>fld('Labour!B'+r,{label:clean(FM.raw('Labour!A'+r)),unit:'',hint:clean(FM.raw('Labour!E'+r))})).join(''):`<h4 class="sub">Staff to run the plant, and field labour<\/h4>`+staffRows()+minRows()+fld('Labour!B36',{label:clean(FM.raw('Labour!A36')),unit:'days',hint:clean(FM.raw('Labour!E36'))})+fieldRows();h+=grp(cur.id,cur.t,body)}body=''};
+  let cur=null,body='';const flush=()=>{if(cur){h+=grp(cur.id,cur.t,body)}body=''};
   for(let r=4;r<=122;r++){const a=FM.raw('Inputs!A'+r),k='Inputs!B'+r,b=FM.raw(k);if(a==null)continue;
     if(b==null&&!FM.isFormula(k)&&/^\d+\./.test(String(a))){flush();cur={id:+String(a).match(/^\d+/)[0],t:clean(String(a).replace(/^\d+\.\s*/,'').replace(/\s*\(.*$/,''))};continue}
     if(b==null||FM.isFormula(k)||FM_LINKED[k]||(typeof b!=='number'&&!FM_DV[k]))continue;body+=fld(k,{hint:clean(FM.raw('Inputs!D'+r))})}

@@ -34,7 +34,7 @@ OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
 OUT_MINE_MAP = os.path.join(ROOT, "docs", "mine-by-mine-weights", "index.html")
 OUT_MINE_LAND = os.path.join(ROOT, "docs", "mine-by-mine-landuse", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
-FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model2.xlsx")  # mine-by-mine version
+FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model3.xlsx")  # mine-by-mine version
 
 
 # The source of the mine boundaries traced from the NCL 2024 land-use plates
@@ -188,7 +188,7 @@ def main():
 
     # Fifth to eighth versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
     # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
-    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model2.xlsx, the other from the model
+    # One copy takes its money figures from data/NCL_AgriPV_Financial_Model3.xlsx, the other from the model
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
     # the fourth scores NCL 2025 land use, inside the 2025 boundaries, in place of LULC and adds the land-use plates as a second map.
@@ -204,15 +204,6 @@ def main():
     runpy.run_path(os.path.join(SCRIPTS, "land_use_plates.py"), run_name="__main__")
     plates = ('<script id="plates" type="application/json">'
               + open(os.path.join(BUILD, "land_use_plates.json"), encoding="utf-8").read() + "</script>\n")
-    # Nigahi and its expansion are one mine in 2025: the model's "all mines" choice counts 10 for the per-mine staff
-    count = '"All 11 mines"),()=>11,()=>1)'
-    if html_model.count(count) != 1:
-        sys.exit("The number of mines (Labour!B41) was not found in the HTML model")
-    html_model_land = html_model.replace(count, count.replace("()=>11", "()=>10"))
-    for old, new in (("121 across the 11 mines", "110 across the 10 mines"), ("44 across the 11 mines", "40 across the 10 mines")):
-        if html_model_land.count(old) != 1:
-            sys.exit(f"Staffing note not found once in the HTML model: {old}")
-        html_model_land = html_model_land.replace(old, new)
     data_land = open(os.path.join(BUILD, "data_landuse.json"), encoding="utf-8").read().replace("</", "<\\/")
     out_land = html.replace(marker, '<script id="data" type="application/json">' + data_land + "</script>\n" + marker, 1)
     out_land = out_land.replace(CIL_REPORT, CIL_REPORT_2025)
@@ -223,15 +214,11 @@ def main():
     # The mine-by-mine versions start with the land shared equally among the eight crops on the page
     start = "FM_START={"
     shares = "".join(f"'Dashboard!D{r}':0.125," for r in range(53, 61))
-    # Published jobs figures (Agri-PV_Employment_Reddy_2014.docx): solar job-years per MW, working days in a year,
-    # farm labour in person-days per hectare (Madhya Pradesh)
-    jobs = dict(zip(range(1, 7), (0.18, 0.11, 0.45, 0.26, 260, 54)))
-    shares += "".join(f"'Jobs!B{i}':{v}," for i, v in jobs.items())
     for base, target, model, script, name in (
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
             (out, OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
-            (out_land, OUT_MINE_LAND, plates + html_model_land, story_w, "weights version with NCL 2025 land use")):
+            (out_land, OUT_MINE_LAND, plates + html_model, story_w, "weights version with NCL 2025 land use")):
         engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         if engine.count(start) != 1:
             sys.exit("dashboard/index.html is missing FM_START")
