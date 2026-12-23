@@ -430,7 +430,7 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 .plates-on .legend{margin-left:0;width:100%;gap:6px;font-size:12.5px;align-items:flex-start}
 .lg-col{display:grid;gap:5px}.legend .lg{display:grid;gap:0 10px;border:1px solid var(--line);border-radius:9px;padding:3px 7px;line-height:1.4}
 .legend .lg b{color:var(--ink);font-weight:600}.legend .lg span{gap:5px;white-space:nowrap}.legend .lg.one b{display:flex;align-items:center;gap:5px}
-.legend .lg.two{grid-template-rows:repeat(4,auto);grid-auto-flow:column}.legend .lg.two b{grid-column:1/-1}
+.home-r .legend .lg.two{grid-template-rows:repeat(4,auto);grid-auto-flow:column}.home-r .legend .lg.two b{grid-column:1/-1}
 .mapw .mhead-r,.mapw .adj{height:calc(clamp(400px,calc(100vh - 340px),620px) + var(--key,0px))}
 .home{margin-bottom:var(--key,0px)}.home-r #map-home{bottom:calc(-1*var(--key,0px))!important}
 .home-r .plates-on .legend{gap:4px;font-size:12px}.home-r .legend .lg{padding:3px 5px;column-gap:7px}
@@ -1913,12 +1913,15 @@ function events(){
   addEventListener('hashchange',route)}
 
 /* ---------- land-use plates (only in the version that carries them) ---------- */
-/* classes, order and groups follow the legend of the 2025 plates; words that repeat the group name are left out */
-const PLATE_KEY=[['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]],['Scrubs',[['Scrubs','74bf3d']]],
-  ['Plantation Area',[['Social Forestry','6e7c3f'],['On OB Dump','9aad6b'],['On Backfill','9bca4a']]],
-  ['Agriculture',[['Crop lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c'],['Barren Rocky Land','9367a2'],['Fly Ash','b8cce4'],['Sand Body','ffffff']]],
-  ['Mining Area',[['Coal Quarry','5b666c'],['Advance Quarry Site','e1e1e1'],['Barren OB Dump','ac9fa8'],['Coal Dump','41322a'],['Barren Backfill','7a745e'],['Waterfilled Quarry','4a99db']]],
-  ['Water Body',[['Water Body','3233fe']]]];
+/* names, order, groups and box colours are those of the legend on the 2025 plates */
+const PLATE_KEY=[['Settlements',[['Urban Settlements','bc5b8a'],['Rural Settlements','d54045'],['Industrial Settlements','e57a77']]],
+  ['Forest',[['Dense Forest','3a6626'],['Open Forest','579a3d']]],
+  ['Scrubs',[['Scrubs','75be5b']]],
+  ['Plantation Area',[['Social Forestry','6f7c41'],['Plantation on OB Dump','9aaf6a'],['Plantation on Backfill','9aca47']]],
+  ['Agriculture',[['Crop lands','e5db26'],['Fallow Land','d8fe90']]],
+  ['Waste Land',[['Wastelands','aa8876'],['Barren Rocky Land','9268a2'],['Fly Ash','b7cce5'],['Sand Body','ffffff']]],
+  ['Mining Area',[['Coal Quarry','40464d'],['Advance Quarry Site','e1e1e1'],['Barren OB Dump','ac9fa8'],['Coal Dump','3f3327'],['Barren Backfill','78755f'],['Waterfilled Quarry','318fce']]],
+  ['Water Body',[['Water Body','3632ff']]]];
 /* under the suitable / unsuitable legend: the number in the Suitable land box, out of the mine's hectares. renderBar writes it together with the box. */
 const suitText=()=>{const t=sel();return blankMine(selected)?NO_PLATE_MSG:`${N(kp().suit)} of ${N(t.total)} hectares are suitable for Agri-PV`};
 function suitLine(){const l0=legend;legend=function(){l0();if(!['final','onlyS','onlyU'].includes($('layer-sel').value))return;const lg=$('legend');

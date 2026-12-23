@@ -455,12 +455,15 @@ function events(){
   addEventListener('hashchange',route)}
 
 /* ---------- land-use plates (only in the version that carries them) ---------- */
-/* classes, order and groups follow the legend of the 2025 plates; words that repeat the group name are left out */
-const PLATE_KEY=[['Settlements',[['Urban','bd5c8a'],['Rural','d93b40'],['Industrial','e47b77']]],['Forest',[['Dense Forest','34653d'],['Open Forest','2d963e']]],['Scrubs',[['Scrubs','74bf3d']]],
-  ['Plantation Area',[['Social Forestry','6e7c3f'],['On OB Dump','9aad6b'],['On Backfill','9bca4a']]],
-  ['Agriculture',[['Crop lands','e4db25'],['Fallow Land','d9fe92']]],['Waste Land',[['Wastelands','a48a6c'],['Barren Rocky Land','9367a2'],['Fly Ash','b8cce4'],['Sand Body','ffffff']]],
-  ['Mining Area',[['Coal Quarry','5b666c'],['Advance Quarry Site','e1e1e1'],['Barren OB Dump','ac9fa8'],['Coal Dump','41322a'],['Barren Backfill','7a745e'],['Waterfilled Quarry','4a99db']]],
-  ['Water Body',[['Water Body','3233fe']]]];
+/* names, order, groups and box colours are those of the legend on the 2025 plates */
+const PLATE_KEY=[['Settlements',[['Urban Settlements','bc5b8a'],['Rural Settlements','d54045'],['Industrial Settlements','e57a77']]],
+  ['Forest',[['Dense Forest','3a6626'],['Open Forest','579a3d']]],
+  ['Scrubs',[['Scrubs','75be5b']]],
+  ['Plantation Area',[['Social Forestry','6f7c41'],['Plantation on OB Dump','9aaf6a'],['Plantation on Backfill','9aca47']]],
+  ['Agriculture',[['Crop lands','e5db26'],['Fallow Land','d8fe90']]],
+  ['Waste Land',[['Wastelands','aa8876'],['Barren Rocky Land','9268a2'],['Fly Ash','b7cce5'],['Sand Body','ffffff']]],
+  ['Mining Area',[['Coal Quarry','40464d'],['Advance Quarry Site','e1e1e1'],['Barren OB Dump','ac9fa8'],['Coal Dump','3f3327'],['Barren Backfill','78755f'],['Waterfilled Quarry','318fce']]],
+  ['Water Body',[['Water Body','3632ff']]]];
 /* under the suitable / unsuitable legend: the number in the Suitable land box, out of the mine's hectares. renderBar writes it together with the box. */
 const suitText=()=>{const t=sel();return blankMine(selected)?NO_PLATE_MSG:`${N(kp().suit)} of ${N(t.total)} hectares are suitable for Agri-PV`};
 function suitLine(){const l0=legend;legend=function(){l0();if(!['final','onlyS','onlyU'].includes($('layer-sel').value))return;const lg=$('legend');
