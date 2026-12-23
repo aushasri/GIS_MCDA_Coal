@@ -1743,7 +1743,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   const cr0=q('#cash-rel');if(cr0)delete cr0.dataset.h;hookCash();
   /* ----- jobs created ----- */
   const J=jobs(),L=k=>g('Labour!'+k);
-  const jobsHead=`${N(J.once)} job-years for planning and construction phases. ${N(J.year)} annual jobs created for regular operations, maintenance and farming.`;set('h-jobs',jobsHead);
+  set('h-jobs',`${N(J.once)} job-years for planning and construction phases. ${N(J.year)} annual jobs created for regular operations, maintenance and farming.`);
   set('p-jobs',`Worked out from ${N(J.mw,1)} MW of solar and ${N(J.ha)} hectares under crops at ${E(name)}. The same jobs set the wage costs in the financial results: about <b>${crT(J.pay)}<\/b> in the first year.`);
   const jr=(a,b,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td class="how">${d}<\/td><\/tr>`,jp=(a,b,p,d)=>`<tr><td>${a}<\/td><td><b>${b}<\/b><\/td><td>${crT(p)}<\/td><td class="how">${d}<\/td><\/tr>`;
   const JC=['var(--m2)','#8E6BB5','#B39CCF'],WC='#4F9C9A',mwx=r=>`${N(r,2)} for each MW × ${N(J.mw,1)} MW`,W=k=>'₹'+N(FM.raw('Inputs!'+k)),dh=N(J.dha,J.dha%1?1:0);
@@ -1766,7 +1766,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   set('crop-ta',N(g('Crops!H23'))+' ha');set('crop-ts','₹'+N(g('Crops!N23'),1)+' lakh');
   const wn=f.wNeed,wa=f.wAvail,wm=Math.max(wn,wa,g('Water!B22')/1e5)||1,grown=[];for(let r=53;r<=60;r++)if(FM.raw(DB+'C'+r)==='Yes')grown.push(String(FM.raw(DB+'B'+r)).replace(/\s*\(.*\)/,'').toLowerCase());
   const fl=L('D12')/100,cult=g('Opex!G18')/100;
-  set('h-crops',jobsHead);
+  set('h-crops',`${N(f.cult)} hectares under ${grown.length} ${grown.length===1?'crop':'crops'}`);
   set('p-crops',`At ${E(name)} the land between and under the panels grows ${grown.length?E(grown.slice(0,-1).join(', ')+(grown.length>1?' and ':'')+grown.slice(-1)):'nothing yet'}. Sales begin at <b>${crT(f.crop)}<\/b> a year.`);
   set('o-crops',`<div class="two"><div class="card"><h3>Farm money, first year<\/h3><table class="t kv"><tr><td>Crop sales<\/td><td><b>${crT(f.crop)}<\/b><\/td><\/tr><tr><td>Field labour<\/td><td>${crT(fl)}<\/td><\/tr><tr><td>Seed, fertiliser, machinery and other costs<\/td><td>${crT(cult-fl)}<\/td><\/tr><tr><td>Water and farm supervisors<\/td><td>${crT((g('Opex!G19')+g('Opex!G20'))/100)}<\/td><\/tr><tr class="tot"><td>${f.farmNet<0?'Farm runs short by':'Left for NCL'}<\/td><td>${crT(Math.abs(f.farmNet))}<\/td><\/tr><\/table><p class="note">${f.farmNet<0?'Growing the crops costs more than they earn in the first year. The solar income covers it.':'Crops are a small part of the money. Their value is the land staying in farming, and the work.'}<\/p><\/div>
    <div class="card"><h3>Water <small>lakh kilolitres a year<\/small><\/h3><div class="bars">${brow('Needed by crops and panel washing',wn,wm,N(wn,1),'var(--green)')}${brow('Mine water available',wa,wm,N(wa,1),'#3B82B8')}${brow('Rain that can be caught off the panels',g('Water!B22')/1e5,wm,N(g('Water!B22')/1e5,1),'#9CC3DE')}<\/div><\/div><\/div>`);
