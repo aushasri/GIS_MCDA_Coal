@@ -484,8 +484,10 @@ function platesLayer(mapEl){const src=$('plates');if(!src)return;
   legend=function(){mapEl.classList.toggle('plates-on',on);if(!on)return l0();
     const sw=h=>`<span class="sw" style="background:#${h}${h==='ffffff'?';box-shadow:inset 0 0 0 1px #9AA59E':''}"><\/span>`;
     /* a box for each group; a group with one class is a single line */
-    const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg${c.length>4?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
-    $('legend').innerHTML=[[0],[1,2],[3],[4,7],[5],[6]].map(a=>`<div class="lg-col">${a.map(i=>K[i]).join('')}<\/div>`).join('')};
+    const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
+    /* Mining Area always stands next to Waste Land: six columns where they fit, else four */
+    const col=a=>`<div class="lg-col">${a.map(i=>K[i]).join('')}<\/div>`,C=(opts.clientWidth>=800?[[0],[1,2],[3],[4,7],[5],[6]]:[[0,1],[2,3],[4,5],[6,7]]).map(col);
+    $('legend').innerHTML=C.slice(0,-2).join('')+`<div class="lg-pair">${C.slice(-2).join('')}<\/div>`};
   /* the land-use map covers the results; land without a plate stays blank */
   mapOverlay=function(c){if(!on)return;const v=view;c.save();c.fillStyle='#fff';c.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
     c.imageSmoothingEnabled=true;const lay=(p,a)=>{if(p.img.complete){c.globalAlpha=a;c.drawImage(p.img,v.tx+p.x*v.s,v.ty+p.y*v.s,p.w*v.s,p.h*v.s)}};
