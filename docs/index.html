@@ -691,8 +691,9 @@ function reclass(j){const c=D.criteria[j],v=raw[j],q=limits,n=D.count;
    case'substation':if(x>=0)s=x<=q.sub?3:1;break;}}
   S[i*K+j]=s;}}
 
+let blankCell=null,blankJ=-1; // cells without data in a criterion marked `blank` are left out and not coloured (land-use version)
 function calculate(){const n=D.count,sum=weights.reduce((a,b)=>a+b,0);
- for(let i=0;i<n;i++){const o=i*K,l=S[o+lulcJ];let ex=false;for(const j of exclJ)if(S[o+j]===4){ex=true;break}
+ for(let i=0;i<n;i++){const o=i*K,l=S[o+lulcJ];if(blankCell&&blankCell[i]){kind[i]=3;score[i]=NaN;continue}let ex=false;for(const j of exclJ)if(S[o+j]===4){ex=true;break}
   if(ex||(active&&useActive&&active[i])){kind[i]=4;score[i]=NaN;continue}
   let bad=!sum||l===0,t=0;
   for(let j=0;j<K;j++)if(weights[j]>0){const s=S[o+j];if(s===0){bad=true;break}t+=weights[j]*s}
@@ -1168,7 +1169,7 @@ function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canv
  D.mines.forEach((m,i)=>$('mine-sel').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(m.name)}</option>`));}
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
 function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L==='onlyS'?1:L==='onlyU'?0:-1;
- for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;
+ for(let n=0;n<pixK.length;n++){const i=pixI[n];let c,a=255;if(blankCell&&blankCell[i]&&(isNaN(L)||+L===blankJ))continue;
   if(L==='final')c=SU(kind[i])?COL.suit:COL.unsuit;else if(only>=0){if(+SU(kind[i])===only)c=only?COL.suit:COL.unsuit;else{c=BG;a=110}}
   else{const s=S[i*K+(+L)];c=s===0?COL.unc:s===4?COL.exc:CLS[s-1]}
   if(dim&&!mineMask[selected][i])a=Math.round(a*.25);
@@ -1295,7 +1296,7 @@ async function init(){try{
  if(typeof DecompressionStream==='undefined')throw Error('this browser does not support DecompressionStream');
  D=await loadData();K=D.criteria.length;lulcJ=D.criteria.findIndex(c=>c.key==='lulc'||c.excl);exclJ=D.criteria.map((c,j)=>c.key==='lulc'||c.excl?j:-1).filter(j=>j>=0);
  [rows,cols]=await Promise.all([unpack(D.rows,Uint16Array),unpack(D.cols,Uint16Array)]);
- raw=await Promise.all(D.raw.map(v=>unpack(v,Float32Array)));active=D.active?await unpack(D.active,Uint8Array):null;
+ raw=await Promise.all(D.raw.map(v=>unpack(v,Float32Array)));blankJ=D.criteria.findIndex(c=>c.blank!=null);if(blankJ>=0)blankCell=Uint8Array.from(raw[blankJ],v=>+(v===D.criteria[blankJ].blank));active=D.active?await unpack(D.active,Uint8Array):null;
  mineIds=await Promise.all(D.mines.map(async m=>{const v=await unpack(m.indices,Int32Array);for(let i=1;i<v.length;i++)v[i]+=v[i-1];return v}));
  dispIds=await unpack(D.disp.ids,Int32Array);
  mineMask=mineIds.map(ids=>{const a=new Uint8Array(D.count);for(const i of ids)a[i]=1;return a});
