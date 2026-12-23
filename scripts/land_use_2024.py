@@ -8,7 +8,8 @@ The plates are scanned map sheets, so each pixel's colour is matched to the plat
 2. printed lines, labels and blurred edges take the class of the nearest pixel read in step 1;
 3. each 30 m cell takes the class that covers most of it. Where plates of neighbouring mines overlap and
    disagree, the more restrictive class is kept.
-Cells with no plate (Nigahi Expansion and small blank areas) are stored as 20.
+Run scripts/ncl_boundaries.py first: the mines are cut to those boundaries.
+Cells with no plate (Nigahi Expansion) are stored as 20.
 Output: data/LandUse_2024_UTM44N.tif on the LULC snap grid (0 = outside the mines).
 """
 import numpy as np
@@ -16,7 +17,7 @@ import tifffile
 from matplotlib.path import Path
 from scipy import ndimage as nd
 from gisio import read_shp, read_dbf, read_tif, path
-from input_files import MINES_SHP, PLATES, RASTERS, LAND_USE_2024
+from input_files import MINES_SHP, NCL_BOUNDARY_SHP, PLATES, RASTERS, LAND_USE_2024
 from labels_land_use import BUILDINGS, KEY, NO_PLATE
 
 RGB = np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)] for _, h, _ in KEY.values()])
@@ -32,7 +33,7 @@ def inside(rings, x, y):
 
 
 def read_plate(a, m):
-    """Class (0-18) of every plate pixel inside the mine; -1 = blank paper, -2 = outside."""
+    """Class (0-18) of every plate pixel inside the mine; -2 = outside."""
     a = a[..., :3].astype(int)
     d, c = np.full(a.shape[:2], 1e9), np.full(a.shape[:2], -1, int)
     for i, p in enumerate(RGB):
@@ -48,9 +49,8 @@ def read_plate(a, m):
         k = np.sqrt(((a - p) ** 2).sum(-1)) < 40
         k &= nd.binary_dilation(nd.uniform_filter(k.astype(float), 7) > .85, iterations=3) & m
         c[k], keep[k] = 15, True        # code 16, urban settlement
-    blank = nd.uniform_filter(((a.min(-1) > 245) & m).astype(float), 9) > .6
-    j, i = nd.distance_transform_edt(~(keep | (blank & m)), return_distances=False, return_indices=True)
-    r = np.where(blank, -1, c)[j, i]
+    j, i = nd.distance_transform_edt(~keep, return_distances=False, return_indices=True)
+    r = c[j, i]
     r[~m] = -2
     return r
 
@@ -58,7 +58,7 @@ def read_plate(a, m):
 lulc, (X0, DX, Y0, DY), _ = read_tif(RASTERS["lulc"])
 H, W = lulc.shape
 names = [r["Name"] for r in read_dbf(path(MINES_SHP[:-4] + ".dbf"))[1]]
-shapes = read_shp(path(MINES_SHP))
+shapes = read_shp(path(NCL_BOUNDARY_SHP))
 yy, xx = np.mgrid[0:H, 0:W]
 cx, cy = X0 + (xx + .5) * 30, Y0 - (yy + .5) * 30
 out = np.zeros((H, W), np.uint8)

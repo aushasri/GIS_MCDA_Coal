@@ -10,14 +10,14 @@ import io
 import json
 import numpy as np
 from PIL import Image, ImageDraw
-from gisio import read_shp, read_dbf, read_tif, path, BUILD_DIR, ROOT
+from gisio import read_shp, read_dbf, read_tif, path, BUILD_DIR
 from input_files import MINES_SHP, PLATES
 from proj import utm_fwd, merc_inv
 
 F = 7   # image pixels per 30 m map pixel (about 4 m on the ground)
-D = json.load(open(f"{ROOT}/dashboard/data.json", encoding="utf-8"))["disp"]
+D = json.load(open(f"{BUILD_DIR}/data_landuse.json", encoding="utf-8"))["disp"]
 names = [r["Name"] for r in read_dbf(path(MINES_SHP[:-4] + ".dbf"))[1]]
-D_mines = json.load(open(f"{ROOT}/dashboard/data.json", encoding="utf-8"))["mines"]
+D_mines = json.load(open(f"{BUILD_DIR}/data_landuse.json", encoding="utf-8"))["mines"]
 out = []
 for mine, fn in PLATES.items():
     k = names.index(mine)

@@ -42,7 +42,7 @@ LAND_USE_TEXT = [
     ("<li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>",
      "<li><b>NCL 2024 Land Use</b>: Land use classes read from the NCL 2024 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
     ("This processed LULC layer was used as a snap raster for the remaining data.",
-     "This processed LULC layer was used only as a snap raster for the remaining data. NCL 2024 land use was read from the colours of the NCL plates onto the same 30 m cells."),
+     "This processed LULC layer was used only as a snap raster for the remaining data. NCL 2024 land use was read from the colours of the NCL plates onto the same 30 m cells. The mine boundaries are the edges of the mapped area on the same plates."),
     ("LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis.",
      "NCL 2024 land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis. Land without a 2024 plate, mainly Nigahi Expansion, is left blank and is not scored."),
 ]
@@ -118,9 +118,12 @@ def main():
     print("Data folder:", data_dir)
     os.environ["NCL_DATA_DIR"] = data_dir
     sys.path.insert(0, SCRIPTS)
-    for step in ("step1_build_grid.py", "step2_make_data.py"):
-        print(f"\n--- {step} ---")
-        runpy.run_path(os.path.join(SCRIPTS, step), run_name="__main__")
+    # twice: with the mine boundary shapefile, then with the NCL boundaries and land use for the land-use version
+    for land in ("0", "1"):
+        os.environ["NCL_LAND_USE"] = land
+        for step in ("step1_build_grid.py", "step2_make_data.py"):
+            print(f"\n--- {step}{' (land-use version)' if land == '1' else ''} ---")
+            runpy.run_path(os.path.join(SCRIPTS, step), run_name="__main__")
 
     html = open(os.path.join(ROOT, "dashboard", "index.html"), encoding="utf-8").read()
     data = open(os.path.join(ROOT, "dashboard", "data.json"), encoding="utf-8").read().replace("</", "<\\/")

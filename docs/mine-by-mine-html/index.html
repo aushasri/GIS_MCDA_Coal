@@ -1893,7 +1893,8 @@ function platesLayer(mapEl){const src=$('plates');if(!src)return;
     /* the two legends differ in height: fit again, keeping any zoom and position */
     const k={...view},W=canvas.clientWidth,H=canvas.clientHeight;fitMap();const f=view,moved=Math.abs(k.s/f.s-1)>.01||Math.abs(k.tx-f.tx)>2||Math.abs(k.ty-f.ty)>2;
     on=b.dataset.v==='1';qa('button',seg).forEach(x=>x.setAttribute('aria-pressed',x===b));lab.style.display=on?'none':'';legend();fitMap();
-    if(moved){const s=k.s,cx=(W/2-k.tx)/s,cy=(H/2-k.ty)/s;view={s,tx:canvas.clientWidth/2-cx*s,ty:canvas.clientHeight/2-cy*s};draw()}});
+    if(moved){const s=k.s,cx=(W/2-k.tx)/s,cy=(H/2-k.ty)/s;view={s,tx:canvas.clientWidth/2-cx*s,ty:canvas.clientHeight/2-cy*s};draw()}
+    S.keepView=canvas.clientHeight!==H||canvas.clientWidth!==W}); // the view is set here, so the resize that follows must not fit it again
   const l0=legend;
   legend=function(){mapEl.classList.toggle('plates-on',on);if(!on)return l0();
     const grp=([g,c])=>`<div class="lg${c.length>3?' two':''}"><b>${g}<\/b>${c.map(([n,h])=>`<span><span class="sw" style="background:#${h}"><\/span>${n}<\/span>`).join('')}<\/div>`,K=PLATE_KEY.map(grp);
@@ -1919,7 +1920,7 @@ function boot(){S.imp=D.criteria.map(()=>5);S.crit=critMeans();
   const us=updateSummary;updateSummary=function(){us.apply(this,arguments);touch()};
   const lr=window.render;window.render=function(){lr.apply(this,arguments);mirror()};
   buildMine();events();
-  let rw=0,rh=0,rt=0;new ResizeObserver(()=>{const w=canvas.clientWidth,hh=canvas.clientHeight;if(w&&(w!==rw||hh!==rh)){rw=w;rh=hh;clearTimeout(rt);rt=setTimeout(fitMap,80)}}).observe(canvas);
+  let rw=0,rh=0,rt=0;new ResizeObserver(()=>{const w=canvas.clientWidth,hh=canvas.clientHeight;if(w&&(w!==rw||hh!==rh)){rw=w;rh=hh;clearTimeout(rt);if(S.keepView){S.keepView=false;return}rt=setTimeout(fitMap,80)}}).observe(canvas);
   /* once the page is scrolled past the top of the bar, the bar also offers the mine list */
   const bar=q('#bar');const stick=()=>{const top0=q('#bar-sent').getBoundingClientRect().top+scrollY;bar.classList.toggle('stuck',!bar.hidden&&scrollY>top0+4);document.documentElement.style.setProperty('--barh',bar.offsetHeight+'px')};
   addEventListener('scroll',stick,{passive:true});addEventListener('resize',stick);addEventListener('hashchange',()=>setTimeout(stick,50));
