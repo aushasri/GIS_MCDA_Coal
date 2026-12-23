@@ -17,3 +17,6 @@ __pycache__/
 dashboard/data.json
 # Python virtual environment
 .venv/
+# Output of the georeferencing scripts
+georeferencing/georeferenced_*/
+georeferencing/boundaries_*/
