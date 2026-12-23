@@ -146,7 +146,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <div id="bar" class="bar bar-k" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><\/div>
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><select id="mine-title" class="title-sel" aria-label="Mine">${mineOpts()}<\/select>
-   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part is sold to the grid<\/button><\/span><\/div>
+   <span class="seg" id="bar-model" role="group" aria-label="Who uses the electricity"><button type="button" data-m="2">NCL uses all the power<\/button><button type="button" data-m="1">Part sold to the grid<\/button><\/span><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
  <\/section>
  <div id="bar-sent"><\/div>
