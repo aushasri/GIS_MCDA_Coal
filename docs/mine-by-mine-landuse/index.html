@@ -512,6 +512,15 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .mapw .adj>p:last-child{margin:5px 0 0!important}
 @media (min-width:861px) and (max-width:1200px){.mapw .mhead-r,.mapw .adj{height:calc(clamp(430px,calc(100vh - 340px),620px) + var(--key,0px))}}
 @media (max-width:860px){#story .mapw .adj{height:auto;max-height:460px}}
+/* the two choices above the map sit on the line of the mine's name; the map takes the space saved */
+#story .mhead-l .setup{flex:1 1 560px;width:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 26px;padding:0;background:none;border:0;border-radius:0}
+#story .mhead-l .su{display:inline-flex;gap:6px 8px}
+#story .mhead-l .su-l{min-width:0;flex-basis:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#story .mhead-l .su-l select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px 6px 12px;font:600 14px var(--sans);color:var(--ink);cursor:pointer}
+#story .soldn[hidden]{display:none}#story .su-n:empty{display:none}
+#story .mhead-l .overw{flex-basis:100%}
+@media (min-width:861px){.mapw .mhead-r,.mapw .adj{height:calc(clamp(430px,calc(100vh - 262px),700px) + var(--key,0px))!important}}
+@media (max-width:860px){#story .mhead-l .setup{justify-content:flex-start;flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -1544,7 +1553,7 @@ const crT=x=>typeof x==='number'&&isFinite(x)?`${CU()}${mN(x)} ${UN()}`:'–';
 const lk=x=>typeof x==='number'&&isFinite(x)?(USD()?`$${N(x*100/RATE(),1)} thousand`:`₹${N(x,1)} lakh`):'–';
 const rs=x=>typeof x==='number'&&isFinite(x)?(USD()?'$'+N(x/RATE()):'₹'+N(x)):'–';
 const pc=x=>typeof x==='number'&&isFinite(x)?+(x*100).toFixed(2)+'%':'–';
-const S={tab:'fin',jobs:'run',capWant:100,model:2,cur:'inr',windOn:false,ver:0,raf:0,base:null,lastEdit:0,touched:new Set(),labels:{},imp:null,cmpTab:'land',cmpSort:null,cmpDir:-1,cmp:null,cmpVer:-1,sens:null,sensVer:-1,page:null,flash:{}};
+const S={tab:'fin',jobs:'run',capWant:100,model:2,cur:'inr',windOn:false,ver:0,raf:0,base:null,lastEdit:0,touched:new Set(),labels:{},imp:null,cmpTab:'land',cmpSort:null,cmpDir:-1,cmp:null,cmpVer:-1,sens:null,sensVer:-1,page:null,flash:{},oth:{}};
 const MODEL={1:'NCL uses part, sells the rest',2:'NCL uses all the power it can'},MODEL_L={1:'part used by NCL, the rest sold',2:'all the power used by NCL'};
 const mc=()=>S.model===1?'C':'D';
 const story=document.getElementById('story');
@@ -1638,6 +1647,8 @@ function setSold(s){s=Math.min(Math.max(s,0),100);S.base=null;if(s<=0){S.model=2
 /* the share of the suitable land the plant takes, however its size was set */
 const luPct=()=>{const t=sel(),a=t.medium+t.high;return a?+(100*g(DB+'C19')/a).toFixed(1):0};
 function setSize(mode,k,v){FM.set(DB+'C13',mode);S.touched.add(DB+'C13');setK(k,v)}
+/* the two drop-downs above the map: a share that is not in the list shows as Other, with a box to type it */
+const LU_OPT=[25,50,75,100],luShown=()=>sizeMode()==='full'?+(100*FM.raw(LAND_K)).toFixed(1):luPct();
 const soldCtl=()=>`<span class="chips" data-sold role="group" aria-label="Power sold to the grid">${SOLD.map(([v,l])=>`<button type="button" data-sv="${v}">${l}<\/button>`).join('')}<\/span><label class="soldn">or <input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label>`;
 const capMax=()=>Math.max(1,Math.floor((union.medium+union.high)*dens()*10)/10);
 function clampCap(){const m=capMax(),v=Math.min(Math.max(S.capWant,1),m);if(!same(FM.raw(DB+'C14'),v))FM.set(DB+'C14',v);
@@ -1665,7 +1676,7 @@ function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{co
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
   {const w=shares().filter((x,j)=>wOn(j));if(w.some(x=>Math.abs(x-w[0])>1e-6))out.push('Criteria weights')};if(S.windOn)out.push('Wind speed counted in the score');if(S.rules)out.push('Scoring rules');return out}
-function resetAll(){beginEdit();FM.reset();S.capWant=100;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;S.windOn=false;S.model=2;
+function resetAll(){beginEdit();S.oth={};FM.reset();S.capWant=100;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;S.windOn=false;S.model=2;
   for(const id of['density','job-years','min-parcel','min-width']){const e=$(id);e.value=L_DEF[id];e.dispatchEvent(new Event('input'))}
   $('use-area').checked=true;$('use-width').checked=false;$('use-active').checked=true;useActive=true;
   $('reset-r').click();weights=shares();wDraft=weights.slice();calculate();S.base=null;touch()}
@@ -1713,8 +1724,8 @@ function shell(){story.innerHTML=`<div class="wrap">
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><label class="title-wrap"><span class="title-sel" id="mine-title-txt" aria-hidden="true"><\/span><select id="mine-title" class="title-pick" aria-label="Mine">${mineOpts()}<\/select><\/label>
    <div class="setup">
-    <div class="su"><b class="su-l" id="lu-l"><\/b><span class="chips" role="group" aria-label="Share of the suitable land used">${[25,50,75,100].map(v=>`<button type="button" data-lu="${v}">${v}%<\/button>`).join('')}<\/span><label class="soldn">or <input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/div>
-    <div class="su"><b class="su-l">Power sold to the grid<\/b>${soldCtl()}<span class="su-n" id="sold-note"><\/span><\/div>
+    <span class="su"><label class="su-l">Suitable Land Used <select data-lusel aria-label="Share of the suitable land used">${LU_OPT.map(v=>`<option value="${v}">${v}%<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-luo hidden><input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/span>
+    <span class="su"><label class="su-l">Power sold to the grid <select data-soldsel aria-label="Share of the power sold to the grid">${SOLD.map(([v,l])=>`<option value="${v}">${l}<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-soldo hidden><input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label><span class="su-n" id="sold-note"><\/span><\/span>
     <p class="overw" id="over-w" role="status" hidden><\/p>
    <\/div><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
@@ -1825,9 +1836,9 @@ function sync(root){root=root||story;cropYieldKeys(root);
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
     qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb&&left/nb%W_STEP===0?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
   const md=sizeMode(),dcr=String(FM.raw('Inputs!B42'));qa('[data-when]',root).forEach(el=>el.classList.toggle('off',el.dataset.when!==md));qa('[data-dcr]',root).forEach(el=>el.classList.toggle('off',el.dataset.dcr!==dcr));
-  {const u=luPct(),mw=g(DB+'C18');qa('[data-lus]',root).forEach(el=>{if(el!==S.typ)el.value=u});qa('[data-mws]',root).forEach(el=>{el.max=capMax();if(el!==S.typ)el.value=+mw.toFixed(1)});qa('#lu-l',root).forEach(el=>el.textContent=`${u}% of Suitable Land Used`)}
+  {const u=luShown(),mw=g(DB+'C18'),o=S.oth.lu||!LU_OPT.includes(u);qa('[data-lusel]',root).forEach(el=>el.value=o?'x':String(u));qa('[data-luo]',root).forEach(el=>el.hidden=!o);qa('[data-lus]',root).forEach(el=>{if(el!==S.typ)el.value=u});qa('[data-mws]',root).forEach(el=>{el.max=capMax();if(el!==S.typ)el.value=+mw.toFixed(1)})}
   qa('[data-lu]',root).forEach(b=>b.setAttribute('aria-pressed',String(md==='full'&&same(FM.raw(LAND_K),+b.dataset.lu/100))));
-  {const s=soldPct(),chip=SOLD.some(x=>x[0]===s);qa('[data-sold] button',root).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sv===s)));qa('input[data-soldn]',root).forEach(e=>{if(e!==document.activeElement)e.value=s;e.classList.toggle('on',!chip)})}
+  {const s=soldPct(),chip=SOLD.some(x=>x[0]===s),o=S.oth.sold||!chip;qa('[data-soldsel]',root).forEach(el=>el.value=o?'x':String(s));qa('[data-soldo]',root).forEach(el=>el.hidden=!o);qa('[data-sold] button',root).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sv===s)));qa('input[data-soldn]',root).forEach(e=>{if(e!==document.activeElement)e.value=s;e.classList.toggle('on',!chip)})}
   qa('#cur button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===S.cur)));qa('.scen-t').forEach(t=>t.dataset.on=String(FM.raw(DB+'C40')))}
 
 /* ---------- charts ---------- */
@@ -1866,8 +1877,8 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   buildTariff();buildWages();
   /* ----- under the mine name: what the size and the sold share come to, and a warning when the plant makes more than NCL can use ----- */
   {const md=sizeMode(),buy=+FM.raw(DB+'C33'),cap=g(DB+c+'88'),fit=g('Inputs!B146'),own=g(DB+c+'68'),sold=g(DB+c+'69'),over=cap<0.999;
-   set('su-note',md==='ncl'?(f.mw<fit-0.05?`${N(f.mw,1)} MW, all the suitable land here. NCL could use the power of ${N(fit)} MW.`:`${N(f.mw,1)} MW makes the ${N(buy,1)} crore units NCL uses in a year.`):md==='full'?`${N(f.mw,1)} MW on ${N(f.land)} hectares.`:`Needs ${N(f.land)} hectares.`);
-   set('sold-note',over?`NCL can take ${P(own,0)}, so ${P(sold,0)} is sold.`:S.model===2?'NCL uses all of it.':`NCL uses ${P(own,0)}.`);
+   set('su-note',md==='ncl'?(f.mw<fit-0.05?`${N(f.mw,1)} MW, all the suitable land here. NCL could use the power of ${N(fit)} MW.`:`${N(f.mw,1)} MW makes the ${N(buy,1)} crore units NCL uses in a year.`):'');
+   set('sold-note',over?`NCL can take ${P(own,0)}, so ${P(sold,0)} is sold.`:S.model===2?'':`NCL uses ${P(own,0)}.`);
    const ow=q('#over-w');if(ow){ow.hidden=!over;const m=over?`<b>This plant makes more power than NCL uses.<\/b> It makes ${N(f.units,1)} crore units a year and NCL uses ${N(buy,1)} crore. After grid losses NCL can take ${P(own,0)} of the power; the other ${P(sold,0)} is sold to the grid at ₹${N(g(DB+'E48'),2)} a unit, less than the ₹${N(lcoe(),2)} it costs to make. <button type="button" class="link" id="fit-ncl">Size the plant to what NCL uses<\/button>`:'';if(ow.dataset.m!==m){ow.dataset.m=m;ow.innerHTML=m}}}
   const wf=q('#pg-mine .water-f');if(wf&&wf.dataset.f!=='Site_NCL!P'+siteRow()){wf.outerHTML=fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}
   const full=FM.raw(DB+'C13')==='Full mine',irr=f.irr,pay=f.pay,payT=typeof pay==='number'?N(pay)+' years':E(String(pay)),ver=String(FM.get(DB+c+'87')||''),ok=/^Meets/.test(ver),pl0=S.model===1?91:107,p25=g(DB+c+'80');
@@ -2064,7 +2075,9 @@ function events(){
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
   story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr)return;
-    if(el.id==='w-wind'){beginEdit();S.windOn=el.checked;if(!S.windOn)S.imp[WIND()]=NaN;applyWeights();touch();return}if('soldn' in el.dataset){el.value=soldPct();return}if('lus' in el.dataset){S.typ=null;el.value=luPct();return}if('mws' in el.dataset){S.typ=null;el.value=+g(DB+'C18').toFixed(1);return}if(el.closest('#m-score,#m-study'))return;
+    if('lusel' in el.dataset||'soldsel' in el.dataset){const lu='lusel' in el.dataset,k=lu?'lu':'sold',row=el.closest('.su');S.oth[k]=el.value==='x';if(!S.oth[k]){if(lu)setSize('Full mine',LAND_K,+el.value/100);else setSold(+el.value)}sync(row);
+      if(S.oth[k]){const b=q(lu?'[data-lus]':'[data-soldn]',row);b.focus();b.select()}return}
+    if(el.id==='w-wind'){beginEdit();S.windOn=el.checked;if(!S.windOn)S.imp[WIND()]=NaN;applyWeights();touch();return}if('soldn' in el.dataset){el.value=soldPct();return}if('lus' in el.dataset){S.typ=null;el.value=luShown();return}if('mws' in el.dataset){S.typ=null;el.value=+g(DB+'C18').toFixed(1);return}if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k===FARM_K&&el.type==='number'){el.value=FM.raw(FARM_K);return}
     if(el.dataset.k===LAND_K&&el.type==='number'){el.value=+(100*FM.raw(LAND_K)).toFixed(2);return}
     if(el.dataset.k===DB+'C14'&&el.type==='number'){const v=FM.raw(DB+'C14');S.capWant=v;el.value=v;return}
@@ -2076,7 +2089,7 @@ function events(){
     else if(el.dataset.wn){sync(el.closest('.adj'));const v=S.imp[+el.dataset.wn];el.value=v===v?+v.toFixed(2):wEmpty()?+(100/wAct().length).toFixed(1):''}
     else if(el.id==='bar-mine'||el.id==='mine-title'){el.blur();if(S.page==='mine')location.hash=H(+el.value);else{S.base=null;selectMine(+el.value)}}});
   story.addEventListener('click',e=>{const b=e.target.closest('button,a,th');if(!b||b.closest('#m-score,#m-study'))return;
-    if(b.dataset.sv!=null){setSold(+b.dataset.sv);return}
+    if(b.dataset.sv!=null){S.oth.sold=false;setSold(+b.dataset.sv);return}
     if(b.dataset.cur){S.cur=b.dataset.cur;S.sensVer=-1;touch();return}
     if(b.dataset.lu){setSize('Full mine',LAND_K,+b.dataset.lu/100);return}
     if(b.id==='w-rest'){shareRest();sync(b.closest('.adj'));return}
