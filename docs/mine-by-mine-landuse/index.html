@@ -488,6 +488,11 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .two.three{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 #story h4.sub{font:600 14.5px var(--sans);margin:16px 0 4px}
 @media (max-width:860px){#story .su-l{min-width:0;flex-basis:100%}#story .setup{padding:10px 12px}#story .setup .seg{border-radius:18px}#story #cur{order:-1;margin:0 6px 0 0}}
+.wgrp{border-top:1px solid var(--line2)}
+.wgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;font-size:15px;font-weight:600;color:var(--ink)}
+.wgrp>summary::-webkit-details-marker{display:none}
+.wgrp>summary .chev{flex:none}
+.wgrp .f:last-child{margin-bottom:8px;border-bottom:0}
 </style>
 </head>
 <body>
@@ -1623,7 +1628,7 @@ function setL(id,v){beginEdit();const e=$(id);if(e.type==='checkbox'){e.checked=
 const lval=id=>{const e=$(id);return e.type==='checkbox'?e.checked:id==='min-width'?(+e.value>1?+e.value*30:0):+e.value};
 const L_DEF={'density':0.42,'job-years':5.5,'min-parcel':5,'min-width':3,'use-area':true,'use-width':false,'use-active':true};
 const L_NAME={'density':'Solar capacity per hectare','job-years':'Job-years per MW','min-parcel':'Smallest parcel','min-width':'Narrowest parcel','use-area':'Minimum parcel size','use-width':'Minimum parcel width','use-active':'Active mining excluded'};
-/* the criteria weights as typed, in %; NaN is a blank box. All blank means equal weights; once a number is in, a blank counts as 0.
+/* the criteria weights as typed, in %; NaN is a blank box. All blank means equal weights, and the boxes then show that equal number; the first change fills the others in with it.
    Nothing is adjusted for the user: the results change only when the total is 100%, and keep the last weights that did until then. */
 /* Wind speed is left out of the score unless its box is ticked: every square is far below the rule's 20 m/s, so it scores the same everywhere. */
 const WIND=()=>D.criteria.findIndex(c=>c.key==='wind'),wOn=j=>S.windOn||j!==WIND(),wAct=()=>S.imp.map((x,j)=>j).filter(wOn);
@@ -1633,11 +1638,11 @@ function shares(){const n=wAct().length;return wEmpty()?S.imp.map((x,j)=>wOn(j)?
 /* the button under the list: what is left of the 100% goes in equal parts to the boxes still blank */
 const wBlank=()=>wAct().filter(j=>S.imp[j]!==S.imp[j]);
 function shareRest(){const a=wBlank(),left=100-shareTotal();if(!a.length||left<=0||wEmpty())return;beginEdit();a.forEach(j=>S.imp[j]=+(left/a.length).toFixed(4));applyWeights();touch()}
-function setShare(j,p){beginEdit();S.imp[j]=isFinite(p)?Math.max(0,Math.min(100,p)):NaN;applyWeights();touch()}
+function setShare(j,p){beginEdit();if(wEmpty())wAct().forEach(i=>S.imp[i]=Math.round(100/wAct().length/W_STEP)*W_STEP);S.imp[j]=isFinite(p)?Math.max(0,Math.min(100,Math.round(p/W_STEP)*W_STEP)):NaN;applyWeights();touch()}
 function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{const w=shares();if(w.every((x,i)=>Math.abs(x-weights[i])<1e-9))return;weights=w;wDraft=weights.slice();calculate()},70)}
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
-  if(!wEmpty())out.push('Criteria weights');if(S.windOn)out.push('Wind speed counted in the score');if(S.rules)out.push('Scoring rules');return out}
+  {const w=shares().filter((x,j)=>wOn(j));if(w.some(x=>Math.abs(x-w[0])>1e-6))out.push('Criteria weights')};if(S.windOn)out.push('Wind speed counted in the score');if(S.rules)out.push('Scoring rules');return out}
 function resetAll(){beginEdit();FM.reset();S.capWant=500;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;S.windOn=false;S.model=2;
   for(const id of['density','job-years','min-parcel','min-width']){const e=$(id);e.value=L_DEF[id];e.dispatchEvent(new Event('input'))}
   $('use-area').checked=true;$('use-width').checked=false;$('use-active').checked=true;useActive=true;
@@ -1650,12 +1655,15 @@ const chev='<i class="chev"><\/i>';
 const mineOpts=()=>`<option value="-1">All ${NM()} mines<\/option>`+D.mines.map((m,i)=>`<option value="${i}">${E(m.name)}<\/option>`).join('');
 /* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
 const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version with the weights beside the map
+/* the ten spatial criteria under the headings of the method page; wind speed sits by its own box */
+const W_STEP=10,W_GROUPS=[['Solar PV',['ghi','slope','aspect','substation']],['Land Availability and Soil Type',['soil','pm25','landuse']],['Current and Future Water Availability',['reservoir','rain','minewater']]];
 function landInputs(){
-  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="any" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="1" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`).join('');
-  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Leave every box blank for equal weights (the grey numbers), or type the percent you want. Nothing changes until the total is 100%.<\/p>${W}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
-    ${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is left out. The windiest square here is about 5 m/s and the scoring rule only starts at 20 m/s, so wind gave every square the same score. Storm gusts are a design matter (IS 875 Part 3): see “Extra steel for storm-wind design” under building cost.<\/p>`}
+  const row=j=>{const c=D.criteria[j];return `<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="${W_STEP}" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="${W_STEP}" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`};
+  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,ks],i)=>`<details class="wgrp"${i?'':' open'}><summary><span>${n}<\/span>${chev}<\/summary>${ks.map(k=>row(at(k))).join('')}<\/details>`).join('');
+  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
+    ${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
     <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
-    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}${lchk('use-width','Leave out parcels narrower than a minimum')}${lfld('min-width','Narrowest parcel kept',{unit:'m',nstep:30,min:0,max:600,step:30})}
+    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}
     <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
 function shell(){story.innerHTML=`<div class="wrap">
  <header class="top"><a class="brand" href="#/"><i><\/i>Agri-PV on NCL mine land<\/a>
@@ -1791,11 +1799,11 @@ function sync(root){root=root||story;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',changed(k))});
   qa('[data-lg]',root).forEach(el=>{const id=el.dataset.lg,v=lval(id);if(el.type==='checkbox')el.checked=v;else if(el!==document.activeElement)el.value=v;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
-  {const eq=wEmpty()?String(+(100/wAct().length).toFixed(1)):'0';qa('[data-wn]',root).forEach(el=>{const v=S.imp[+el.dataset.wn];if(el!==document.activeElement)el.value=v===v?+v.toFixed(2):'';el.placeholder=eq});
+  {const eq=wEmpty()?String(+(100/wAct().length).toFixed(1)):'';qa('[data-wn]',root).forEach(el=>{const v=S.imp[+el.dataset.wn];if(el!==document.activeElement)el.value=v===v?+v.toFixed(2):eq;el.placeholder='0'});
    qa('[data-w]',root).forEach(el=>el.classList.toggle('off',!wOn(+el.dataset.w)));qa('#w-wind',root).forEach(el=>el.checked=S.windOn)}
-  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=S.imp[+el.dataset.wr]||0});
+  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=wEmpty()?100/wAct().length:S.imp[+el.dataset.wr]||0});
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
-    qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
+    qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb&&left/nb%W_STEP===0?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
   const md=sizeMode(),dcr=String(FM.raw('Inputs!B42'));qa('[data-when]',root).forEach(el=>el.classList.toggle('off',el.dataset.when!==md));qa('[data-dcr]',root).forEach(el=>el.classList.toggle('off',el.dataset.dcr!==dcr));
   qa('[data-lu]',root).forEach(b=>b.setAttribute('aria-pressed',String(md==='full'&&same(FM.raw(LAND_K),+b.dataset.lu/100))));
   {const s=soldPct(),chip=SOLD.some(x=>x[0]===s);qa('[data-sold] button',root).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sv===s)));qa('input[data-soldn]',root).forEach(e=>{if(e!==document.activeElement)e.value=s;e.classList.toggle('on',!chip)})}
@@ -2024,7 +2032,7 @@ function events(){
     if('soldn' in el.dataset){const v=parseFloat(el.value);if(isFinite(v))setSold(v);return}
     if(el.dataset.k&&el.tagName==='INPUT'&&el.type!=='checkbox'){if(el.type==='text'){setK(el.dataset.k,el.value);return}let v=parseFloat(el.value);if(!isFinite(v))return;if('share' in el.dataset)v=Math.min(Math.max(v,0),100);if(el.dataset.pct)v/=100;setK(el.dataset.k,v)}
     else if(el.dataset.lg&&el.type!=='checkbox'){const v=parseFloat(el.value);if(isFinite(v))setL(el.dataset.lg,v)}
-    else if(el.dataset.wr){setShare(+el.dataset.wr,+el.value||NaN);sync(el.closest('.adj'))} // a slider back at 0 leaves its box blank
+    else if(el.dataset.wr){setShare(+el.dataset.wr,+el.value);sync(el.closest('.adj'))}
     else if(el.dataset.wn){setShare(+el.dataset.wn,parseFloat(el.value));sync(el.closest('.adj'))}
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
@@ -2038,7 +2046,7 @@ function events(){
     else if(el.dataset.k&&el.type==='checkbox')setK(el.dataset.k,el.checked?'Yes':'No');
     else if(el.dataset.k&&el.tagName==='SELECT'){const o=FM.raw(el.dataset.k);setK(el.dataset.k,typeof o==='number'&&/^-?\d+(\.\d+)?$/.test(el.value)?+el.value:el.value)}
     else if(el.dataset.lg&&el.type==='checkbox')setL(el.dataset.lg,el.checked);
-    else if(el.dataset.wn){const v=S.imp[+el.dataset.wn];el.value=v===v?+v.toFixed(2):''}
+    else if(el.dataset.wn){sync(el.closest('.adj'));const v=S.imp[+el.dataset.wn];el.value=v===v?+v.toFixed(2):wEmpty()?+(100/wAct().length).toFixed(1):''}
     else if(el.id==='bar-mine'||el.id==='mine-title'){el.blur();if(S.page==='mine')location.hash=H(+el.value);else{S.base=null;selectMine(+el.value)}}});
   story.addEventListener('click',e=>{const b=e.target.closest('button,a,th');if(!b||b.closest('#m-score,#m-study'))return;
     if(b.dataset.sv!=null){setSold(+b.dataset.sv);return}
