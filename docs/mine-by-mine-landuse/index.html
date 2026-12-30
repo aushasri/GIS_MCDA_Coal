@@ -488,6 +488,11 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .two.three{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 #story h4.sub{font:600 14.5px var(--sans);margin:16px 0 4px}
 @media (max-width:860px){#story .su-l{min-width:0;flex-basis:100%}#story .setup{padding:10px 12px}#story .setup .seg{border-radius:18px}#story #cur{order:-1;margin:0 6px 0 0}}
+.wgrp{border-top:1px solid var(--line2)}
+.wgrp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;font-size:15px;font-weight:600;color:var(--ink)}
+.wgrp>summary::-webkit-details-marker{display:none}
+.wgrp>summary .chev{flex:none}
+.wgrp .f:last-child{margin-bottom:8px;border-bottom:0}
 </style>
 </head>
 <body>
@@ -1633,7 +1638,7 @@ function shares(){const n=wAct().length;return wEmpty()?S.imp.map((x,j)=>wOn(j)?
 /* the button under the list: what is left of the 100% goes in equal parts to the boxes still blank */
 const wBlank=()=>wAct().filter(j=>S.imp[j]!==S.imp[j]);
 function shareRest(){const a=wBlank(),left=100-shareTotal();if(!a.length||left<=0||wEmpty())return;beginEdit();a.forEach(j=>S.imp[j]=+(left/a.length).toFixed(4));applyWeights();touch()}
-function setShare(j,p){beginEdit();S.imp[j]=isFinite(p)?Math.max(0,Math.min(100,p)):NaN;applyWeights();touch()}
+function setShare(j,p){beginEdit();S.imp[j]=isFinite(p)?Math.max(0,Math.min(100,Math.round(p/W_STEP)*W_STEP)):NaN;applyWeights();touch()}
 function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{const w=shares();if(w.every((x,i)=>Math.abs(x-weights[i])<1e-9))return;weights=w;wDraft=weights.slice();calculate()},70)}
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
@@ -1650,12 +1655,15 @@ const chev='<i class="chev"><\/i>';
 const mineOpts=()=>`<option value="-1">All ${NM()} mines<\/option>`+D.mines.map((m,i)=>`<option value="${i}">${E(m.name)}<\/option>`).join('');
 /* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
 const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version with the weights beside the map
+/* the ten spatial criteria under the headings of the method page; wind speed sits by its own box */
+const W_STEP=10,W_GROUPS=[['Solar PV',['ghi','slope','aspect','substation']],['Land Availability and Soil Type',['soil','pm25','landuse']],['Current and Future Water Availability',['reservoir','rain','minewater']]];
 function landInputs(){
-  const W=D.criteria.map((c,j)=>`<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="any" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="1" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`).join('');
-  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Leave every box blank for equal weights (the grey numbers), or type the percent you want. Nothing changes until the total is 100%.<\/p>${W}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
-    ${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is left out. The windiest square here is about 5 m/s and the scoring rule only starts at 20 m/s, so wind gave every square the same score. Storm gusts are a design matter (IS 875 Part 3): see “Extra steel for storm-wind design” under building cost.<\/p>`}
+  const row=j=>{const c=D.criteria[j];return `<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="${W_STEP}" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="${W_STEP}" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`};
+  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,ks],i)=>`<details class="wgrp"${i?'':' open'}><summary><span>${n}<\/span>${chev}<\/summary>${ks.map(k=>row(at(k))).join('')}<\/details>`).join('');
+  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Leave every box blank for equal weights (the grey numbers), or set them in steps of ${W_STEP}%. Nothing changes until the total is 100%.<\/p>${W}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
+    ${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
     <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
-    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}${lchk('use-width','Leave out parcels narrower than a minimum')}${lfld('min-width','Narrowest parcel kept',{unit:'m',nstep:30,min:0,max:600,step:30})}
+    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}
     <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
 function shell(){story.innerHTML=`<div class="wrap">
  <header class="top"><a class="brand" href="#/"><i><\/i>Agri-PV on NCL mine land<\/a>
@@ -1795,7 +1803,7 @@ function sync(root){root=root||story;
    qa('[data-w]',root).forEach(el=>el.classList.toggle('off',!wOn(+el.dataset.w)));qa('#w-wind',root).forEach(el=>el.checked=S.windOn)}
   qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=S.imp[+el.dataset.wr]||0});
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
-    qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
+    qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb&&left/nb%W_STEP===0?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
   const md=sizeMode(),dcr=String(FM.raw('Inputs!B42'));qa('[data-when]',root).forEach(el=>el.classList.toggle('off',el.dataset.when!==md));qa('[data-dcr]',root).forEach(el=>el.classList.toggle('off',el.dataset.dcr!==dcr));
   qa('[data-lu]',root).forEach(b=>b.setAttribute('aria-pressed',String(md==='full'&&same(FM.raw(LAND_K),+b.dataset.lu/100))));
   {const s=soldPct(),chip=SOLD.some(x=>x[0]===s);qa('[data-sold] button',root).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sv===s)));qa('input[data-soldn]',root).forEach(e=>{if(e!==document.activeElement)e.value=s;e.classList.toggle('on',!chip)})}
