@@ -18,7 +18,7 @@ const crT=x=>typeof x==='number'&&isFinite(x)?`${CU()}${mN(x)} ${UN()}`:'–';
 const lk=x=>typeof x==='number'&&isFinite(x)?(USD()?`$${N(x*100/RATE(),1)} thousand`:`₹${N(x,1)} lakh`):'–';
 const rs=x=>typeof x==='number'&&isFinite(x)?(USD()?'$'+N(x/RATE()):'₹'+N(x)):'–';
 const pc=x=>typeof x==='number'&&isFinite(x)?+(x*100).toFixed(2)+'%':'–';
-const S={tab:'fin',jobs:'run',capWant:500,model:2,cur:'inr',windOn:false,ver:0,raf:0,base:null,lastEdit:0,touched:new Set(),labels:{},imp:null,cmpTab:'land',cmpSort:null,cmpDir:-1,cmp:null,cmpVer:-1,sens:null,sensVer:-1,page:null,flash:{}};
+const S={tab:'fin',jobs:'run',capWant:100,model:2,cur:'inr',windOn:false,ver:0,raf:0,base:null,lastEdit:0,touched:new Set(),labels:{},imp:null,cmpTab:'land',cmpSort:null,cmpDir:-1,cmp:null,cmpVer:-1,sens:null,sensVer:-1,page:null,flash:{}};
 const MODEL={1:'NCL uses part, sells the rest',2:'NCL uses all the power it can'},MODEL_L={1:'part used by NCL, the rest sold',2:'all the power used by NCL'};
 const mc=()=>S.model===1?'C':'D';
 const story=document.getElementById('story');
@@ -91,11 +91,13 @@ function fin(){const c=mc();return{mw:g(DB+'C18'),land:g(DB+'C19'),inv:g(DB+c+'7
   co2:g('Model2_SelfUse!B9')*100*g('Inputs!B15'),tariff:g(DB+'C48'),region:reg(FM.get(DB+'C35'))}}
 /* a mine with no data in a criterion marked blank (no land-use plate): its results are left blank */
 const blankMine=i=>{if(!blankCell||i<0)return false;const ids=mineIds[i];let n=0;for(const x of ids)n+=blankCell[x];return n>.99*ids.length};
+/* a mine where no land is suitable under the current scoring: its land figures are 0 and it has no financial results */
+const noLand=i=>{const t=i<0?union:results[i];return !blankMine(i)&&!(t.medium+t.high>0)};
 const NO_PLATE_MSG='No land use plate, so this mine is left blank.';
 /* every mine at its own suitable land, with the current settings */
 function allMines(){if(S.cmpVer===S.ver&&S.cmp)return S.cmp;const k12=FM.raw(DB+'C12'),k13=FM.raw(DB+'C13');FM.set(DB+'C13','Full mine');
   const rows=[...D.mines.map((m,i)=>i),-1].map(i=>{FM.set(DB+'C12',i<0?FM_ALL:D.mines[i].name);const t=i<0?union:results[i],f=fin();
-    return{i,name:i<0?`All ${NM()} mines`:D.mines[i].name,total:t.total,suit:t.medium+t.high,share:(t.medium+t.high)/t.total,high:t.high,medium:t.medium,low:t.low,excl:t.excluded,state:i<0?'':FM.raw('Site_NCL!O'+finRow(i)),...f,...(blankMine(i)?{blank:true,suit:NaN,share:NaN,mw:NaN,cult:NaN,inv:NaN,profit:NaN,irr:NaN}:{}),...(S.crit[i<0?D.mines.length:i])}});
+    return{i,name:i<0?`All ${NM()} mines`:D.mines[i].name,total:t.total,suit:t.medium+t.high,share:(t.medium+t.high)/t.total,high:t.high,medium:t.medium,low:t.low,excl:t.excluded,state:i<0?'':FM.raw('Site_NCL!O'+finRow(i)),...f,...(blankMine(i)?{blank:true,suit:NaN,share:NaN,mw:NaN,cult:NaN,inv:NaN,profit:NaN,irr:NaN}:noLand(i)?{mw:0,cult:0,inv:NaN,profit:NaN,irr:NaN}:{}),...(S.crit[i<0?D.mines.length:i])}});
   FM.set(DB+'C12',k12);FM.set(DB+'C13',k13);S.cmp=rows;S.cmpVer=S.ver;return rows}
 /* average site conditions per mine, straight from the study's 30 m rasters */
 function critMeans(){const out=[];const mean=(ids,j)=>{let s=0,n=0;const v=raw[j];if(ids){for(const i of ids){const x=v[i];if(x===x&&x>-9000){s+=x;n++}}}else for(let i=0;i<D.count;i++){const x=v[i];if(x===x&&x>-9000){s+=x;n++}}return n?s/n:NaN};
@@ -136,7 +138,7 @@ function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{co
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
   {const w=shares().filter((x,j)=>wOn(j));if(w.some(x=>Math.abs(x-w[0])>1e-6))out.push('Criteria weights')};if(S.windOn)out.push('Wind speed counted in the score');if(S.rules)out.push('Scoring rules');return out}
-function resetAll(){beginEdit();FM.reset();S.capWant=500;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;S.windOn=false;S.model=2;
+function resetAll(){beginEdit();FM.reset();S.capWant=100;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;S.windOn=false;S.model=2;
   for(const id of['density','job-years','min-parcel','min-width']){const e=$(id);e.value=L_DEF[id];e.dispatchEvent(new Event('input'))}
   $('use-area').checked=true;$('use-width').checked=false;$('use-active').checked=true;useActive=true;
   $('reset-r').click();weights=shares();wDraft=weights.slice();calculate();S.base=null;touch()}
@@ -424,12 +426,13 @@ function renderSens(){if(S.page!=='mine'||S.tab!=='others'||!q('#acc-sens').open
 
 /* ---------- compare ---------- */
 const CMPC=[['total','Mine area','ha',0],['suit','Suitable land','ha',0],['share','Share suitable','%',0],['cult','Land under crops','ha',0],['inv','Investment','₹ crore',0],['profit','Profit over 25 years','₹ crore',0],['irr','Return a year','%',1]];
+const landWords=(mines,other)=>{const z=mines.filter(r=>!r.blank&&!(r.suit>0));return z.length?`${E(z.map(r=>r.name).join(', ').replace(/, ([^,]*)$/,' and $1'))} ${z.length>1?'have':'has'} no suitable land. The other mines do`:`Every ${other?'other ':''}mine has suitable land`};
 function renderCompare(){const pg=q('#pg-compare');if(!pg.dataset.b){pg.dataset.b=1;pg.innerHTML=`<div class="pagehead"><h1>The ${NW()} mines, side by side<\/h1><p id="cmp-lede"><\/p><\/div><p class="swipe">Swipe the table sideways to see every column.<\/p><div class="scroll"><table class="cmp" id="cmp-t"><\/table><\/div><p class="note" id="cmp-n"><\/p>`}
   const rows=allMines(),cols=CMPC,sk=S.cmpSort&&cols.some(c=>c[0]===S.cmpSort)?S.cmpSort:'suit';
   const val=(r,k)=>{let v=r[k];if(k==='share'||k==='irr')v=v*100;if(k==='inv'||k==='profit')v=M(v);return typeof v==='number'?v:NaN};
   const mines=rows.filter(r=>r.i>=0).sort((a,b)=>{const x=val(a,sk),y=val(b,sk);return(isNaN(x)?1:isNaN(y)?-1:(x-y)*S.cmpDir)}),all=rows.find(r=>r.i<0),mx=Math.max(...mines.map(r=>val(r,sk)).filter(isFinite),1e-9);
   const grown=[];for(let r=53;r<=60;r++)if(FM.raw(DB+'C'+r)==='Yes')grown.push(String(FM.raw(DB+'B'+r)).replace(/\s*\(.*\)/,'').toLowerCase());
-  q('#cmp-lede').innerHTML=`There are <b>${mines.length} mines<\/b> covering ${N(all.total)} hectares, and <b>${N(all.suit)} hectares<\/b> (${P(all.share,0)}) are suitable for panels and crops together. ${mines.some(r=>r.blank)?`${E(mines.filter(r=>r.blank).map(r=>r.name).join(', '))} has no land use plate, so it is left blank. Every other mine has suitable land`:'Every mine has suitable land'}, and the same crops can be grown at each: ${E(grown.join(', '))}. Click a column to sort; click a mine to open it.`;
+  q('#cmp-lede').innerHTML=`There are <b>${mines.length} mines<\/b> covering ${N(all.total)} hectares, and <b>${N(all.suit)} hectares<\/b> (${P(all.share,0)}) are suitable for panels and crops together. ${mines.some(r=>r.blank)?`${E(mines.filter(r=>r.blank).map(r=>r.name).join(', '))} has no land use plate, so it is left blank. ${landWords(mines,true)}`:landWords(mines)}, and the same crops can be grown at each: ${E(grown.join(', '))}. Click a column to sort; click a mine to open it.`;
   const cell=(r,[k,,u,d])=>{const v=val(r,k),t=isFinite(v)?N(v,d)+(u==='%'?'%':''):'–';return k===sk&&r.i>=0&&isFinite(v)?`<td class="bar-c"><i style="width:${Math.max(0,v/mx)*88}%"><\/i><span>${t}<\/span><\/td>`:`<td>${t}<\/td>`};
   q('#cmp-t').innerHTML=`<tr><th>Mine<\/th>${cols.map(([k,n,u])=>`<th data-s="${k}" class="${k===sk?'on':''}" tabindex="0">${n}${k===sk?(S.cmpDir<0?' ↓':' ↑'):''}${u&&u!=='%'?`<small>${u==='₹ crore'?CU()+' '+UN():u}<\/small>`:''}<\/th>`).join('')}<\/tr>`
    +mines.map(r=>`<tr><td><a href="${H(r.i,'fin')}">${E(r.name)}<\/a>${r.state?` <span class="wsum">${E(String(r.state))}<\/span>`:''}<\/td>${cols.map(c=>cell(r,c)).join('')}<\/tr>`).join('')
@@ -484,10 +487,10 @@ function renderMethod(){qa('#m-asm [data-sum]').forEach(e=>{try{e.textContent=SU
   q('#m-crit').innerHTML=S.cg.map((gn,gi)=>`<div class="cgrp ${tint[gi%3]}"><h3>${E(gn.replace(/ Criteria$/,''))}<\/h3><div class="cgrid">${D.criteria.map((c,j)=>S.ci[c.key]&&S.ci[c.key].g===gn?`<div class="ccard"><b>${E(c.label)}<\/b><span>${E(S.ci[c.key].t)}<\/span><\/div>`:'').join('')}<\/div><\/div>`).join('');}
 
 /* ---------- bar, render, routes ---------- */
-function renderBar(){const bl=blankMine(selected),k=kp(),b=S.base,T=[['suit','Suitable Land Total',N(k.suit)+'<small>ha<\/small>',0],['used','Suitable Land Used',N(k.used)+'<small>ha<\/small>',0],['mw','Solar capacity',N(k.mw,1)+'<small>MW<\/small>',1],['inv','Investment',cr(k.inv),0],['irr','Return a year',P(k.irr),null],['pay','Money back in',typeof k.pay==='number'?N(k.pay)+'<small>years<\/small>':E(String(k.pay)),0],['jobs','Jobs each year',N(k.jobs),0]];
+function renderBar(){const bl=blankMine(selected),nl=noLand(selected),NL={suit:'0<small>ha<\/small>',used:'0<small>ha<\/small>',mw:'0<small>MW<\/small>'},k=kp(),b=S.base,T=[['suit','Suitable Land Total',N(k.suit)+'<small>ha<\/small>',0],['used','Suitable Land Used',N(k.used)+'<small>ha<\/small>',0],['mw','Solar capacity',N(k.mw,1)+'<small>MW<\/small>',1],['inv','Investment',cr(k.inv),0],['irr','Return a year',P(k.irr),null],['pay','Money back in',typeof k.pay==='number'?N(k.pay)+'<small>years<\/small>':E(String(k.pay)),0],['jobs','Jobs each year',N(k.jobs),0]];
   q('#kpis').innerHTML=T.map(([id,l,v,d])=>{let fl=false;if(b&&typeof k[id]==='number'&&typeof b[id]==='number'&&!same(k[id],b[id])){const df=id==='irr'?(k[id]-b[id])*100:k[id]-b[id];fl=Math.abs(df)>=(id==='irr'||d===1?0.05:0.5)}
-    return`<div class="kpi${fl?' flash':''}" data-kpi="${id}"><b>${l}<\/b><strong>${bl?'–':v}<\/strong><\/div>`}).join('');
-  qa('.lg-suit').forEach(e=>e.textContent=suitText());
+    return`<div class="kpi${fl?' flash':''}" data-kpi="${id}"><b>${l}<\/b><strong>${bl?'–':nl?NL[id]||'–':v}<\/strong><\/div>`}).join('');
+  qa('.lg-suit').forEach(e=>e.textContent=suitText());qa('.lu-note').forEach(e=>{const h=landNote();if(!e.hidden&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}});
   clearTimeout(S.ft);S.ft=setTimeout(()=>qa('.kpi.flash').forEach(e=>e.classList.remove('flash')),900);
   $('mine-title').value=selected;{const o=$('mine-title').selectedOptions[0],t=$('mine-title-txt');if(t)t.textContent=o?o.textContent:''}if(document.activeElement&&document.activeElement.id==='bar-mine')return;
   const ch=changes();q('#bar-2').innerHTML=(S.page==='mine'&&!bl?TABS.map(([id,n])=>`<button type="button" class="tab t-${id}${id===S.tab?' on':''}" data-tab="${id}"><i><\/i>${n}<\/button>`).join(''):'')+`<span class="sp"><\/span><label class="minesel">Mine <select id="bar-mine" aria-label="Mine">${mineOpts()}<\/select><\/label><span class="chg" title="${E(ch.join(', '))}">${ch.length?ch.length+(ch.length===1?' change':' changes')+' from the starting values':'Starting values'}<\/span>${ch.length?'<button type="button" class="reset" id="reset-all">Reset everything<\/button>':''}`;
@@ -503,7 +506,7 @@ function hover(e){const card=S.hov;if(e.pointerType==='touch'||!card)return;cons
   if(S.hovK!==k||S.hovV!==S.ver){const m=allMines().find(x=>x.i===k);S.hovK=k;S.hovV=S.ver;card.innerHTML=`<b>${E(m.name)}<\/b><span>${E(String(m.state||''))}<\/span>${m.blank?`<p>${NO_PLATE_MSG}<\/p>`:`<dl><dt>Suitable land<\/dt><dd>${N(m.suit)} ha<\/dd><dt>Solar capacity<\/dt><dd>${N(m.mw)} MW<\/dd><dt>To build<\/dt><dd>${crT(m.inv)}<\/dd><dt>Return a year<\/dt><dd>${P(m.irr)}<\/dd><\/dl>`}${k===selected?'':'<em>Click to open<\/em>'}`}
   card.hidden=false;const x=e.clientX-r.left,y=e.clientY-r.top,w=card.offsetWidth,hh=card.offsetHeight;card.style.left=Math.max(6,Math.min(r.width-w-6,x+14))+'px';card.style.top=Math.max(6,Math.min(r.height-hh-6,y+14))+'px'}
 function render(){if(!S.ready)return;const p=S.page;clampCap();if(p==='home')return;renderBar();
-  if(p==='mine'){q('#pg-mine').hidden=blankMine(selected);renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar-t'));sync(q('#mhead'))}
+  if(p==='mine'){q('#pg-mine').hidden=blankMine(selected)||noLand(selected);renderMine();sync(q('#pg-mine'))}else if(p==='compare')renderCompare();else if(p==='method'){sync(q('#pg-method'));renderMethod()}sync(q('#bar-t'));sync(q('#mhead'))}
 function route(){if(!S.ready)return;const h=location.hash.replace(/^#\/?/,'').split('/'),was=S.page;let page=['compare','method','mine'].includes(h[0])?h[0]:'home',m=selected;
   if(page==='mine'){m=h[1]!=null&&h[1]!=='all'&&+h[1]>=0&&+h[1]<D.mines.length?+h[1]:-1;S.tab=TABS.some(t=>t[0]===h[2])?h[2]:'fin'}
   if(page==='home')m=-1;
@@ -570,13 +573,19 @@ const PLATE_KEY=[['Settlements',[['Urban Settlements','bc5b8a'],['Rural Settleme
   ['Water Body',[['Water Body','3632ff']]]];
 /* under the suitable / unsuitable legend: the number in the Suitable land box, out of the mine's hectares. renderBar writes it together with the box. */
 const suitText=()=>{const t=sel();return blankMine(selected)?NO_PLATE_MSG:`${N(kp().suit)} of ${N(t.total)} hectares are suitable for Agri-PV`};
-function suitLine(){const l0=legend;legend=function(){l0();if(!['final','onlyS','onlyU'].includes($('layer-sel').value))return;const lg=$('legend');
+/* which land uses count as suitable: read from the scores on the method page, so it follows any change there. A group whose classes differ is listed class by class. */
+const LU_NAME={Agriculture:'agriculture areas',Settlements:'settlements',Forest:'forests','Plantation Area':'plantation',Scrubs:'scrubs','Waste Land':'waste land','Mining Area':'mining area','Water Body':'water body'};
+function landNote(){const c=D.criteria.find(c=>c.key==='landuse');if(!c||!c.categories[0].group)return'';const G=new Map(),yes=[],no=[],sc=x=>{const v=catScores.landuse[x.code];return v>0&&v<4};
+  c.categories.forEach(x=>{if(x.group)G.set(x.group,[...(G.get(x.group)||[]),x])});
+  Object.keys(LU_NAME).filter(g=>G.has(g)).forEach(g=>{const a=G.get(g),n=a.filter(sc).length;if(n===a.length)yes.push(LU_NAME[g]||g.toLowerCase());else if(!n)no.push(LU_NAME[g]||g.toLowerCase());else a.forEach(x=>(sc(x)?yes:no).push(x.name.toLowerCase().replace(/\bob\b/,'OB')))});
+  return`<span><b>Suitable<\/b> = ${E(yes.join(', ')||'none')}<\/span><span><b>Unsuitable<\/b> = ${E(no.join(', ')||'none')}<\/span>`}
+function suitLine(){const l0=legend;legend=function(){l0();const on=['final','onlyS','onlyU'].includes($('layer-sel').value);qa('.lu-note').forEach(e=>{e.hidden=!on;if(on)e.innerHTML=landNote()});if(!on)return;const lg=$('legend');
     lg.innerHTML=`<span class="lg-row">${lg.innerHTML}<\/span><span class="lg-suit">${suitText()}<\/span>`}}
 function platesLayer(mapEl){const src=$('plates');if(!src)return;
   const P=JSON.parse(src.textContent),lab=q('#layer-sel',mapEl).closest('label');let on=false;mapEl.classList.add('has-plates');
   P.forEach(p=>{p.img=new Image();p.img.onload=()=>draw();p.img.src=p.src});
   const seg=document.createElement('span');seg.className='seg';seg.setAttribute('role','group');seg.setAttribute('aria-label','What the map shows');
-  seg.innerHTML='<button type="button" data-v="0" aria-pressed="true">Suitable / unsuitable<\/button><button type="button" data-v="1" aria-pressed="false">Land Use and Reclamation<\/button>';q('.mapopts',mapEl).prepend(seg);
+  seg.innerHTML='<button type="button" data-v="0" aria-pressed="true">Suitable / unsuitable<\/button><button type="button" data-v="1" aria-pressed="false">Land Use and Reclamation<\/button>';q('.mapopts',mapEl).prepend(seg);{const n=document.createElement('p');n.className='lu-note';q('#legend',mapEl).before(n)}
   seg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||(b.dataset.v==='1')===on)return;const W=canvas.clientWidth,H=canvas.clientHeight;
     on=b.dataset.v==='1';qa('button',seg).forEach(x=>x.setAttribute('aria-pressed',x===b));lab.style.display=on?'none':'';legend();grow();draw();
     S.keepView=canvas.clientHeight!==H||canvas.clientWidth!==W}); // a pixel of rounding must not fit the map again
@@ -585,7 +594,7 @@ function platesLayer(mapEl){const src=$('plates');if(!src)return;
   function grow(){let d=0;if(on&&opts.offsetHeight){const h=opts.offsetHeight;on=false;legend();const h0=opts.offsetHeight;on=true;legend();d=h-h0}
     document.documentElement.style.setProperty('--key',d+'px')}
   let ow=0;new ResizeObserver(()=>{const w=opts.clientWidth;if(w&&w!==ow){ow=w;grow()}}).observe(opts);
-  legend=function(){mapEl.classList.toggle('plates-on',on);if(!on)return l0();
+  legend=function(){mapEl.classList.toggle('plates-on',on);if(!on)return l0();qa('.lu-note').forEach(e=>e.hidden=true);
     const sw=h=>`<span class="sw" style="background:#${h}${h==='ffffff'?';box-shadow:inset 0 0 0 1px #9AA59E':''}"><\/span>`;
     /* a box for each group; a group with one class is a single line */
     const K=PLATE_KEY.map(([g,c])=>c.length<2?`<div class="lg one"><b>${sw(c[0][1])}${g}<\/b><\/div>`:`<div class="lg"><b>${g}<\/b>${c.map(([n,h])=>`<span>${sw(h)}${n}<\/span>`).join('')}<\/div>`);
