@@ -22,8 +22,8 @@ const S={tab:'fin',jobs:'run',capWant:100,model:2,cur:'inr',windOn:false,ver:0,r
 const MODEL={1:'NCL uses part, sells the rest',2:'NCL uses all the power it can'},MODEL_L={1:'part used by NCL, the rest sold',2:'all the power used by NCL'};
 const mc=()=>S.model===1?'C':'D';
 const story=document.getElementById('story');
-/* starting values of this version: the plant takes 25% of the suitable land, and the all-mines row carries the engine's own name for it */
-try{Object.assign(FM_START,{'Dashboard!C13':'Full mine','Dashboard!C15':.25,'Site_NCL!A16':FM_ALL})}catch(e){}
+/* starting values of this version: the plant takes all of the suitable land, and the all-mines row carries the engine's own name for it */
+try{Object.assign(FM_START,{'Dashboard!C13':'Full mine','Dashboard!C15':1,'Site_NCL!A16':FM_ALL})}catch(e){}
 
 /* ---------- small pieces ---------- */
 const clean=t=>{t=String(t??'');try{t=finClean(t)}catch(e){}t=t.replace(/\s*\(as in the SECL model\)/g,'').replace(/Coal India practice: SECL 40 MW model/g,'Industry standard:').replace(/(Coal India's )?SECL( 40 MW)?( ground-mount)? (model|project)/g,'industry standard').replace(/SECL/g,'industry standard').replace(/^industry standard/,'Industry standard');t=t.replace(/Your GIS dashboard/g,'The land study').replace(/NCL dashboard \(/g,'Land study (').replace(/\s*\([^()]*\b(sheet|Capex)\b[^()]*\)/g,'');return t.split(/(?<=[.!?])\s+/).filter(s=>!/ask ncl/i.test(s)&&!/\b(sheet|Capex|on Inputs)\b/.test(s)).join(' ').replace(/\s*\(?ask NCL\)?/ig,'').trim()};
