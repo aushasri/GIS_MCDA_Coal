@@ -62,7 +62,7 @@ NTPC = ('  <li>NTPC. (2021). <em>Technical specification for operation &amp; mai
 LAND_USE_TEXT = [
     ("land use / land cover, average wind speed", "land use, average wind speed"),
     ("<li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>",
-     "<li><b>Land Use</b>: Land use classes read from the NCL 2025 land reclamation monitoring plates. Agriculture scores 3, plantation and scrubs score 2. Forest, water, mining areas, settlements and waste land are unsuitable.</li>"),
+     "<li><b>Land Use</b>: Land use classes read from the NCL 2025 land reclamation monitoring plates. Agriculture scores 3. Settlements, forest, plantation, scrubs, waste land, mining areas and water are unsuitable.</li>"),
     ("This processed LULC layer was used as a snap raster for the remaining data.",
      "This processed LULC layer was used only as a snap raster for the remaining data. Land use was read from the colours of the NCL plates onto the same 30 m cells."),
     ("LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis.",
