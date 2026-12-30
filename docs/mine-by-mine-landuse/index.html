@@ -496,6 +496,22 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 @media (max-width:600px){.kpi{padding:5px 6px 6px;display:flex;flex-direction:column;justify-content:space-between}.kpi b{white-space:normal;font-size:11px;line-height:1.2}.kpi strong{font-size:16px}.kpi strong small{font-size:10px;margin-left:1px}}
 .lu-note{flex:1 1 340px;margin:0;font-size:13px;line-height:1.45;color:var(--ink2)}.lu-note[hidden]{display:none}.lu-note span{display:block}.lu-note b{color:var(--ink);font-weight:600}
 #story .f.crop-sc{display:flex;justify-content:flex-start;gap:14px;border:0;padding:2px 0 8px}
+/* criteria weights panel: with the groups closed, everything fits the panel at its smallest height (400px) */
+#story .mapw .adj{padding:10px 16px 8px}
+#story .mapw .adj>h3{font-size:15px;margin:0 0 2px}
+#story .mapw .adj>p{font-size:12.5px;line-height:1.3;margin:0 0 6px}
+#story .mapw .wgrp>summary{padding:5px 0;font-size:14px;line-height:1.25}
+#story .mapw .wgrp>summary .chev{width:24px;height:24px}
+#story .mapw .adj .chk{padding:4px 0;font-size:13.5px;line-height:1.3;border:0}
+#story .mapw .adj .wnote{font-size:12px;line-height:1.3;margin:0 0 2px}
+#story .mapw .adj h4{margin:4px 0 0;padding-top:6px;font-size:13px;line-height:1.3}
+#story .mapw .adj>.f:not([data-w]){padding:3px 0 2px}
+#story .mapw .adj>.f:not([data-w]) .f-l{font-size:13.5px}
+#story .mapw .adj>.f:not([data-w]) input[type=number]{padding:2px 6px;font-size:13.5px;width:64px}
+#story .mapw .adj>.f:not([data-w]) input[type=range]{margin:0;height:14px}
+#story .mapw .adj>p:last-child{margin:5px 0 0!important}
+@media (min-width:861px) and (max-width:1200px){.mapw .mhead-r,.mapw .adj{height:calc(clamp(430px,calc(100vh - 340px),620px) + var(--key,0px))}}
+@media (max-width:860px){#story .mapw .adj{height:auto;max-height:460px}}
 </style>
 </head>
 <body>
@@ -1665,7 +1681,7 @@ const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version 
 const W_STEP=10,W_GROUPS=[['Solar PV',['ghi','slope','aspect','substation']],['Land Availability and Soil Type',['soil','pm25','landuse']],['Current and Future Water Availability',['reservoir','rain','minewater']]];
 function landInputs(){
   const row=j=>{const c=D.criteria[j];return `<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="${W_STEP}" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="${W_STEP}" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`};
-  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,ks],i)=>`<details class="wgrp"${i?'':' open'}><summary><span>${n}<\/span>${chev}<\/summary>${ks.map(k=>row(at(k))).join('')}<\/details>`).join('');
+  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,ks])=>`<details class="wgrp"><summary><span>${n}<\/span>${chev}<\/summary>${ks.map(k=>row(at(k))).join('')}<\/details>`).join('');
   return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
     ${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
     <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
