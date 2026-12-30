@@ -512,5 +512,16 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .mapw .adj>p:last-child{margin:5px 0 0!important}
 @media (min-width:861px) and (max-width:1200px){.mapw .mhead-r,.mapw .adj{height:calc(clamp(430px,calc(100vh - 340px),620px) + var(--key,0px))}}
 @media (max-width:860px){#story .mapw .adj{height:auto;max-height:460px}}
+/* the two choices above the map sit on the line of the mine's name; the map takes the space saved */
+#story .mhead-l .setup{flex:1 1 560px;width:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px 26px;padding:0;background:none;border:0;border-radius:0}
+#story .mhead-l .su{display:inline-flex;gap:6px 8px}
+#story .mhead-l .su-l{min-width:0;flex-basis:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+#story .mhead-l .su-l select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px 6px 12px;font:600 14px var(--sans);color:var(--ink);cursor:pointer}
+#story .soldn[hidden]{display:none}#story .su-n:empty{display:none}
+#story .mhead-l .overw{flex-basis:100%}
+@media (min-width:861px){.mapw .mhead-r,.mapw .adj{height:calc(clamp(430px,calc(100vh - 236px),700px) + var(--key,0px))!important}}
+@media (max-width:860px){#story .mhead-l .setup{justify-content:flex-start;flex-basis:100%}}
+#story .mapw .title-sel{font-size:22px;line-height:1.25;padding-top:2px;padding-bottom:3px}
+#story .mhead.mapw{padding-top:0;row-gap:8px}
 </style>
 </head>
