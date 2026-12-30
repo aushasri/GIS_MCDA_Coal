@@ -225,11 +225,11 @@ def main():
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
             (out, OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
             (out_land, OUT_MINE_LAND, plates + html_model, story_w, "weights version with NCL 2025 land use")):
-        if target.startswith(ARCHIVE + os.sep) and "--archive" not in sys.argv:
-            continue
         engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         if engine.count(start) != 1:
             sys.exit("dashboard/index.html is missing FM_START")
+        if target.startswith(ARCHIVE + os.sep) and "--archive" not in sys.argv:
+            continue
         engine = engine.replace(start, start + shares)
         engine, n = re.subn(r"  <li>Scherfler, M\..*?</li>\n", "", engine)
         engine, n2 = re.subn(r"  <li>Reher, T\.", lambda m: REDDY + m.group(), engine)
