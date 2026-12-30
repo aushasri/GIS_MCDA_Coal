@@ -194,13 +194,13 @@ function shell(){story.innerHTML=`<div class="wrap">
 const TAX_URL='https://www.incometaxindia.gov.in/w/depreciation-under-the-income-tax-act';
 /* sources added with the 30 Dec 2026 changes; buildMethod puts them into the reference list in alphabetical order */
 const REFS=[['Financial Benchmarks India Pvt Ltd (2026). Reference rate, rupees per US dollar, 23 December 2026.','https://www.fbil.org.in/'],
- ['Northern Coalfields Limited (2025). Annual Report 2024-25: total energy use of 479.4 million units, as summarised by SustainabilityReports.com.','https://www.sustainabilityreports.com/northern-coalfields/2025/annual-report'],
+ ['Northern Coalfields Limited (2023). Annual Report 2022-23, p. 95: total energy use of 477 million units.','https://d3u7ubx0okog7j.cloudfront.net/documents/NCL_0hr674y.pdf'],
  ['Coal India Limited (2026). Office order CIL/C-5B/JBCCI/JC/VDA/47, 12 October 2026: wages of contractors’ workers in mining activities, 1 October 2026 to 31 March 2027.',''],
  ['Income Tax Department, Government of India (2026). Depreciation under the Income-tax Act; Income-tax Act, 2025, section 33.',TAX_URL],
  ['Madhya Pradesh Electricity Regulatory Commission (2026). Aggregate Revenue Requirement and Retail Supply Tariff Order for FY 2026-27, Tariff Schedule HV-2 Coal Mines.','https://portal.mpcz.in/upload_files/pdf/mperc_regulation/tariff_details/HT_tariff/Tariff_HT_Year_26_27.pdf'],
  ['Ministry of Labour and Employment, Chief Labour Commissioner (Central) (2026). Order of 30 September 2026: minimum wages with variable dearness allowance from 1 October 2026.',''],
  ['Ministry of New and Renewable Energy (2026). Office Memorandum No. 283/80/2026-GRID SOLAR, 16 December 2026: ALMM List-II for solar cells in net-metering and open-access projects.','https://mnre.gov.in/static/uploads/2026/12/73b53fd0821e88221b88f0d1e32eb0e8.pdf'],
- ['Uttar Pradesh Electricity Regulatory Commission (2026). Tariff order for FY 2026-27, 2 July 2026, Table 9-10.','https://www.uperc.org/App_File/UPPCLTariffOrder-pdf72202630151PM.pdf']];
+ ['U.P. Power Corporation Limited (2026). Approved tariff for FY 2026-27, HV-2 Large and Heavy Power.','https://www.dvvnl.org/UploadFiles/tariffPlan/Press%20English_FY%202026-27.pdf']];
 function addRefs(){const ul=q('#m-refs ul.refs');if(!ul||ul.dataset.x)return;ul.dataset.x=1;REFS.forEach(([t,u])=>{const li=document.createElement('li');li.textContent=t+' ';if(u){const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=u;li.appendChild(a)}
   const nx=[...ul.children].find(x=>x.textContent.trim().localeCompare(t)>0);ul.insertBefore(li,nx||null)})}
 const DCR_HINT='Solar plants like this one commissioned after 31 December 2026 must use cells from the approved Indian list (MNRE, 16 December 2026). Choose No only if the plant has an exemption.';
@@ -250,8 +250,8 @@ function buildMine(){
     ${more('All solar cost assumptions',inputRows(45,66))}${more('All farm set-up costs',inputRows(68,80))}`)
   +acc('power',o('power'),
    `<h3>Who uses the power<\/h3>${model}
-    ${fld(DB+'C33',{label:'Electricity NCL uses in a year',unit:'crore units',hint:'479.4 million units in 2024-25. NCL cannot use more solar power than this: anything above it is sold to the grid.'})}
-    <h4>Prices<\/h4>${fld(DB+'C34',{label:'Tariff region',select:1,names:FM_DV[DB+'C34'].map(reg)})}<div id="tariff-f"><\/div><p class="wnote">Madhya Pradesh: the energy charge for coal mines in the state tariff order for 2026-27 (₹7.53 a unit up to 50% load factor, ₹6.54 above it; the mid-point is used), without fixed charges, because solar does not reduce them. Uttar Pradesh: the average billing rate for large industry in the state tariff order for 2026-27, which includes fixed charges. All mines together: the two weighted by suitable land.<\/p>
+    ${fld(DB+'C33',{label:'Electricity NCL uses in a year',unit:'crore units',hint:'477 million units in 2022-23. NCL cannot use more solar power than this: anything above it is sold to the grid.'})}
+    <h4>Prices<\/h4>${fld(DB+'C34',{label:'Tariff region',select:1,names:FM_DV[DB+'C34'].map(reg)})}<div id="tariff-f"><\/div><p class="wnote">Madhya Pradesh: the energy charge for coal mines in the state tariff order for 2026-27 (₹7.53 a unit up to 50% load factor, ₹6.54 above it; the mid-point is used). Uttar Pradesh: the energy charge for large industry at 33 kV in the state tariff for 2026-27 (₹6.80 a unit). All mines together: the two weighted by suitable land. Fixed charges are left out, because solar does not reduce them.<\/p>
     <h4>Getting the power to NCL<\/h4>${fld(DB+'C30',{label:'Route',select:1})}${fld(DB+'C31',{label:'Share of self-use power that is banked',min:0,max:50,step:1,hint:'Banking: power NCL cannot use at noon is lent to the grid and taken back later.'})}${fld(DB+'C32',{label:'Units the distribution company keeps as a banking fee',min:0,max:15,step:0.5})}
     ${fld('Inputs!B120',{label:'Yearly rise in the grid sale price'})}`)
   +acc('sens',o('sens'),'')+`<\/section>`;
