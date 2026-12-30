@@ -198,7 +198,8 @@ function shell(){story.innerHTML=`<div class="wrap">
 
 const TAX_URL='https://www.incometaxindia.gov.in/w/depreciation-under-the-income-tax-act';
 /* sources added with the 30 Dec 2026 changes; buildMethod puts them into the reference list in alphabetical order */
-const REFS=[['Financial Benchmarks India Pvt Ltd (2026). Reference rate, rupees per US dollar, 23 December 2026.','https://www.fbil.org.in/'],
+const REFS=[['Assam Agricultural University. Dinanath grass cultivation guidance (two cuts a year).',''],['Department of Animal Husbandry and Dairying. Green fodder rate in a daily feed budget, ₹2 a kg.',''],['ICAR-Indian Grassland and Fodder Research Institute. Bundel Dinanath-3: 28.8 t/ha average, 43.6 t/ha potential.',''],['ICRISAT. Stylo: 30 to 35 fresh t/ha a year, p. 39.',''],['Livestock practices handbook. Stylo, p. 173 (three to four cuts a year).',''],['National Horticulture Board. Lemongrass (four mature cuts a year).',''],
+ ['Financial Benchmarks India Pvt Ltd (2026). Reference rate, rupees per US dollar, 23 December 2026.','https://www.fbil.org.in/'],
  ['Northern Coalfields Limited (2023). Annual Report 2022-23, p. 95: total energy use of 477 million units.','https://d3u7ubx0okog7j.cloudfront.net/documents/NCL_0hr674y.pdf'],
  ['Coal India Limited (2026). Office order CIL/C-5B/JBCCI/JC/VDA/47, 12 October 2026: wages of contractors’ workers in mining activities, 1 October 2026 to 31 March 2027.',''],
  ['Income Tax Department, Government of India (2026). Depreciation under the Income-tax Act; Income-tax Act, 2025, section 33.',TAX_URL],
@@ -233,7 +234,7 @@ function buildMine(){
     <h4>Panel washing<\/h4>${washFields()}
     <h4>Pay <small>day wages<\/small><\/h4>${wageFields()}
     <h4>Extra staff on top of the published figures<\/h4>${extraFields()}`)
-  +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; the shares should add up to 100%<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="w-warn" id="crop-warn" role="alert" hidden><\/p><p class="note">Six crops were tested on NCL mine soil (BHU study): their yields are used in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
+  +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; the shares should add up to 100%<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="f crop-sc"><span class="f-l">Yield scenario<\/span><span class="f-c"><span class="seg" data-k="Crops!B47" role="group" aria-label="Yield scenario"><button type="button" data-v="Low">Low<\/button><button type="button" data-v="Base">Base<\/button><button type="button" data-v="High">High<\/button><\/span><\/span><\/div><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="w-warn" id="crop-warn" role="alert" hidden><\/p><p class="note">Sales are area × harvests × yield × price, before losses from panel shade. Six crops were tested on NCL mine soil (BHU study), so their yields count in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
    `<h3>Farm and water<\/h3>${fld(DB+'C17',{label:'Share of the land kept under crops',min:50,max:95,step:1,hint:'88% of an Agri-PV site stays farmable (Singh et al., 2025).'})}${fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}${fld('Inputs!B100',{label:'Irrigation water saved by panel shade'})}
     ${fld('Inputs!B110',{label:'First-year yield of untested crops',hint:'As a share of full yield.'})}${fld('Inputs!B111',{label:'Second-year yield of untested crops'})}${fld('Inputs!B108',{label:'Yearly rise in crop prices'})}${fld('Inputs!B122',{label:'Share of crop profit kept by NCL'})}
     ${more('All water assumptions',inputRows(100,106))}${more('All crop assumptions',inputRows(108,114))}`)
@@ -273,21 +274,23 @@ const CROPS=[53,54,55,56,57,58,59,60],cropOn=()=>CROPS.filter(r=>FM.raw(DB+'C'+r
 const cropTotal=()=>cropOn().reduce((s,r)=>s+100*(+FM.raw(DB+'D'+r)||0),0);
 function setCrop(k,v){const on=cropOn(),eq=on.every(r=>same(FM.raw(DB+'D'+r),1/on.length));setK(k,v);
   if(eq){const now=cropOn();now.forEach(r=>{FM.set(DB+'D'+r,1/now.length);S.touched.add(DB+'D'+r)})}}
-function buildCrops(){let h='<tr><th>Crop<\/th><th>Grow<\/th><th>Share of land<\/th><th>Area<\/th><th>Yield<\/th><th>Price<\/th><th>Sales at full yield<\/th><\/tr>';
-  for(let r=53;r<=60;r++){const c=r-41,n=String(FM.raw(DB+'B'+r)),al=` aria-label="${E(n)}`;S.labels[DB+'C'+r]=n+': grown';S.labels[DB+'D'+r]=n+': land share';S.labels['Crops!I'+c]=n+': yield';S.labels['Crops!L'+c]=n+': price';
+/* the yield boxes show, and change, the figures of the yield scenario in use */
+const cropYieldKeys=root=>qa('[data-cy]',root).forEach(el=>el.dataset.k='Crops!'+({Low:'D',High:'F'}[FM.raw('Crops!B47')]||'E')+el.dataset.cy);
+function buildCrops(){S.labels['Crops!B47']='Yield scenario';let h='<tr><th>Crop<\/th><th>Grow<\/th><th>Share of land<\/th><th>Area<\/th><th>Harvests a year<\/th><th>Yield each harvest<\/th><th>Price<\/th><th>Sales at full yield<\/th><\/tr>';
+  for(let r=53;r<=60;r++){const c=r-41,n=String(FM.raw(DB+'B'+r)),al=` aria-label="${E(n)}`;S.labels[DB+'C'+r]=n+': grown';S.labels[DB+'D'+r]=n+': land share';S.labels['Crops!C'+(r-4)]=n+': harvests a year';['D','E','F'].forEach((l,i)=>S.labels['Crops!'+l+(r-4)]=n+': '+['low','base','high'][i]+' yield');S.labels['Crops!L'+c]=n+': price';
     h+=`<tr class="croprow" data-r="${r}"><td>${E(n)}<div class="wsum">${E(String(FM.raw('Crops!D'+c)||'').replace(/^Zone \d – /,'').replace(/^./,x=>x.toUpperCase()))}${FM.raw('Crops!K'+c)==='Yes'?', tested on NCL soil':''}<\/div><\/td>
      <td><input type="checkbox" class="tog" data-k="${DB}C${r}"${al}, grow"><\/td><td><input type="number" step="any" data-k="${DB}D${r}" data-pct="1" data-share min="0" max="100"${al}, share of land"> %<\/td><td data-o="${DB}F${r}"><\/td>
-     <td><input type="number" step="any" data-k="Crops!I${c}"${al}, yield"> t/ha<\/td><td>₹ <input type="number" step="any" data-k="Crops!L${c}"${al}, price" style="width:84px"> /t<\/td><td data-o="${DB}G${r}"><\/td><\/tr>`}
-  q('#crop-t').innerHTML=h+'<tr class="tot"><td>Total<\/td><td><\/td><td id="crop-tp"><\/td><td id="crop-ta"><\/td><td><\/td><td><\/td><td id="crop-ts"><\/td><\/tr>'}
+     <td><input type="number" min="0" step="1" data-k="Crops!C${r-4}"${al}, harvests a year" style="width:56px"><\/td><td><input type="number" min="0" step="any" data-k="Crops!E${r-4}" data-cy="${r-4}"${al}, yield for each harvest"> t/ha<\/td><td>₹ <input type="number" step="any" data-k="Crops!L${c}"${al}, price" style="width:84px"> /t<\/td><td data-o="Crops!R${c}"><\/td><\/tr>`}
+  q('#crop-t').innerHTML=h+'<tr class="tot"><td>Total<\/td><td><\/td><td id="crop-tp"><\/td><td id="crop-ta"><\/td><td><\/td><td><\/td><td><\/td><td id="crop-ts"><\/td><\/tr>'}
 
 
 /* ---------- keeping controls in step with the model ---------- */
-function sync(root){root=root||story;
+function sync(root){root=root||story;cropYieldKeys(root);
   qa('[data-k]',root).forEach(el=>{if(el.closest('#m-score,#m-study'))return;const k=el.dataset.k,raw=FM.raw(k);
     if(el.classList.contains('seg'))qa('button',el).forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.v)===String(raw))));
     else if(el.type==='checkbox')el.checked=raw==='Yes';
     else if('share' in el.dataset&&(el.disabled=FM.raw(k.replace('!D','!C'))!=='Yes'))el.value=''; // a crop that is not grown has no share
-    else if(el!==document.activeElement){if(el.tagName==='SELECT')el.value=String(raw);else el.value='share' in el.dataset?+(raw*100).toFixed(2):typeof raw==='number'?+((el.dataset.pct?raw*100:raw).toPrecision(10)):raw??''}
+    else if(el!==document.activeElement){if(el.tagName==='SELECT')el.value=String(raw);else el.value='cy' in el.dataset?+(+raw).toFixed(2):'share' in el.dataset?+(raw*100).toFixed(2):typeof raw==='number'?+((el.dataset.pct?raw*100:raw).toPrecision(10)):raw??''}
     const f=el.closest('.f');if(f)f.classList.toggle('changed',changed(k))});
   qa('[data-lg]',root).forEach(el=>{const id=el.dataset.lg,v=lval(id);if(el.type==='checkbox')el.checked=v;else if(el!==document.activeElement)el.value=v;
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
@@ -329,7 +332,7 @@ function labourBreakEven(est,now){if(!(est>0))return 0;const k=FM.raw(FARM_K),ok
 function farmPay(f,fl,J){const sales=f.crop,cost=g('Opex!G21')/100,gap=cost-sales,oth=cost-fl,dBe=fl>0?J.dha*(sales-oth)/fl:NaN,short=gap>0,dOk=short?labourBreakEven(dBe,J.dha):0;
   const rows=cropOn().map(r=>[String(FM.raw(DB+'B'+r)).replace(/\s*\(.*\)/,''),g('Crops!L'+(r-25)),g('Crops!K'+(r-25)),g('Crops!M'+(r-25))]).sort((a,b)=>b[3]-a[3]),good=rows.filter(x=>x[3]>0).map(x=>x[0].toLowerCase()),bad=rows.filter(x=>x[3]<0).map(x=>x[0]);
   return`<div class="card"><h3>${short?'What would make the farm pay':'What keeps the farm in profit'}<\/h3>
-   <p class="note" style="margin-top:0">${short?`In the first year the farm earns ${crT(sales)} and costs ${crT(cost)}.${dOk&&good.length?' Either of these can close the gap:':''}`:`In the first year the farm earns ${crT(sales)} and costs ${crT(cost)}, leaving ${crT(sales-cost)}.${bad.length?` ${E(bad.join(', '))} ${bad.length===1?'loses':'lose'} money on every hectare. The farm stays ahead because ${E(good.slice(0,2).join(' and '))} earn far more than they cost; moving land to them raises the profit.`:''}`}<\/p>
+   <p class="note" style="margin-top:0">${short?`In the first year the farm earns ${crT(sales)} and costs ${crT(cost)}.${dOk&&good.length?' Ways to close the gap:':''}`:`In the first year the farm earns ${crT(sales)} and costs ${crT(cost)}, leaving ${crT(sales-cost)}.${bad.length?` ${E(bad.join(', '))} ${bad.length===1?'loses':'lose'} money on every hectare. The farm stays ahead because ${E(good.slice(0,2).join(' and '))} earn far more than they cost; moving land to them raises the profit.`:''}`}<\/p>
    ${short?`<ul class="pay">${dOk?`<li>Change field labour to <b>${N(dOk)} days a hectare<\/b> in place of ${N(J.dha)}.<\/li>`:`<li>Labour alone cannot do it: the other costs are already above the sales.<\/li>`}<li>${good.length?`Increase land under crops that earn more than they cost: <b>${E(good.join(', '))}<\/b>.`:'None of the crops grown now earns more than it costs on a hectare.'}<\/li><\/ul>`:''}
    <div class="scroll"><table class="t"><tr><th>For each hectare, at full yield<\/th><th>Sales<\/th><th>Cost<\/th><th>Left<\/th><\/tr>${rows.map(([n,s,k,m])=>`<tr><td>${E(n)}<\/td><td>${rs(s)}<\/td><td>${rs(k)}<\/td><td><b style="white-space:nowrap">${m<0?'−':''}${rs(Math.abs(m))}<\/b><\/td><\/tr>`).join('')}<\/table><\/div>
    <p class="note">Every crop is charged the same ${N(J.dha)} labour days a hectare at ${rs(g('Inputs!B89'))} a day. Untick a crop or change its share in the crop plan above and these figures follow.<\/p><\/div>`}
@@ -380,7 +383,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   qa('#crop-t .croprow').forEach(tr=>tr.classList.toggle('offc',FM.raw(DB+'C'+tr.dataset.r)!=='Yes'));
   {const t=cropTotal(),n=cropOn().length,ok=!n||Math.abs(t-100)<0.05,w=$('crop-warn');set('crop-tp',(ok&&n?100:+t.toFixed(2))+' %');$('crop-tp').classList.toggle('over',!ok);
     w.hidden=ok;w.innerHTML=ok?'':`<b>Land shares ${t>100?'above':'below'} 100%<\/b> The total is ${+t.toFixed(2)}%. Until it is 100%, the results use the shares scaled ${t>100?'down':'up'} to 100%.`}
-  set('crop-ta',N(g('Crops!H23'))+' ha');set('crop-ts',lk(g('Crops!N23')));
+  set('crop-ta',N(g('Crops!H23'))+' ha');set('crop-ts',lk(g('Crops!R23')));
   const wn=f.wNeed,wa=f.wAvail,wm=Math.max(wn,wa,g('Water!B22')/1e5)||1,grown=[];for(let r=53;r<=60;r++)if(FM.raw(DB+'C'+r)==='Yes')grown.push(String(FM.raw(DB+'B'+r)).replace(/\s*\(.*\)/,'').toLowerCase());
   const fl=L('D12')/100,cult=g('Opex!G18')/100;
   set('h-crops',`${N(f.cult)} hectares under ${grown.length} ${grown.length===1?'crop':'crops'}`);
