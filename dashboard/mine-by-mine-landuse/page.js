@@ -82,7 +82,7 @@ const sel=()=>selected<0?union:results[selected];
 const NM=()=>D.mines.length,NW=()=>['ten','eleven'][NM()-10]||NM(),NWc=()=>{const w=String(NW());return w[0].toUpperCase()+w.slice(1)};
 const mineName=()=>selected<0?`all ${NM()} mines`:D.mines[selected].name;
 const siteRow=()=>selected<0?16:finRow(selected);
-function kp(){const t=sel(),c=mc();return{suit:t.medium+t.high,mw:g(DB+'C18'),inv:g(DB+c+'70'),irr:g(DB+c+'81'),pay:FM.get(DB+c+'84'),jobs:jobs().year}}
+function kp(){const t=sel(),c=mc();return{suit:t.medium+t.high,used:g(DB+'C19'),mw:g(DB+'C18'),inv:g(DB+c+'70'),irr:g(DB+c+'81'),pay:FM.get(DB+c+'84'),jobs:jobs().year}}
 function lcoe(){for(const c of'BCDEFGH'){const v=FM.get('Opex!'+c+'27');if(typeof v==='number')return v}return NaN}
 const tariffRow=()=>43+(+g(DB+'D35')||1);
 const scenCol=()=>['B','C','D'][(+FM.raw(DB+'C40')||1)-1]||'B';
@@ -106,6 +106,9 @@ const sizeMode=()=>({'Full mine':'full','Type MW':'type'})[FM.raw(DB+'C13')]||'n
 /* power sold to the grid: none is the option where NCL uses all it can; any other share is the part-sold option with that split */
 const SOLD=[[0,'None'],[20,'20%'],[30,'30%'],[50,'50%']],soldPct=()=>S.model===2?0:+(100*(1-FM.raw(DB+'C28'))).toFixed(1);
 function setSold(s){s=Math.min(Math.max(s,0),100);S.base=null;if(s<=0){S.model=2;touch();return}S.model=1;setK(DB+'C28',1-s/100)}
+/* the share of the suitable land the plant takes, however its size was set */
+const luPct=()=>{const t=sel(),a=t.medium+t.high;return a?+(100*g(DB+'C19')/a).toFixed(1):0};
+function setSize(mode,k,v){FM.set(DB+'C13',mode);S.touched.add(DB+'C13');setK(k,v)}
 const soldCtl=()=>`<span class="chips" data-sold role="group" aria-label="Power sold to the grid">${SOLD.map(([v,l])=>`<button type="button" data-sv="${v}">${l}<\/button>`).join('')}<\/span><label class="soldn">or <input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label>`;
 const capMax=()=>Math.max(1,Math.floor((union.medium+union.high)*dens()*10)/10);
 function clampCap(){const m=capMax(),v=Math.min(Math.max(S.capWant,1),m);if(!same(FM.raw(DB+'C14'),v))FM.set(DB+'C14',v);
@@ -181,10 +184,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><label class="title-wrap"><span class="title-sel" id="mine-title-txt" aria-hidden="true"><\/span><select id="mine-title" class="title-pick" aria-label="Mine">${mineOpts()}<\/select><\/label>
    <div class="setup">
-    <div class="su"><b class="su-l">Plant size<\/b><span class="seg" data-k="Dashboard!C13" role="group" aria-label="Plant size"><button type="button" data-v="Match NCL use">What NCL can use<\/button><button type="button" data-v="Full mine">Share of suitable land<\/button><button type="button" data-v="Type MW">Type a size<\/button><\/span>
-     <span class="su-x" data-when="full"><span class="chips" role="group" aria-label="Share of the suitable land used">${[25,50,75,100].map(v=>`<button type="button" data-lu="${v}">${v}%<\/button>`).join('')}<\/span><label class="soldn">or <input type="number" min="1" max="100" step="any" data-k="${LAND_K}" data-pct="1" aria-label="Share of the suitable land used, percent"> %<\/label><\/span>
-     <span class="su-x" data-when="type"><label class="soldn"><input type="number" step="any" data-k="Dashboard!C14" aria-label="Capacity in MW" style="width:84px"> MW<\/label><\/span>
-     <span class="su-n" id="su-note"><\/span><\/div>
+    <div class="su"><b class="su-l" id="lu-l"><\/b><span class="chips" role="group" aria-label="Share of the suitable land used">${[25,50,75,100].map(v=>`<button type="button" data-lu="${v}">${v}%<\/button>`).join('')}<\/span><label class="soldn">or <input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/div>
     <div class="su"><b class="su-l">Power sold to the grid<\/b>${soldCtl()}<span class="su-n" id="sold-note"><\/span><\/div>
     <p class="overw" id="over-w" role="status" hidden><\/p>
    <\/div><\/div>
@@ -239,7 +239,7 @@ function buildMine(){
   +(MAP_WEIGHTS?'':acc('land',`<div class="mapcard mirror"><canvas id="map2" aria-label="Map of suitable and unsuitable land"><\/canvas><\/div>`+o('land'),
    landInputs()))
   +acc('solar',o('solar'),
-   `<h3>Size of the plant<\/h3>${fld(DB+'C13',{label:'How to set the size',names:['Type a size','Share of suitable land','What NCL can use']})}
+   `<h3>Size of the plant<\/h3>${fld(DB+'C13',{label:'How to set the size',names:['Type a size','% of Suitable Land Used','What NCL can use']})}
     ${fld(DB+'C15',{label:'Share of the suitable land used',min:1,max:100,step:1,when:'full'})}${fld(DB+'C14',{label:'Capacity',unit:'MW',when:'type',hint:' ',min:1,max:2190,step:1})}
     ${lfld('density','Solar capacity per hectare',{unit:'MW/ha',min:0.1,max:1.5,step:0.01,hint:'0.42 leaves wide rows for crops. Ordinary solar parks pack in about 1.'})}
     <h4>Panels and losses<\/h4>${fld('Inputs!B24',{label:'DC to AC ratio',unit:''})}${fld('Inputs!B21',{label:'Tilt of the panels',unit:'degrees'})}${fld('Inputs!B23',{label:'Height of the lower panel edge',unit:'m'})}${fld('Inputs!B31',{label:'Output lost to coal dust on the panels',min:0,max:15,step:0.5})}
@@ -295,6 +295,7 @@ function sync(root){root=root||story;
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
     qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb&&left/nb%W_STEP===0?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
   const md=sizeMode(),dcr=String(FM.raw('Inputs!B42'));qa('[data-when]',root).forEach(el=>el.classList.toggle('off',el.dataset.when!==md));qa('[data-dcr]',root).forEach(el=>el.classList.toggle('off',el.dataset.dcr!==dcr));
+  {const u=luPct(),mw=g(DB+'C18');qa('[data-lus]',root).forEach(el=>{if(el!==S.typ)el.value=u});qa('[data-mws]',root).forEach(el=>{el.max=capMax();if(el!==S.typ)el.value=+mw.toFixed(1)});qa('#lu-l',root).forEach(el=>el.textContent=`${u}% of Suitable Land Used`)}
   qa('[data-lu]',root).forEach(b=>b.setAttribute('aria-pressed',String(md==='full'&&same(FM.raw(LAND_K),+b.dataset.lu/100))));
   {const s=soldPct(),chip=SOLD.some(x=>x[0]===s);qa('[data-sold] button',root).forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sv===s)));qa('input[data-soldn]',root).forEach(e=>{if(e!==document.activeElement)e.value=s;e.classList.toggle('on',!chip)})}
   qa('#cur button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cur===S.cur)));qa('.scen-t').forEach(t=>t.dataset.on=String(FM.raw(DB+'C40')))}
@@ -468,7 +469,7 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
   let h=`<input class="asm-find" id="asm-find" type="search" placeholder="Find an assumption, for example steel or tariff" aria-label="Find an assumption">`;
-  h+=`<div class="asm-g"><h3>Main settings<\/h3><div class="f"><span class="f-l">1 crore = 100 lakh<\/span><\/div>${fld(DB+'C13',{label:'How to set the size of the plant',names:['Type a size','Share of suitable land','What NCL can use'],hint:'What NCL can use: the size whose power NCL can use itself in a year, never more than the land holds. Share of suitable land: the plant takes the share set below of the land the map finds suitable. Type a size: you enter the MW yourself.'})}${dk(14,{label:'Size of the plant when you type it',unit:'MW',when:'type',hint:' '})}${dk(15,{label:'Share of the suitable land used',when:'full'})}${[17,22,24,25,26,28,30,31,32,33,34,37,38,39].map(r=>dk(r,r===34?{select:1,names:FM_DV[DB+'C34'].map(reg)}:{select:1})).join('')}${lfld('density','Solar capacity per hectare (MW/ha)',{hint:clean(FM.raw(DB+'E16'))})}
+  h+=`<div class="asm-g"><h3>Main settings<\/h3><div class="f"><span class="f-l">1 crore = 100 lakh<\/span><\/div>${fld(DB+'C13',{label:'How to set the size of the plant',names:['Type a size','% of Suitable Land Used','What NCL can use'],hint:'What NCL can use: the size whose power NCL can use itself in a year, never more than the land holds. % of Suitable Land Used: the plant takes the share set below of the land the map finds suitable. Type a size: you enter the MW yourself.'})}${dk(14,{label:'Size of the plant when you type it',unit:'MW',when:'type',hint:' '})}${dk(15,{label:'Share of the suitable land used',when:'full'})}${[17,22,24,25,26,28,30,31,32,33,34,37,38,39].map(r=>dk(r,r===34?{select:1,names:FM_DV[DB+'C34'].map(reg)}:{select:1})).join('')}${lfld('density','Solar capacity per hectare (MW/ha)',{hint:clean(FM.raw(DB+'E16'))})}
     ${fld(DB+'C40',{label:'Scenario',opts:[1,2,3],names:['Base','Conservative','Optimistic'],hint:'A quick way to test a worse or a better case without changing each number.'})}
     <details class="more" open><summary><i class="chev sm"><\/i>What base, conservative and optimistic mean<\/summary><p class="note" style="margin:4px 0 10px">Base uses every number exactly as entered. Conservative assumes things go worse than planned, optimistic that they go better. Each scenario nudges six groups of numbers at once:<\/p><div class="scroll"><table class="t"><tr><th><\/th><th>Base<\/th><th>Conservative<\/th><th>Optimistic<\/th><\/tr>${sc.map((n,i)=>`<tr><td>${n}<\/td>${'BCD'.split('').map(c=>`<td>${pc(FM.raw('Inputs!'+c+(125+i)))}<\/td>`).join('')}<\/tr>`).join('')}<\/table><\/div><\/details><\/div>`;
   h+=grp('J','Jobs created',jobFields()+skillFields()+extraFields()+'<h4 class="sub">Pay, day wages<\/h4>'+wageFields());
@@ -483,7 +484,7 @@ function renderMethod(){qa('#m-asm [data-sum]').forEach(e=>{try{e.textContent=SU
   q('#m-crit').innerHTML=S.cg.map((gn,gi)=>`<div class="cgrp ${tint[gi%3]}"><h3>${E(gn.replace(/ Criteria$/,''))}<\/h3><div class="cgrid">${D.criteria.map((c,j)=>S.ci[c.key]&&S.ci[c.key].g===gn?`<div class="ccard"><b>${E(c.label)}<\/b><span>${E(S.ci[c.key].t)}<\/span><\/div>`:'').join('')}<\/div><\/div>`).join('');}
 
 /* ---------- bar, render, routes ---------- */
-function renderBar(){const bl=blankMine(selected),k=kp(),b=S.base,T=[['suit','Suitable land',N(k.suit)+'<small>ha<\/small>',0],['mw','Solar capacity',N(k.mw,1)+'<small>MW<\/small>',1],['inv','Investment',cr(k.inv),0],['irr','Return a year',P(k.irr),null],['pay','Money back in',typeof k.pay==='number'?N(k.pay)+'<small>years<\/small>':E(String(k.pay)),0],['jobs','Jobs each year',N(k.jobs),0]];
+function renderBar(){const bl=blankMine(selected),k=kp(),b=S.base,T=[['suit','Suitable Land Total',N(k.suit)+'<small>ha<\/small>',0],['used','Suitable Land Used',N(k.used)+'<small>ha<\/small>',0],['mw','Solar capacity',N(k.mw,1)+'<small>MW<\/small>',1],['inv','Investment',cr(k.inv),0],['irr','Return a year',P(k.irr),null],['pay','Money back in',typeof k.pay==='number'?N(k.pay)+'<small>years<\/small>':E(String(k.pay)),0],['jobs','Jobs each year',N(k.jobs),0]];
   q('#kpis').innerHTML=T.map(([id,l,v,d])=>{let fl=false;if(b&&typeof k[id]==='number'&&typeof b[id]==='number'&&!same(k[id],b[id])){const df=id==='irr'?(k[id]-b[id])*100:k[id]-b[id];fl=Math.abs(df)>=(id==='irr'||d===1?0.05:0.5)}
     return`<div class="kpi${fl?' flash':''}" data-kpi="${id}"><b>${l}<\/b><strong>${bl?'–':v}<\/strong><\/div>`}).join('');
   qa('.lg-suit').forEach(e=>e.textContent=suitText());
@@ -520,6 +521,8 @@ function route(){if(!S.ready)return;const h=location.hash.replace(/^#\/?/,'').sp
 function events(){
   story.addEventListener('input',e=>{const el=e.target;if(el.closest('#m-score,#m-study'))return;
     if('soldn' in el.dataset){const v=parseFloat(el.value);if(isFinite(v))setSold(v);return}
+    if('lus' in el.dataset){S.typ=el;const v=parseFloat(el.value);if(v>0)setSize('Full mine',LAND_K,v/100);return}
+    if('mws' in el.dataset){S.typ=el;const v=parseFloat(el.value);if(v>0)setSize('Type MW',DB+'C14',v);return}
     if(el.dataset.k&&el.tagName==='INPUT'&&el.type!=='checkbox'){if(el.type==='text'){setK(el.dataset.k,el.value);return}let v=parseFloat(el.value);if(!isFinite(v))return;if('share' in el.dataset)v=Math.min(Math.max(v,0),100);if(el.dataset.pct)v/=100;setK(el.dataset.k,v)}
     else if(el.dataset.lg&&el.type!=='checkbox'){const v=parseFloat(el.value);if(isFinite(v))setL(el.dataset.lg,v)}
     else if(el.dataset.wr){setShare(+el.dataset.wr,+el.value);sync(el.closest('.adj'))}
@@ -527,7 +530,7 @@ function events(){
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
   story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr)return;
-    if(el.id==='w-wind'){beginEdit();S.windOn=el.checked;if(!S.windOn)S.imp[WIND()]=NaN;applyWeights();touch();return}if('soldn' in el.dataset){el.value=soldPct();return}if(el.closest('#m-score,#m-study'))return;
+    if(el.id==='w-wind'){beginEdit();S.windOn=el.checked;if(!S.windOn)S.imp[WIND()]=NaN;applyWeights();touch();return}if('soldn' in el.dataset){el.value=soldPct();return}if('lus' in el.dataset){S.typ=null;el.value=luPct();return}if('mws' in el.dataset){S.typ=null;el.value=+g(DB+'C18').toFixed(1);return}if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k===FARM_K&&el.type==='number'){el.value=FM.raw(FARM_K);return}
     if(el.dataset.k===LAND_K&&el.type==='number'){el.value=+(100*FM.raw(LAND_K)).toFixed(2);return}
     if(el.dataset.k===DB+'C14'&&el.type==='number'){const v=FM.raw(DB+'C14');S.capWant=v;el.value=v;return}
@@ -541,7 +544,7 @@ function events(){
   story.addEventListener('click',e=>{const b=e.target.closest('button,a,th');if(!b||b.closest('#m-score,#m-study'))return;
     if(b.dataset.sv!=null){setSold(+b.dataset.sv);return}
     if(b.dataset.cur){S.cur=b.dataset.cur;S.sensVer=-1;touch();return}
-    if(b.dataset.lu){FM.set(DB+'C13','Full mine');S.touched.add(DB+'C13');setK(LAND_K,+b.dataset.lu/100);return}
+    if(b.dataset.lu){setSize('Full mine',LAND_K,+b.dataset.lu/100);return}
     if(b.id==='w-rest'){shareRest();sync(b.closest('.adj'));return}
     if(b.id==='fit-ncl'){setK(DB+'C13','Match NCL use');return}
     if(b.dataset.v!=null&&b.parentElement.dataset.k){const k=b.parentElement.dataset.k,o=FM.raw(k);setK(k,typeof o==='number'?+b.dataset.v:b.dataset.v);return}
@@ -552,6 +555,7 @@ function events(){
     if(b.dataset.t&&b.closest('#m-tabs')){qa('#m-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['study','score','asm'].forEach(n=>q('#m-'+n).hidden=n!==b.dataset.t);return}
     if(b.dataset.s){if(S.cmpSort===b.dataset.s)S.cmpDir=-S.cmpDir;else{S.cmpSort=b.dataset.s;S.cmpDir=-1}renderCompare();return}});
   story.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.s)e.target.click()});
+  story.addEventListener('focusout',e=>{if(e.target.matches('[data-lus],[data-mws]')){S.typ=null;touch()}});
   addEventListener('hashchange',route)}
 
 /* ---------- land-use plates (only in the version that carries them) ---------- */
