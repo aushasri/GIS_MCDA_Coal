@@ -7,8 +7,9 @@ Usage (from the repository folder):
     python build_dashboard.py path/to/data_folder     # an unzipped data folder
 
 The data must contain the mine boundary shapefile and the 12 criterion rasters
-(see README.md). Output: docs/index.html, a single self-contained dashboard file
-that opens in any web browser.
+(see README.md). Output: docs/mine-by-mine-landuse/index.html, a single self-contained dashboard
+file that opens in any web browser. Add --archive to also rebuild the earlier
+versions in docs/archive/.
 """
 import glob
 import os
@@ -25,13 +26,15 @@ from input_files import MINES_SHP  # noqa: E402  (file names live in scripts/inp
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(ROOT, "scripts")
 BUILD = os.path.join(ROOT, "build")
-OUT = os.path.join(ROOT, "docs", "index.html")
-OUT_PARAMS = os.path.join(ROOT, "docs", "set-parameters", "index.html")
-OUT_SIDE = os.path.join(ROOT, "docs", "side-panel", "index.html")
-OUT_FIN = os.path.join(ROOT, "docs", "set-parameters-financial", "index.html")
-OUT_MINE = os.path.join(ROOT, "docs", "mine-by-mine", "index.html")
-OUT_MINE_HTML = os.path.join(ROOT, "docs", "mine-by-mine-html", "index.html")
-OUT_MINE_MAP = os.path.join(ROOT, "docs", "mine-by-mine-weights", "index.html")
+# The earlier versions are archived in docs/archive/ and stay as they are; "--archive" rebuilds them too.
+ARCHIVE = os.path.join(ROOT, "docs", "archive")
+OUT = os.path.join(ARCHIVE, "first-dashboard", "index.html")
+OUT_PARAMS = os.path.join(ARCHIVE, "set-parameters", "index.html")
+OUT_SIDE = os.path.join(ARCHIVE, "side-panel", "index.html")
+OUT_FIN = os.path.join(ARCHIVE, "set-parameters-financial", "index.html")
+OUT_MINE = os.path.join(ARCHIVE, "mine-by-mine", "index.html")
+OUT_MINE_HTML = os.path.join(ARCHIVE, "mine-by-mine-html", "index.html")
+OUT_MINE_MAP = os.path.join(ARCHIVE, "mine-by-mine-weights", "index.html")
 OUT_MINE_LAND = os.path.join(ROOT, "docs", "mine-by-mine-landuse", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model5.xlsx")  # mine-by-mine version
@@ -136,8 +139,18 @@ def fin_script_from(js):
     return "<script>\n" + code.replace("</", "<\\/") + "\n</script>\n"
 
 
+def write_page(path, text, name):
+    """Write one dashboard; an archived one only when the build is run with --archive."""
+    if path.startswith(ARCHIVE + os.sep) and "--archive" not in sys.argv:
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, "w", encoding="utf-8").write(text)
+    print(f"Dashboard ({name}) written to {os.path.relpath(path, ROOT)}")
+
+
 def main():
-    data_dir = find_data(sys.argv[1] if len(sys.argv) > 1 else None)
+    args = [a for a in sys.argv[1:] if a != "--archive"]
+    data_dir = find_data(args[0] if args else None)
     print("Data folder:", data_dir)
     os.environ["NCL_DATA_DIR"] = data_dir
     sys.path.insert(0, SCRIPTS)
@@ -157,17 +170,13 @@ def main():
     if marker not in html:
         sys.exit("dashboard/index.html is missing its main <script> block")
     out = html.replace(marker, '<script id="data" type="application/json">' + data + "</script>\n" + marker, 1)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    open(OUT, "w", encoding="utf-8").write(out)
-    print(f"\nDashboard written to {os.path.relpath(OUT, ROOT)} ({len(out) / 1e6:.1f} MB)")
+    write_page(OUT, out, "first version")
 
     # Second version: criteria weights and assumptions on their own "Set Parameters" tab.
     flag = "const LAYOUT='standard';"
     if flag not in out:
         sys.exit("dashboard/index.html is missing the LAYOUT flag")
-    os.makedirs(os.path.dirname(OUT_PARAMS), exist_ok=True)
-    open(OUT_PARAMS, "w", encoding="utf-8").write(out.replace(flag, "const LAYOUT='parameters';", 1))
-    print(f"Dashboard (Set Parameters version) written to {os.path.relpath(OUT_PARAMS, ROOT)}")
+    write_page(OUT_PARAMS, out.replace(flag, "const LAYOUT='parameters';", 1), "Set Parameters version")
 
     # The financial-model versions also carry the compiled financial-model workbook
     # (data/NCL_AgriPV_Financial_Model.xlsx) for the Financial Results tab.
@@ -178,16 +187,10 @@ def main():
     fin_out = out.replace(marker, fin_script + marker, 1).replace(fin_flag, "const FIN=true;", 1)
 
     # Fourth version: the Set Parameters version with the financial model.
-    os.makedirs(os.path.dirname(OUT_FIN), exist_ok=True)
-    open(OUT_FIN, "w", encoding="utf-8").write(
-        fin_out.replace(flag, "const LAYOUT='parameters';", 1))
-    print(f"Dashboard (Set Parameters + financial model) written to {os.path.relpath(OUT_FIN, ROOT)}")
+    write_page(OUT_FIN, fin_out.replace(flag, "const LAYOUT='parameters';", 1), "Set Parameters + financial model")
 
     # Third version: criteria weights, assumptions and the financial model at the top of the Results tab.
-    os.makedirs(os.path.dirname(OUT_SIDE), exist_ok=True)
-    open(OUT_SIDE, "w", encoding="utf-8").write(
-        fin_out.replace(flag, "const LAYOUT='sidepanel';", 1))
-    print(f"Dashboard (side panel version) written to {os.path.relpath(OUT_SIDE, ROOT)}")
+    write_page(OUT_SIDE, fin_out.replace(flag, "const LAYOUT='sidepanel';", 1), "side panel version")
 
     # Fifth to eighth versions: the mine-by-mine page. Its look and page script live in dashboard/mine-by-mine/;
     # the land study (data, map, scoring) is the same code as the other versions, kept hidden on the page.
@@ -230,6 +233,8 @@ def main():
         engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         if engine.count(start) != 1:
             sys.exit("dashboard/index.html is missing FM_START")
+        if target.startswith(ARCHIVE + os.sep) and "--archive" not in sys.argv:
+            continue
         engine = engine.replace(start, start + shares)
         engine, n = re.subn(r"  <li>Scherfler, M\..*?</li>\n", "", engine)
         engine, n2 = re.subn(r"  <li>Reher, T\.", lambda m: REDDY + m.group(), engine)
