@@ -195,10 +195,15 @@ def main():
     # that came inside NCL_AgriPV_site_v7.html (html_model_data.js, already compiled).
     # The third uses the HTML model too, with the criteria weights beside the map;
     # the fourth scores NCL 2025 land use, inside the 2025 boundaries, in place of LULC and adds the land-use plates as a second map.
+    # The fourth has its own look, page script and model (Financial_Model6, already compiled) in dashboard/mine-by-mine-landuse/.
     page = os.path.join(ROOT, "dashboard", "mine-by-mine")
     head = open(os.path.join(page, "head.html"), encoding="utf-8").read()
     story = open(os.path.join(page, "page.js"), encoding="utf-8").read()
     html_model = fin_script_from(os.path.join(page, "html_model_data.js"))
+    land = os.path.join(ROOT, "dashboard", "mine-by-mine-landuse")
+    head_land = open(os.path.join(land, "head.html"), encoding="utf-8").read()
+    story_land = open(os.path.join(land, "page.js"), encoding="utf-8").read()
+    land_model = fin_script_from(os.path.join(land, "model_data.js"))
     w_flag = "const MAP_WEIGHTS=false;"
     if w_flag not in story:
         sys.exit("dashboard/mine-by-mine/page.js is missing the MAP_WEIGHTS flag")
@@ -221,7 +226,7 @@ def main():
             (out, OUT_MINE, fin_script_for(FIN_XLSX2, "fin_model2_data.js"), story, "Excel model"),
             (out, OUT_MINE_HTML, html_model, story, "HTML model"),
             (out, OUT_MINE_MAP, html_model, story_w, "HTML model, weights beside the map"),
-            (out_land, OUT_MINE_LAND, plates + html_model, story_w, "weights version with NCL 2025 land use")):
+            (out_land, OUT_MINE_LAND, plates + land_model, story_land, "weights version with NCL 2025 land use")):
         engine = base.replace(marker, model + marker, 1).replace(fin_flag, "const FIN=true;", 1)
         if engine.count(start) != 1:
             sys.exit("dashboard/index.html is missing FM_START")
@@ -234,7 +239,7 @@ def main():
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
         os.makedirs(os.path.dirname(target), exist_ok=True)
         open(target, "w", encoding="utf-8").write(
-            head + '<body>\n<div id="story"></div>' + engine + "<script>\n" + script + "</script>\n</body>\n</html>\n")
+            (head_land if target == OUT_MINE_LAND else head) + '<body>\n<div id="story"></div>' + engine + "<script>\n" + script + "</script>\n</body>\n</html>\n")
         print(f"Dashboard (mine-by-mine, {name}) written to {os.path.relpath(target, ROOT)}")
 
 
