@@ -7,7 +7,7 @@ An interactive dashboard that screens 11 Northern Coalfields Limited (NCL) mine 
 Singrauli coalfield for agri-PV potential, using a multi-criteria decision analysis of 12
 criteria on a 30 m grid.
 
-**To view the dashboard**, open `docs/index.html` in any web browser. A second version with a separate Set Parameters tab is written to `docs/set-parameters/index.html`. A copy of that version with the financial model is written to `docs/set-parameters-financial/index.html`. A third version, with the criteria weights and assumptions at the top of the Results tab and the financial model, is written to `docs/side-panel/index.html`.
+**To view the dashboard**, open `docs/mine-by-mine-landuse/index.html` in any web browser; `docs/index.html` leads there. The earlier versions are archived in `docs/archive/`, and their old addresses in `docs/` lead to the archived copies. Where the text below names `docs/mine-by-mine/`, `docs/mine-by-mine-html/`, `docs/mine-by-mine-weights/` or `docs/mine-by-mine-landuse-old/`, the page is now in `docs/archive/` under the same name. The first dashboard is `docs/archive/first-dashboard/`. A normal build leaves the archive as it is; `python build_dashboard.py --archive` rebuilds it.
 
 A mine-by-mine version is written to `docs/mine-by-mine/index.html`. Its look and page script are in `dashboard/mine-by-mine/`, and its money figures come from `data/NCL_AgriPV_Financial_Model5.xlsx`. A copy that uses the calculations from `NCL_AgriPV_site_v7.html` instead (`dashboard/mine-by-mine/html_model_data.js`, with jobs and wages copied from the workbook by `scripts/sync_labour_to_html_model.js`) is written to `docs/mine-by-mine-html/index.html`. The same page with the criteria weights beside the map is written to `docs/mine-by-mine-weights/index.html`, and that page with NCL 2025 land use in place of LULC, with a switch between the results map and the land-use map (`data/land_use_plates_2025/`, read into `data/LandUse_2025_UTM44N.tif` by `scripts/land_use_2025.py`) and the 2025 mine boundaries (`data/NCL_Boundaries_2025_UTM44N.shp`, 10 mines, prepared by `scripts/boundaries_2025.py`; the maps and boundaries come from the 2025 CMPDI report, and `georeferencing/` holds the report and the code that makes them) to `docs/mine-by-mine-landuse/index.html`. `docs/mine-by-mine-landuse-old/index.html` is a saved copy of that page from 23 December 2026, before the jobs estimate changed; the build does not touch it. The other versions use the boundaries traced from the 2024 plates (`data/land_use_plates_2024/`) by `scripts/ncl_boundaries.py`; `scripts/arcgis_trace_ncl_boundaries.py` does a similar trace inside ArcGIS Pro.
 
@@ -30,7 +30,7 @@ needed, and it works offline.
    ```
    It uses the `data/` folder. To build from other data instead, pass a ZIP or folder:
    `python build_dashboard.py path/to/Mines.zip`
-4. Open `docs/index.html` to check the result, then commit and push in GitHub Desktop.
+4. Open `docs/mine-by-mine-landuse/index.html` to check the result, then commit and push in GitHub Desktop.
 
 ### What the data must contain
 
@@ -60,7 +60,7 @@ scores in `scripts/step2_make_data.py`.
 ## Editing the dashboard
 
 `dashboard/index.html` holds all the dashboard's text, layout, styling and JavaScript. Edit it,
-then run `python build_dashboard.py` to rebuild `docs/index.html`.
+then run `python build_dashboard.py` to rebuild `docs/mine-by-mine-landuse/index.html`.
 
 The text for each tab is in a `<section id="view-…">` block: `view-introduction`,
 `view-methods`, `view-reclassification` (Site Suitability Criteria), `view-suitability`
@@ -77,7 +77,8 @@ data/                   current input data (rasters + mine and active mining sha
 build_dashboard.py      one command that rebuilds the dashboard
 requirements.txt        Python packages needed
 dashboard/index.html    dashboard source (edit this)
-docs/index.html         built dashboard (open this)
+docs/mine-by-mine-landuse/index.html   built dashboard (open this)
+docs/archive/           earlier versions
 scripts/
   gisio.py              shapefile, DBF and GeoTIFF readers
   proj.py               UTM ↔ lat/long ↔ Web Mercator
