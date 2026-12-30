@@ -238,7 +238,7 @@ def main():
         engine = engine.replace(start, start + shares)
         engine, n = re.subn(r"  <li>Scherfler, M\..*?</li>\n", "", engine)
         engine, n2 = re.subn(r"  <li>Reher, T\.", lambda m: REDDY + m.group(), engine)
-        engine, n3 = re.subn(r"  <li>OpenStreetMap contributors", lambda m: NTPC + m.group(), engine)
+        engine, n3 = re.subn(r"  <li>OpenStreetMap contributors", lambda m: ("" if target == OUT_MINE_LAND else NTPC) + m.group(), engine)
         if not n or n2 != n or n3 != n:
             sys.exit("The Scherfler et al., Reher et al. or OpenStreetMap reference was not found")
         engine = engine[engine.index("<body>") + len("<body>"):engine.rindex("</body>")]
