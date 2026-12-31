@@ -161,7 +161,7 @@ const mineOpts=()=>`<option value="-1">All ${NM()} mines<\/option>`+D.mines.map(
 /* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
 const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version with the weights beside the map
 /* the ten spatial criteria under the headings of the method page; wind speed sits by its own box */
-const W_STEP=10,W_GROUPS=[['Solar PV','sun',['ghi','slope','aspect','substation']],['Land Availability and Soil Type','leaf',['soil','pm25','landuse']],['Current and Future Water Availability','water',['reservoir','rain','minewater']]];
+const W_STEP=5,W_GROUPS=[['Solar PV','sun',['ghi','slope','aspect','substation']],['Land Availability and Soil Type','leaf',['soil','pm25','landuse']],['Current and Future Water Availability','water',['reservoir','rain','minewater']]];
 /* a group in a side panel that opens and closes; cls gives it the colour of its box on the method page */
 const pgrp=(t,h,cls)=>`<details class="wgrp${cls?' '+cls:''}"><summary><span>${t}<\/span>${chev}<\/summary>${h}<\/details>`;
 /* land use in the side panel: one button for each group, blue when it counts as suitable and orange when not (as on the map).
@@ -560,7 +560,7 @@ function events(){
     else if(el.dataset.wn){setShare(+el.dataset.wn,parseFloat(el.value));sync(el.closest('.adj'))}
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
-  story.addEventListener('focusin',e=>{if(e.target.dataset.wr)e.target.step=W_STEP}); // a share off the 10% steps moves back to them when its slider is used
+  story.addEventListener('focusin',e=>{if(e.target.dataset.wr)e.target.step=W_STEP}); // a share off the 5% steps moves back to them when its slider is used
   story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr)return;
     if('lusel' in el.dataset||'soldsel' in el.dataset){const lu='lusel' in el.dataset,k=lu?'lu':'sold',row=el.closest('.su');S.oth[k]=el.value==='x';if(!S.oth[k]){if(lu)setSize('Full mine',LAND_K,+el.value/100);else setSold(+el.value)}sync(row);
       if(S.oth[k]){const b=q(lu?'[data-lus]':'[data-soldn]',row);b.focus();b.select()}return}
