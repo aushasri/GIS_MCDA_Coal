@@ -161,9 +161,12 @@ const pgrp=(t,h,cls)=>`<details class="wgrp${cls?' '+cls:''}"><summary><span>${t
    Suitable gives a class its supplied score, or 2 (medium) if that is Unsuitable; a group with both kinds shows as "some". */
 const LU_BTN={Agriculture:'Agriculture','Plantation Area':'Plantation',Scrubs:'Scrubs',Forest:'Forest','Waste Land':'Waste land',Settlements:'Settlements','Mining Area':'Mining area','Water Body':'Water body'};
 const luCats=()=>(D.criteria.find(c=>c.key==='landuse')||{categories:[]}).categories,luOk=x=>{const v=catScores.landuse[x.code];return v>0&&v<4};
-const luState=g=>{const a=luCats().filter(x=>x.group===g),n=a.filter(luOk).length;return !n?'no':n===a.length?'yes':'some'};
-const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (blue) or unsuitable (orange)<\/p><div class="lu-chips" role="group" aria-label="Land use that counts as suitable">${Object.entries(LU_BTN).map(([g,n])=>`<button type="button" data-lug="${g}">${n}<\/button>`).join('')}<\/div>`;
-function setLandUse(g){beginEdit();const on=luState(g)!=='yes';luCats().filter(x=>x.group===g).forEach(x=>catScores.landuse[x.code]=on?(x.score>0&&x.score<4?x.score:2):4);reclass(D.criteria.findIndex(c=>c.key==='landuse'));buildRules();calculate();touch()}
+const luIn=g=>luCats().filter(x=>x.group===g),luState=g=>{const a=luIn(g),n=a.filter(luOk).length;return !n?'no':n===a.length?'yes':'some'};
+const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (blue) or unsuitable (orange)<\/p><div class="lu-chips" role="group" aria-label="Land use that counts as suitable">${Object.entries(LU_BTN).map(([g,n])=>`<span class="lu-chip"><button type="button" data-lug="${g}">${n}<\/button>${luIn(g).length>1?`<button type="button" class="lu-more" data-lum="${g}" aria-expanded="false" aria-label="${n}: choose subcategories" title="Choose subcategories">${chev}<\/button>`:''}<\/span>`).join('')}<div class="lu-sub" hidden><\/div><\/div>`;
+/* the arrow on a group opens its subcategories, each with its own tick box */
+function luSub(root){qa('.lu-sub',root).forEach(el=>{const g=S.lum||'';if(el.dataset.g!==g){el.dataset.g=g;el.hidden=!g;el.innerHTML=g?`<b>${LU_BTN[g]}<\/b>${luIn(g).map(x=>`<label><input type="checkbox" data-luc="${x.code}"> ${E(x.name)}<\/label>`).join('')}`:''}
+  qa('[data-luc]',el).forEach(i=>i.checked=luOk(luCats().find(x=>String(x.code)===i.dataset.luc)))});qa('[data-lum]',root).forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.lum===S.lum)))}
+function setLandUse(g,code,v){beginEdit();const on=code?v:luState(g)!=='yes';(code?luCats().filter(x=>String(x.code)===code):luIn(g)).forEach(x=>catScores.landuse[x.code]=on?(x.score>0&&x.score<4?x.score:2):4);reclass(D.criteria.findIndex(c=>c.key==='landuse'));buildRules();calculate();touch()}
 function landInputs(){
   const row=j=>{const c=D.criteria[j];return `<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="${W_STEP}" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="${W_STEP}" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`};
   const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,cls,ks])=>pgrp(n,'<div class="wrow">'+ks.map(k=>row(at(k))).join('')+'<\/div>',cls)).join('');
@@ -305,7 +308,7 @@ function sync(root){root=root||story;cropYieldKeys(root);
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
   {const eq=wEmpty()?String(+(100/wAct().length).toFixed(1)):'';qa('[data-wn]',root).forEach(el=>{const v=S.imp[+el.dataset.wn];if(el!==document.activeElement)el.value=v===v?+v.toFixed(2):eq;el.placeholder='0'});
    qa('[data-w]',root).forEach(el=>el.classList.toggle('off',!wOn(+el.dataset.w)));qa('#w-wind',root).forEach(el=>el.checked=S.windOn)}
-  qa('[data-lug]',root).forEach(b=>{const t=luState(b.dataset.lug);b.className=t;b.setAttribute('aria-pressed',t==='some'?'mixed':String(t==='yes'));b.title={yes:'Suitable',no:'Unsuitable',some:'Partly suitable: set class by class on the method page'}[t]});
+  luSub(root);qa('[data-lug]',root).forEach(b=>{const t=luState(b.dataset.lug);b.className=t;b.setAttribute('aria-pressed',t==='some'?'mixed':String(t==='yes'));b.title={yes:'Suitable',no:'Unsuitable',some:'Partly suitable: set class by class on the method page'}[t]});
   qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=wEmpty()?100/wAct().length:S.imp[+el.dataset.wr]||0});
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
     qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb&&left/nb%W_STEP===0?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
@@ -553,6 +556,7 @@ function events(){
   story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr)return;
     if('lusel' in el.dataset||'soldsel' in el.dataset){const lu='lusel' in el.dataset,k=lu?'lu':'sold',row=el.closest('.su');S.oth[k]=el.value==='x';if(!S.oth[k]){if(lu)setSize('Full mine',LAND_K,+el.value/100);else setSold(+el.value)}sync(row);
       if(S.oth[k]){const b=q(lu?'[data-lus]':'[data-soldn]',row);b.focus();b.select()}return}
+    if(el.dataset.luc){setLandUse('',el.dataset.luc,el.checked);return}
     if(el.id==='w-wind'){beginEdit();S.windOn=el.checked;if(!S.windOn)S.imp[WIND()]=NaN;applyWeights();touch();return}if('soldn' in el.dataset){el.value=soldPct();return}if('lus' in el.dataset){S.typ=null;el.value=luShown();return}if('mws' in el.dataset){S.typ=null;el.value=+g(DB+'C18').toFixed(1);return}if(el.closest('#m-score,#m-study'))return;
     if(el.dataset.k===FARM_K&&el.type==='number'){el.value=FM.raw(FARM_K);return}
     if(el.dataset.k===LAND_K&&el.type==='number'){el.value=+(100*FM.raw(LAND_K)).toFixed(2);return}
@@ -575,6 +579,7 @@ function events(){
     if(b.dataset.jv){S.jobs=b.dataset.jv;renderMine();q(`[data-jv="${S.jobs}"]`).focus({preventScroll:true});return}
     if(b.id==='reset-all'){resetAll();return}
     if(b.dataset.lug){setLandUse(b.dataset.lug);return}
+    if(b.dataset.lum){S.lum=S.lum===b.dataset.lum?'':b.dataset.lum;luSub(document);return}
     if(b.id==='w-eq'){beginEdit();S.imp=wBlankAll();applyWeights();touch();sync(b.closest('.adj'));return}
     if(b.dataset.t&&b.closest('#m-tabs')){qa('#m-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['study','score','asm'].forEach(n=>q('#m-'+n).hidden=n!==b.dataset.t);return}
     if(b.dataset.s){if(S.cmpSort===b.dataset.s)S.cmpDir=-S.cmpDir;else{S.cmpSort=b.dataset.s;S.cmpDir=-1}renderCompare();return}});
