@@ -548,5 +548,16 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .mapw .wrow>.f input[type=range]{width:100%;margin:0;height:16px}
 }
 @media (min-width:861px) and (max-width:1100px){#story .mapw .sun .wrow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}#story .mapw .sun .wrow>.f .f-l{min-height:0}}
+/* land use buttons above the criteria weights: blue suitable, orange unsuitable, as on the map */
+.lu-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+#story .lu-chips button{flex:1 0 auto;border:1px solid #F39A55;background:#FCE4D1;color:#5E3210;border-radius:8px;padding:4px 7px;font:600 12.5px/1.3 var(--sans);cursor:pointer}
+#story .lu-chips button.yes{background:#0077BB;border-color:#0077BB;color:#fff}
+#story .lu-chips button.yes:before{content:"\2713\00a0"}
+#story .lu-chips button.some{background:linear-gradient(105deg,#CFE4F1 50%,#FCE4D1 50%);border-color:#0077BB;color:var(--ink)}
+#story .lu-chips button:hover{box-shadow:0 0 0 2px rgba(22,36,29,.12)}
+#story .lu-chips button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#story .mapw .mhead-l{align-items:flex-start}
+@media (max-width:1200px){#story .mapw .wgrp:is(.sun,.leaf,.water,.oth){margin:5px 0}#story .mapw .wgrp:is(.sun,.leaf,.water,.oth)>summary{padding:6px 0}}
+@media (max-width:860px){#story .mapw .adj{max-height:520px}}
 </style>
 </head>

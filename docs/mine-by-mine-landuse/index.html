@@ -548,6 +548,17 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .mapw .wrow>.f input[type=range]{width:100%;margin:0;height:16px}
 }
 @media (min-width:861px) and (max-width:1100px){#story .mapw .sun .wrow{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}#story .mapw .sun .wrow>.f .f-l{min-height:0}}
+/* land use buttons above the criteria weights: blue suitable, orange unsuitable, as on the map */
+.lu-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+#story .lu-chips button{flex:1 0 auto;border:1px solid #F39A55;background:#FCE4D1;color:#5E3210;border-radius:8px;padding:4px 7px;font:600 12.5px/1.3 var(--sans);cursor:pointer}
+#story .lu-chips button.yes{background:#0077BB;border-color:#0077BB;color:#fff}
+#story .lu-chips button.yes:before{content:"\2713\00a0"}
+#story .lu-chips button.some{background:linear-gradient(105deg,#CFE4F1 50%,#FCE4D1 50%);border-color:#0077BB;color:var(--ink)}
+#story .lu-chips button:hover{box-shadow:0 0 0 2px rgba(22,36,29,.12)}
+#story .lu-chips button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#story .mapw .mhead-l{align-items:flex-start}
+@media (max-width:1200px){#story .mapw .wgrp:is(.sun,.leaf,.water,.oth){margin:5px 0}#story .mapw .wgrp:is(.sun,.leaf,.water,.oth)>summary{padding:6px 0}}
+@media (max-width:860px){#story .mapw .adj{max-height:520px}}
 </style>
 </head>
 <body>
@@ -1703,7 +1714,7 @@ function setShare(j,p){beginEdit();if(wEmpty())wAct().forEach(i=>S.imp[i]=Math.r
 function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{const w=shares();if(w.every((x,i)=>Math.abs(x-weights[i])<1e-9))return;weights=w;wDraft=weights.slice();calculate()},70)}
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
-  {const w=shares().filter((x,j)=>wOn(j));if(w.some(x=>Math.abs(x-w[0])>1e-6))out.push('Criteria weights')};if(S.windOn)out.push('Wind speed counted in the score');if(S.rules)out.push('Scoring rules');return out}
+  {const w=shares().filter((x,j)=>wOn(j));if(w.some(x=>Math.abs(x-w[0])>1e-6))out.push('Criteria weights')};if(S.windOn)out.push('Wind speed counted in the score');if(luCats().some(x=>catScores.landuse[x.code]!==x.score))out.push('Land use');if(S.rules)out.push('Scoring rules');return out}
 function resetAll(){beginEdit();S.oth={};FM.reset();S.capWant=100;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;S.windOn=false;S.model=2;
   for(const id of['density','job-years','min-parcel','min-width']){const e=$(id);e.value=L_DEF[id];e.dispatchEvent(new Event('input'))}
   $('use-area').checked=true;$('use-width').checked=false;
@@ -1720,10 +1731,17 @@ const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version 
 const W_STEP=10,W_GROUPS=[['Solar PV','sun',['ghi','slope','aspect','substation']],['Land Availability and Soil Type','leaf',['soil','pm25','landuse']],['Current and Future Water Availability','water',['reservoir','rain','minewater']]];
 /* a group in a side panel that opens and closes; cls gives it the colour of its box on the method page */
 const pgrp=(t,h,cls)=>`<details class="wgrp${cls?' '+cls:''}"><summary><span>${t}<\/span>${chev}<\/summary>${h}<\/details>`;
+/* land use in the side panel: one button for each group, blue when it counts as suitable and orange when not (as on the map).
+   Suitable gives a class its supplied score, or 2 (medium) if that is Unsuitable; a group with both kinds shows as "some". */
+const LU_BTN={Agriculture:'Agriculture','Plantation Area':'Plantation',Scrubs:'Scrubs',Forest:'Forest','Waste Land':'Waste land',Settlements:'Settlements','Mining Area':'Mining area','Water Body':'Water body'};
+const luCats=()=>(D.criteria.find(c=>c.key==='landuse')||{categories:[]}).categories,luOk=x=>{const v=catScores.landuse[x.code];return v>0&&v<4};
+const luState=g=>{const a=luCats().filter(x=>x.group===g),n=a.filter(luOk).length;return !n?'no':n===a.length?'yes':'some'};
+const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (blue) or unsuitable (orange)<\/p><div class="lu-chips" role="group" aria-label="Land use that counts as suitable">${Object.entries(LU_BTN).map(([g,n])=>`<button type="button" data-lug="${g}">${n}<\/button>`).join('')}<\/div>`;
+function setLandUse(g){beginEdit();const on=luState(g)!=='yes';luCats().filter(x=>x.group===g).forEach(x=>catScores.landuse[x.code]=on?(x.score>0&&x.score<4?x.score:2):4);reclass(D.criteria.findIndex(c=>c.key==='landuse'));buildRules();calculate();touch()}
 function landInputs(){
   const row=j=>{const c=D.criteria[j];return `<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="${W_STEP}" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="${W_STEP}" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`};
   const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,cls,ks])=>pgrp(n,'<div class="wrow">'+ks.map(k=>row(at(k))).join('')+'<\/div>',cls)).join('');
-  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}${pgrp('Other',`${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
+  return `${luChips()}<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}${pgrp('Other',`${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
     <h4>What land to leave out<\/h4>${lchk('use-area','Leave out parcels smaller than a minimum')}
     ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}`,'oth')}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
     <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
@@ -1861,6 +1879,7 @@ function sync(root){root=root||story;cropYieldKeys(root);
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
   {const eq=wEmpty()?String(+(100/wAct().length).toFixed(1)):'';qa('[data-wn]',root).forEach(el=>{const v=S.imp[+el.dataset.wn];if(el!==document.activeElement)el.value=v===v?+v.toFixed(2):eq;el.placeholder='0'});
    qa('[data-w]',root).forEach(el=>el.classList.toggle('off',!wOn(+el.dataset.w)));qa('#w-wind',root).forEach(el=>el.checked=S.windOn)}
+  qa('[data-lug]',root).forEach(b=>{const t=luState(b.dataset.lug);b.className=t;b.setAttribute('aria-pressed',t==='some'?'mixed':String(t==='yes'));b.title={yes:'Suitable',no:'Unsuitable',some:'Partly suitable: set class by class on the method page'}[t]});
   qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=wEmpty()?100/wAct().length:S.imp[+el.dataset.wr]||0});
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
     qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb&&left/nb%W_STEP===0?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
@@ -2041,7 +2060,7 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
    const m=q('#m-score .panel');if(m)accWrap(m,/Reclassify|Exclusion/)}
   /* the land use scores stand under step 2; the page's own code draws them with the soil types, so they move after every redraw */
   {const b0=buildRules,mv2=()=>{const t=q('#cat-rules .rule.grouped'),to=q('#lu-rules');if(t&&to)to.replaceChildren(t)};buildRules=function(){b0();mv2()};mv2()}
-  q('#m-score').addEventListener('change',()=>{S.rules=true;beginEdit()},true);
+  q('#m-score').addEventListener('change',e=>{if(e.target.dataset.c!=='landuse')S.rules=true;beginEdit()},true);
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
   let h=`<input class="asm-find" id="asm-find" type="search" placeholder="Find an assumption, for example steel or tariff" aria-label="Find an assumption">`;
@@ -2129,6 +2148,7 @@ function events(){
     if(b.dataset.tab){const t=b.dataset.tab;S.toBar=true;if(location.hash===H(selected,t)){S.tab=t;route()}else location.hash=H(selected,t);return}
     if(b.dataset.jv){S.jobs=b.dataset.jv;renderMine();q(`[data-jv="${S.jobs}"]`).focus({preventScroll:true});return}
     if(b.id==='reset-all'){resetAll();return}
+    if(b.dataset.lug){setLandUse(b.dataset.lug);return}
     if(b.id==='w-eq'){beginEdit();S.imp=wBlankAll();applyWeights();touch();sync(b.closest('.adj'));return}
     if(b.dataset.t&&b.closest('#m-tabs')){qa('#m-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['study','score','asm'].forEach(n=>q('#m-'+n).hidden=n!==b.dataset.t);return}
     if(b.dataset.s){if(S.cmpSort===b.dataset.s)S.cmpDir=-S.cmpDir;else{S.cmpSort=b.dataset.s;S.cmpDir=-1}renderCompare();return}});
