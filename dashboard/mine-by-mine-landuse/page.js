@@ -162,6 +162,14 @@ const mineOpts=()=>`<option value="-1">All ${NM()} mines<\/option>`+D.mines.map(
 const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version with the weights beside the map
 /* the ten spatial criteria under the headings of the method page; wind speed sits by its own box */
 const W_STEP=5,W_GROUPS=[['Solar PV','sun',['ghi','slope','aspect','substation']],['Land Availability and Soil Type','leaf',['soil','pm25','landuse']],['Current and Future Water Availability','water',['reservoir','rain','minewater']]];
+/* four ready-made sets of weights, in %: the group in focus has 60, the other two groups 20 each. Equal weights are the starting point. */
+const W_SCEN=[['Equal Weights','',null],
+  ['Solar PV Focus','sun',{ghi:25,slope:10,aspect:10,substation:15,soil:5,pm25:5,landuse:10,reservoir:10,rain:5,minewater:5}],
+  ['Land and Soil Focus','leaf',{ghi:5,slope:5,aspect:5,substation:5,soil:25,pm25:10,landuse:25,reservoir:10,rain:5,minewater:5}],
+  ['Water Availability Focus','water',{ghi:5,slope:5,aspect:5,substation:5,soil:5,pm25:5,landuse:10,reservoir:20,rain:15,minewater:25}]];
+const scenOn=i=>{const w=shares();return sharesOk()&&(W_SCEN[i][2]?D.criteria.every((c,j)=>Math.abs(w[j]-(W_SCEN[i][2][c.key]||0))<.01):wAct().every(j=>Math.abs(w[j]-100/wAct().length)<.01))};
+function setScen(i){beginEdit();S.imp=wBlankAll();const p=W_SCEN[i][2];if(p)S.imp=D.criteria.map((c,j)=>c.key in p?p[c.key]:wOn(j)?0:NaN);applyWeights();touch()}
+const scenBtns=()=>`<div class="w-scen" role="group" aria-label="Criteria weights">${W_SCEN.map(([n,cls],i)=>`<button type="button" class="${cls}" data-wscen="${i}">${n}<\/button>`).join('')}<\/div>`;
 /* a group in a side panel that opens and closes; cls gives it the colour of its box on the method page */
 const pgrp=(t,h,cls)=>`<details class="wgrp${cls?' '+cls:''}"><summary><span>${t}<\/span>${chev}<\/summary>${h}<\/details>`;
 /* land use in the side panel: one button for each group, blue when it counts as suitable and orange when not (as on the map).
@@ -174,12 +182,15 @@ const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (
 function luSub(root){qa('.lu-sub',root).forEach(el=>{const g=S.lum||'';if(el.dataset.g!==g){el.dataset.g=g;el.hidden=!g;el.innerHTML=g?`<b>${LU_BTN[g]}<\/b>${luIn(g).map(x=>`<label><input type="checkbox" data-luc="${x.code}"><span>${E(x.name)}<\/span><\/label>`).join('')}`:''}
   qa('[data-luc]',el).forEach(i=>i.checked=luOk(luCats().find(x=>String(x.code)===i.dataset.luc)))});qa('[data-lum]',root).forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.lum===S.lum)))}
 function setLandUse(g,code,v){beginEdit();const on=code?v:luState(g)!=='yes';(code?luCats().filter(x=>String(x.code)===code):luIn(g)).forEach(x=>catScores.landuse[x.code]=on?(x.score>0&&x.score<4?x.score:2):4);reclass(D.criteria.findIndex(c=>c.key==='landuse'));buildRules();calculate();touch()}
-function landInputs(){
+/* the sliders: under Step 5 of the Agri-PV assumptions */
+function weightInputs(){
   const row=j=>{const c=D.criteria[j];return `<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="${W_STEP}" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="${W_STEP}" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`};
-  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,cls,ks])=>pgrp(n,'<div class="wrow">'+ks.map(k=>row(at(k))).join('')+'<\/div>',cls)).join('');
-  return `${luChips()}<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}${pgrp('Other',`${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
+  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,cls,ks])=>`<div class="wset ${cls}"><h4>${n}<\/h4><div class="wrow">${ks.map(k=>row(at(k))).join('')}<\/div><\/div>`).join('');
+  return `${scenBtns()}<p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}${WIND()<0?'':`<div class="wset oth"><label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p><div class="wrow">${row(WIND())}<\/div><\/div>`}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>`}
+function landInputs(){
+  return `${luChips()}<h3>GIS Criteria Weights <button class="link" type="button" data-wown="1">Set your own<\/button><\/h3><p>Click to change the weights and update the map<\/p>${scenBtns()}${pgrp('Other',`
     <h4>What land to leave out<\/h4>${lchk('use-area','Leave out parcels smaller than a minimum')}
-    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}`,'oth')}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
+    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}`,'oth')}
     <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
 function shell(){story.innerHTML=`<div class="wrap">
  <header class="top"><a class="brand" href="#/"><i><\/i>Agri-PV on NCL mine land<\/a>
@@ -305,7 +316,7 @@ function buildCrops(){S.labels['Crops!B47']='Yield scenario';let h='<tr><th>Crop
 
 /* ---------- keeping controls in step with the model ---------- */
 function sync(root){root=root||story;cropYieldKeys(root);
-  qa('[data-k]',root).forEach(el=>{if(el.closest('#m-score,#m-study'))return;const k=el.dataset.k,raw=FM.raw(k);
+  qa('[data-k]',root).forEach(el=>{if(el.closest('#m-score,#m-study')&&!el.closest('.wbox'))return;const k=el.dataset.k,raw=FM.raw(k);
     if(el.classList.contains('seg'))qa('button',el).forEach(b=>b.setAttribute('aria-pressed',String(String(b.dataset.v)===String(raw))));
     else if(el.type==='checkbox')el.checked=raw==='Yes';
     else if('share' in el.dataset&&(el.disabled=FM.raw(k.replace('!D','!C'))!=='Yes'))el.value=''; // a crop that is not grown has no share
@@ -315,6 +326,7 @@ function sync(root){root=root||story;cropYieldKeys(root);
     const f=el.closest('.f');if(f)f.classList.toggle('changed',!same($(id).type==='checkbox'?$(id).checked:+$(id).value,L_DEF[id]))});
   {const eq=wEmpty()?String(+(100/wAct().length).toFixed(1)):'';qa('[data-wn]',root).forEach(el=>{const v=S.imp[+el.dataset.wn];if(el!==document.activeElement)el.value=v===v?+v.toFixed(2):eq;el.placeholder='0'});
    qa('[data-w]',root).forEach(el=>el.classList.toggle('off',!wOn(+el.dataset.w)));qa('#w-wind',root).forEach(el=>el.checked=S.windOn)}
+  qa('[data-wscen]',root).forEach(b=>b.setAttribute('aria-pressed',String(scenOn(+b.dataset.wscen))));
   luSub(root);qa('[data-lug]',root).forEach(b=>{const t=luState(b.dataset.lug);b.className=t;b.setAttribute('aria-pressed',t==='some'?'mixed':String(t==='yes'));b.title={yes:'Suitable',no:'Unsuitable',some:'Partly suitable: set class by class on the method page'}[t]});
   qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement){const v=wEmpty()?100/wAct().length:S.imp[+el.dataset.wr]||0;el.step=Math.abs(v/W_STEP-Math.round(v/W_STEP))<1e-6?W_STEP:'any';el.value=v}});
   {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.${splitText()}`:'';if(el.innerHTML!==m)el.innerHTML=m});
@@ -496,7 +508,8 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
    const m=q('#m-score .panel');if(m)accWrap(m,/Reclassify|Exclusion/)}
   /* the land use scores stand under step 2; the page's own code draws them with the soil types, so they move after every redraw */
   {const b0=buildRules,mv2=()=>{const t=q('#cat-rules .rule.grouped'),to=q('#lu-rules');if(t&&to)to.replaceChildren(t)};buildRules=function(){b0();mv2()};mv2()}
-  q('#m-score').addEventListener('change',e=>{if(e.target.dataset.c!=='landuse')S.rules=true;beginEdit()},true);
+  q('#w-box').innerHTML=weightInputs();
+  q('#m-score').addEventListener('change',e=>{if(e.target.closest('.wbox'))return;if(e.target.dataset.c!=='landuse')S.rules=true;beginEdit()},true);
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
   let h=`<input class="asm-find" id="asm-find" type="search" placeholder="Find an assumption, for example steel or tariff" aria-label="Find an assumption">`;
@@ -550,14 +563,14 @@ function route(){if(!S.ready)return;const h=location.hash.replace(/^#\/?/,'').sp
 
 /* ---------- events ---------- */
 function events(){
-  story.addEventListener('input',e=>{const el=e.target;if(el.closest('#m-score,#m-study'))return;
+  story.addEventListener('input',e=>{const el=e.target;if(el.closest('#m-score,#m-study')&&!el.closest('.wbox'))return;
     if('soldn' in el.dataset){const v=parseFloat(el.value);if(isFinite(v))setSold(v);return}
     if('lus' in el.dataset){S.typ=el;const v=parseFloat(el.value);if(v>0)setSize('Full mine',LAND_K,v/100);return}
     if('mws' in el.dataset){S.typ=el;const v=parseFloat(el.value);if(v>0)setSize('Type MW',DB+'C14',v);return}
     if(el.dataset.k&&el.tagName==='INPUT'&&el.type!=='checkbox'){if(el.type==='text'){setK(el.dataset.k,el.value);return}let v=parseFloat(el.value);if(!isFinite(v))return;if('share' in el.dataset)v=Math.min(Math.max(v,0),100);if(el.dataset.pct)v/=100;setK(el.dataset.k,v)}
     else if(el.dataset.lg&&el.type!=='checkbox'){const v=parseFloat(el.value);if(isFinite(v))setL(el.dataset.lg,v)}
-    else if(el.dataset.wr){setShare(+el.dataset.wr,+el.value);sync(el.closest('.adj'))}
-    else if(el.dataset.wn){setShare(+el.dataset.wn,parseFloat(el.value));sync(el.closest('.adj'))}
+    else if(el.dataset.wr){setShare(+el.dataset.wr,+el.value);sync(el.closest('.wbox'))}
+    else if(el.dataset.wn){setShare(+el.dataset.wn,parseFloat(el.value));sync(el.closest('.wbox'))}
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
   story.addEventListener('focusin',e=>{if(e.target.dataset.wr)e.target.step=W_STEP}); // a share off the 5% steps moves back to them when its slider is used
@@ -565,7 +578,7 @@ function events(){
     if('lusel' in el.dataset||'soldsel' in el.dataset){const lu='lusel' in el.dataset,k=lu?'lu':'sold',row=el.closest('.su');S.oth[k]=el.value==='x';if(!S.oth[k]){if(lu)setSize('Full mine',LAND_K,+el.value/100);else setSold(+el.value)}sync(row);
       if(S.oth[k]){const b=q(lu?'[data-lus]':'[data-soldn]',row);b.focus();b.select()}return}
     if(el.dataset.luc){setLandUse('',el.dataset.luc,el.checked);return}
-    if(el.id==='w-wind'){beginEdit();S.windOn=el.checked;if(!S.windOn)S.imp[WIND()]=NaN;applyWeights();touch();return}if('soldn' in el.dataset){el.value=soldPct();return}if('lus' in el.dataset){S.typ=null;el.value=luShown();return}if('mws' in el.dataset){S.typ=null;el.value=+g(DB+'C18').toFixed(1);return}if(el.closest('#m-score,#m-study'))return;
+    if(el.id==='w-wind'){beginEdit();S.windOn=el.checked;if(!S.windOn)S.imp[WIND()]=NaN;applyWeights();touch();return}if('soldn' in el.dataset){el.value=soldPct();return}if('lus' in el.dataset){S.typ=null;el.value=luShown();return}if('mws' in el.dataset){S.typ=null;el.value=+g(DB+'C18').toFixed(1);return}if(el.closest('#m-score,#m-study')&&!el.closest('.wbox'))return;
     if(el.dataset.k===FARM_K&&el.type==='number'){el.value=FM.raw(FARM_K);return}
     if(el.dataset.k===LAND_K&&el.type==='number'){el.value=+(100*FM.raw(LAND_K)).toFixed(2);return}
     if(el.dataset.k===DB+'C14'&&el.type==='number'){const v=FM.raw(DB+'C14');S.capWant=v;el.value=v;return}
@@ -574,13 +587,13 @@ function events(){
     else if(el.dataset.k&&el.type==='checkbox')setK(el.dataset.k,el.checked?'Yes':'No');
     else if(el.dataset.k&&el.tagName==='SELECT'){const o=FM.raw(el.dataset.k);setK(el.dataset.k,typeof o==='number'&&/^-?\d+(\.\d+)?$/.test(el.value)?+el.value:el.value)}
     else if(el.dataset.lg&&el.type==='checkbox')setL(el.dataset.lg,el.checked);
-    else if(el.dataset.wn){sync(el.closest('.adj'));const v=S.imp[+el.dataset.wn];el.value=v===v?+v.toFixed(2):wEmpty()?+(100/wAct().length).toFixed(1):''}
+    else if(el.dataset.wn){sync(el.closest('.wbox'));const v=S.imp[+el.dataset.wn];el.value=v===v?+v.toFixed(2):wEmpty()?+(100/wAct().length).toFixed(1):''}
     else if(el.id==='bar-mine'||el.id==='mine-title'){el.blur();if(S.page==='mine')location.hash=H(+el.value);else{S.base=null;selectMine(+el.value)}}});
-  story.addEventListener('click',e=>{const b=e.target.closest('button,a,th');if(!b||b.closest('#m-score,#m-study'))return;
+  story.addEventListener('click',e=>{const b=e.target.closest('button,a,th');if(!b||b.closest('#m-score,#m-study')&&!b.closest('.wbox'))return;
     if(b.dataset.sv!=null){S.oth.sold=false;setSold(+b.dataset.sv);return}
     if(b.dataset.cur){S.cur=b.dataset.cur;S.sensVer=-1;touch();return}
     if(b.dataset.lu){setSize('Full mine',LAND_K,+b.dataset.lu/100);return}
-    if(b.id==='w-rest'){shareRest();sync(b.closest('.adj'));return}
+    if(b.id==='w-rest'){shareRest();sync(b.closest('.wbox'));return}
     if(b.id==='fit-ncl'){setK(DB+'C13','Match NCL use');return}
     if(b.dataset.v!=null&&b.parentElement.dataset.k){const k=b.parentElement.dataset.k,o=FM.raw(k);setK(k,typeof o==='number'?+b.dataset.v:b.dataset.v);return}
     if(b.dataset.tab){const t=b.dataset.tab;S.toBar=true;if(location.hash===H(selected,t)){S.tab=t;route()}else location.hash=H(selected,t);return}
@@ -588,8 +601,9 @@ function events(){
     if(b.dataset.reset){resetAll();return}
     if(b.dataset.lug){setLandUse(b.dataset.lug);return}
     if(b.dataset.lum){S.lum=S.lum===b.dataset.lum?'':b.dataset.lum;luSub(document);return}
-    if(b.dataset.wsplit){splitRest();sync(b.closest('.adj'));return}
-    if(b.id==='w-eq'){beginEdit();S.imp=wBlankAll();applyWeights();touch();sync(b.closest('.adj'));return}
+    if(b.dataset.wsplit){splitRest();sync(b.closest('.wbox'));return}
+    if(b.dataset.wscen){setScen(+b.dataset.wscen);sync(b.closest('.wbox,.adj'));return}
+    if(b.dataset.wown){location.hash='#/method';setTimeout(()=>{q('#m-tabs [data-t=score]').click();const w=q('.wbox'),d=w.closest('details');if(d)d.open=true;scrollTo(0,w.getBoundingClientRect().top+scrollY-barSizes()-120)},60);return}
     if(b.dataset.t&&b.closest('#m-tabs')){qa('#m-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['study','score','asm'].forEach(n=>q('#m-'+n).hidden=n!==b.dataset.t);return}
     if(b.dataset.s){if(S.cmpSort===b.dataset.s)S.cmpDir=-S.cmpDir;else{S.cmpSort=b.dataset.s;S.cmpDir=-1}renderCompare();return}});
   story.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.s)e.target.click()});
