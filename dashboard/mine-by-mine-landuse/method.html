@@ -22,6 +22,7 @@
   </div>
   <h3>Step 2: Land Use / Land Cover Exclusion</h3>
   <p>Our research team extracted land use data for 10 Singrauli mining sites from the Coal India 2025 – 2026 Report on Land Reclamation. The shapefiles and land use maps from this public report were processed using a georeferencing script. Active mining sites, water bodies, settlements and forests are automatically scored as unsuitable. These areas are excluded from Agri-PV consideration. The remaining geospatial criteria are evaluated after the exclusionary step.</p>
+  <div class="cat-cols" id="lu-rules"></div>
   <h3>Step 3: Data Processing</h3>
   <p>Each of the GIS layers were processed in ArcGIS Pro. The layers were projected into the UTM 44 N system and resampled to a raster cell size of 30 m, with a processing extent covering only the Singrauli mines region.</p>
   <p>Distance to reservoir and distance to substation were generated using the distance accumulation tool in ArcGIS Pro. Slope and Aspect were created using the surface parameters tools, with a digital elevation model as the input.</p>

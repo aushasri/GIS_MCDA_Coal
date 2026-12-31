@@ -475,7 +475,9 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   qa('.fin-step6,.next-page',pg).forEach(e=>e.remove());qa('#m-score details.page-refs').forEach(e=>e.remove());
   {const p=q('#m-study-doc .panel');if(p){const h=p.querySelector('h2');if(h){const h3=document.createElement('h3');h3.textContent='Introduction';h.replaceWith(h3)}accWrap(p,/Introduction/)}
    const r=q('#m-study-doc details.page-refs');if(r){r.className='acc dacc';const s=r.querySelector('summary');s.innerHTML=`<span class="acc-t">References<\/span>${chev}`;const b=document.createElement('div');b.className='acc-b';[...r.childNodes].forEach(n=>{if(n!==s)b.appendChild(n)});r.appendChild(b);q('#m-refs .panel').appendChild(r)}
-   const m=q('#m-score .panel');if(m)accWrap(m,/Reclassify/)}
+   const m=q('#m-score .panel');if(m)accWrap(m,/Reclassify|Exclusion/)}
+  /* the land use scores stand under step 2; the page's own code draws them with the soil types, so they move after every redraw */
+  {const b0=buildRules,mv2=()=>{const t=q('#cat-rules .rule.grouped'),to=q('#lu-rules');if(t&&to)to.replaceChildren(t)};buildRules=function(){b0();mv2()};mv2()}
   q('#m-score').addEventListener('change',()=>{S.rules=true;beginEdit()},true);
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
