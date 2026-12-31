@@ -162,7 +162,7 @@ const pgrp=(t,h,cls)=>`<details class="wgrp${cls?' '+cls:''}"><summary><span>${t
 const LU_BTN={Agriculture:'Agriculture','Plantation Area':'Plantation',Scrubs:'Scrubs',Forest:'Forest','Waste Land':'Waste land',Settlements:'Settlements','Mining Area':'Mining area','Water Body':'Water body'};
 const luCats=()=>(D.criteria.find(c=>c.key==='landuse')||{categories:[]}).categories,luOk=x=>{const v=catScores.landuse[x.code];return v>0&&v<4};
 const luIn=g=>luCats().filter(x=>x.group===g),luState=g=>{const a=luIn(g),n=a.filter(luOk).length;return !n?'no':n===a.length?'yes':'some'};
-const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (blue).<\/p><div class="lu-chips" role="group" aria-label="Land use that counts as suitable">${Object.entries(LU_BTN).map(([g,n])=>`<span class="lu-chip"><button type="button" data-lug="${g}">${n}<\/button>${luIn(g).length>1?`<button type="button" class="lu-more" data-lum="${g}" aria-expanded="false" aria-label="${n}: choose subcategories" title="Choose subcategories">${chev}<\/button>`:''}<\/span>`).join('')}<div class="lu-sub" hidden><\/div><\/div>`;
+const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (blue). Orange is unsuitable<\/p><div class="lu-chips" role="group" aria-label="Land use that counts as suitable">${Object.entries(LU_BTN).map(([g,n])=>`<span class="lu-chip"><button type="button" data-lug="${g}">${n}<\/button>${luIn(g).length>1?`<button type="button" class="lu-more" data-lum="${g}" aria-expanded="false" aria-label="${n}: choose subcategories" title="Choose subcategories">${chev}<\/button>`:''}<\/span>`).join('')}<div class="lu-sub" hidden><\/div><\/div>`;
 /* the arrow on a group opens its subcategories, each a blue or orange button */
 function luSub(root){qa('.lu-sub',root).forEach(el=>{const g=S.lum||'';if(el.dataset.g!==g){el.dataset.g=g;el.hidden=!g;el.innerHTML=g?`<b>${LU_BTN[g]}<\/b>${luIn(g).map(x=>`<label><input type="checkbox" data-luc="${x.code}"><span>${E(x.name)}<\/span><\/label>`).join('')}`:''}
   qa('[data-luc]',el).forEach(i=>i.checked=luOk(luCats().find(x=>String(x.code)===i.dataset.luc)))});qa('[data-lum]',root).forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.lum===S.lum)))}
@@ -196,15 +196,15 @@ function shell(){story.innerHTML=`<div class="wrap">
    <a class="door d3" href="#/method"><b>Method and assumptions<\/b><span>How the land was scored, and every number behind the results, open to change.<\/span><\/a>
   <\/section>
  <\/main>
- <div id="bar" class="bar bar-k" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><\/div>
+ <div id="bar" class="bar bar-k" hidden><div class="kpis"><div id="kpis" aria-live="polite"><\/div><button type="button" class="reset" id="reset-all" disabled>Reset everything<\/button><\/div><\/div>
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><label class="title-wrap"><span class="title-sel" id="mine-title-txt" aria-hidden="true"><\/span><select id="mine-title" class="title-pick" aria-label="Mine">${mineOpts()}<\/select><\/label>
    <div class="setup">
     <span class="su"><label class="su-l">Suitable Land Used for Agri-PV <select data-lusel aria-label="Share of the suitable land used">${LU_OPT.map(v=>`<option value="${v}">${v}%<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-luo hidden><input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/span>
     <span class="su"><label class="su-l">Power sold to the grid <select data-soldsel aria-label="Share of the power sold to the grid">${SOLD.map(([v,l])=>`<option value="${v}">${l}<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-soldo hidden><input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label><span class="su-n" id="sold-note"><\/span><\/span>
-    <p class="overw" id="over-w" role="status" hidden><\/p>
    <\/div><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
+  <p class="overw" id="over-w" role="status" hidden><\/p>
  <\/section>
  <div id="bar-sent"><\/div>
  <div id="bar-t" class="bar bar-t" hidden><div class="bar-2" id="bar-2"><\/div><\/div>
@@ -514,7 +514,7 @@ function renderBar(){const bl=blankMine(selected),nl=noLand(selected),NL={suit:'
   qa('.lg-suit').forEach(e=>e.textContent=suitText());qa('.lu-note').forEach(e=>{const h=landNote();if(!e.hidden&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}});
   clearTimeout(S.ft);S.ft=setTimeout(()=>qa('.kpi.flash').forEach(e=>e.classList.remove('flash')),900);
   $('mine-title').value=selected;{const o=$('mine-title').selectedOptions[0],t=$('mine-title-txt');if(t)t.textContent=o?o.textContent:''}if(document.activeElement&&document.activeElement.id==='bar-mine')return;
-  const ch=changes();q('#bar-2').innerHTML=(S.page==='mine'&&!bl?TABS.map(([id,n])=>`<button type="button" class="tab t-${id}${id===S.tab?' on':''}" data-tab="${id}"><i><\/i>${n}<\/button>`).join(''):'')+`<span class="sp"><\/span><label class="minesel">Mine <select id="bar-mine" aria-label="Mine">${mineOpts()}<\/select><\/label><span class="chg" title="${E(ch.join(', '))}">${ch.length?ch.length+(ch.length===1?' change':' changes')+' from the starting values':'Starting values'}<\/span>${ch.length?'<button type="button" class="reset" id="reset-all">Reset everything<\/button>':''}`;
+  const ch=changes();q('#bar-2').innerHTML=(S.page==='mine'&&!bl?TABS.map(([id,n])=>`<button type="button" class="tab t-${id}${id===S.tab?' on':''}" data-tab="${id}"><i><\/i>${n}<\/button>`).join(''):'')+`<span class="sp"><\/span><label class="minesel">Mine <select id="bar-mine" aria-label="Mine">${mineOpts()}<\/select><\/label><span class="chg" title="${E(ch.join(', '))}">${ch.length?ch.length+(ch.length===1?' change':' changes')+' from the starting values':'Starting values'}<\/span>`;$('reset-all').disabled=!ch.length;
   $('bar-mine').value=selected;barSizes()}
 /* the result boxes stick to the top of the page and the tabs row sticks under them */
 function barSizes(){const k=q('#bar').offsetHeight,t=q('#bar-t').offsetHeight,st=document.documentElement.style;st.setProperty('--kpih',k+'px');st.setProperty('--barh',k+t+'px');return k}

@@ -116,7 +116,6 @@ body>*:not(#story){display:none!important}
 #story .bar-2 button.tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .bar-2 .sp{flex:1}
 .chg{font-size:13.5px;color:var(--ink2);white-space:nowrap;padding-right:6px}
-.bar-2 .reset{border:1px solid var(--line);background:var(--card);font-weight:500}
 
 /* chapters */
 .pagehead{padding:30px 0 6px;max-width:46em}
@@ -518,7 +517,6 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .mhead-l .su-l{min-width:0;flex-basis:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 #story .mhead-l .su-l select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px 6px 12px;font:600 14px var(--sans);color:var(--ink);cursor:pointer}
 #story .soldn[hidden]{display:none}#story .su-n:empty{display:none}
-#story .mhead-l .overw{flex-basis:100%}
 @media (min-width:861px){.mapw .mhead-r,.mapw .adj{height:calc(clamp(430px,calc(100vh - 236px),700px) + var(--key,0px))!important}}
 @media (max-width:860px){#story .mhead-l .setup{justify-content:flex-start;flex-basis:100%}}
 #story .mapw .title-sel{font-size:22px;line-height:1.25;padding-top:2px;padding-bottom:3px}
@@ -574,6 +572,16 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 @media (max-width:1200px){#story .mapw .wgrp:is(.sun,.leaf,.water,.oth){margin:5px 0}#story .mapw .wgrp:is(.sun,.leaf,.water,.oth)>summary{padding:6px 0}}
 @media (max-width:860px){#story .mapw .adj{max-height:520px}}
 .legend .lg-row .sw,.legend>span>.sw{box-shadow:inset 0 0 0 1px rgba(22,36,29,.22)}
+#story .mhead>.overw{grid-column:1/-1;margin:4px 0 0;max-width:none}
+/* the reset button is the last box of the results row, which stays at the top of the page */
+#kpis{display:contents}
+#story .kpis{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr) repeat(3,minmax(0,.86fr)) 104px}
+#story .kpis .reset{border:1px solid var(--green);background:var(--card);color:var(--green-d);border-radius:16px;padding:6px 10px;font:600 14.5px/1.25 var(--sans);cursor:pointer}
+#story .kpis .reset:hover:not(:disabled){background:var(--green-l)}#story .kpis .reset:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#story .kpis .reset:disabled{border-color:var(--line);color:var(--ink3);cursor:default}
+@media (min-width:861px) and (max-width:1320px){.kpis .kpi{padding-left:12px;padding-right:8px}}
+@media (max-width:1100px){#story .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:600px){#story .kpis .reset{border-radius:10px;padding:4px;font-size:12px}#story .kpi strong{font-size:14.5px}}
 </style>
 </head>
 <body>
@@ -1476,7 +1484,11 @@ function render(){if(!ready)return;const dpr=devicePixelRatio||1,W=canvas.client
 function scaleBar(g,W,H){const lat=D.center[1]*Math.PI/180,mPerPx=D.disp.p/view.s*Math.cos(lat);let L=[100,200,500,1000,2000,5000,10000].find(v=>v/mPerPx>=70)||10000;const px=L/mPerPx;
  const x=W-px-18,y=H-18;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(x-8,y-20,px+16,28);g.fillStyle='#193c34';g.fillRect(x,y,px,3);g.fillRect(x,y-5,2,8);g.fillRect(x+px-2,y-5,2,8);
  g.font='11px system-ui,sans-serif';g.textAlign='center';g.fillText(L>=1000?L/1000+' km':L+' m',x+px/2,y-6);
- g.textAlign='left';g.font='700 12px system-ui,sans-serif';g.fillText('N ↑',W-40,22);}
+ northArrow(g,H);}
+function northArrow(g,H){const x=30,y=H-54;g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.roundRect(x-17,y-5,34,49,9);g.fill();
+ g.fillStyle='#193c34';g.font='700 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('N',x,y+9);
+ g.lineWidth=1.3;g.lineJoin='round';g.strokeStyle='#193c34';const half=d=>{g.beginPath();g.moveTo(x,y+13);g.lineTo(x+9*d,y+39);g.lineTo(x,y+33);g.closePath()};
+ half(-1);g.fill();g.stroke();half(1);g.fillStyle='#fff';g.fill();g.stroke();g.textAlign='left'}
 function boundsOf(sel){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const ms=sel>=0?[D.mines[sel]]:D.mines;
  for(const m of ms)for(const r of m.drings)for(const[x,y]of r){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const p=sel>=0?8:12;return[x0-p,y0-p,x1+p,y1+p];}
 let fitted=false;function fit(){if(typeof hidePop==='function')hidePop();const W=canvas.clientWidth,H=canvas.clientHeight;if(!W||!H)return;fitted=true;const[x0,y0,x1,y1]=boundsOf(selected);
@@ -1751,7 +1763,7 @@ const pgrp=(t,h,cls)=>`<details class="wgrp${cls?' '+cls:''}"><summary><span>${t
 const LU_BTN={Agriculture:'Agriculture','Plantation Area':'Plantation',Scrubs:'Scrubs',Forest:'Forest','Waste Land':'Waste land',Settlements:'Settlements','Mining Area':'Mining area','Water Body':'Water body'};
 const luCats=()=>(D.criteria.find(c=>c.key==='landuse')||{categories:[]}).categories,luOk=x=>{const v=catScores.landuse[x.code];return v>0&&v<4};
 const luIn=g=>luCats().filter(x=>x.group===g),luState=g=>{const a=luIn(g),n=a.filter(luOk).length;return !n?'no':n===a.length?'yes':'some'};
-const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (blue).<\/p><div class="lu-chips" role="group" aria-label="Land use that counts as suitable">${Object.entries(LU_BTN).map(([g,n])=>`<span class="lu-chip"><button type="button" data-lug="${g}">${n}<\/button>${luIn(g).length>1?`<button type="button" class="lu-more" data-lum="${g}" aria-expanded="false" aria-label="${n}: choose subcategories" title="Choose subcategories">${chev}<\/button>`:''}<\/span>`).join('')}<div class="lu-sub" hidden><\/div><\/div>`;
+const luChips=()=>`<h3>Land use and reclamation<\/h3><p>Click to make suitable (blue). Orange is unsuitable<\/p><div class="lu-chips" role="group" aria-label="Land use that counts as suitable">${Object.entries(LU_BTN).map(([g,n])=>`<span class="lu-chip"><button type="button" data-lug="${g}">${n}<\/button>${luIn(g).length>1?`<button type="button" class="lu-more" data-lum="${g}" aria-expanded="false" aria-label="${n}: choose subcategories" title="Choose subcategories">${chev}<\/button>`:''}<\/span>`).join('')}<div class="lu-sub" hidden><\/div><\/div>`;
 /* the arrow on a group opens its subcategories, each a blue or orange button */
 function luSub(root){qa('.lu-sub',root).forEach(el=>{const g=S.lum||'';if(el.dataset.g!==g){el.dataset.g=g;el.hidden=!g;el.innerHTML=g?`<b>${LU_BTN[g]}<\/b>${luIn(g).map(x=>`<label><input type="checkbox" data-luc="${x.code}"><span>${E(x.name)}<\/span><\/label>`).join('')}`:''}
   qa('[data-luc]',el).forEach(i=>i.checked=luOk(luCats().find(x=>String(x.code)===i.dataset.luc)))});qa('[data-lum]',root).forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.lum===S.lum)))}
@@ -1785,15 +1797,15 @@ function shell(){story.innerHTML=`<div class="wrap">
    <a class="door d3" href="#/method"><b>Method and assumptions<\/b><span>How the land was scored, and every number behind the results, open to change.<\/span><\/a>
   <\/section>
  <\/main>
- <div id="bar" class="bar bar-k" hidden><div class="kpis" id="kpis" aria-live="polite"><\/div><\/div>
+ <div id="bar" class="bar bar-k" hidden><div class="kpis"><div id="kpis" aria-live="polite"><\/div><button type="button" class="reset" id="reset-all" disabled>Reset everything<\/button><\/div><\/div>
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><label class="title-wrap"><span class="title-sel" id="mine-title-txt" aria-hidden="true"><\/span><select id="mine-title" class="title-pick" aria-label="Mine">${mineOpts()}<\/select><\/label>
    <div class="setup">
     <span class="su"><label class="su-l">Suitable Land Used for Agri-PV <select data-lusel aria-label="Share of the suitable land used">${LU_OPT.map(v=>`<option value="${v}">${v}%<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-luo hidden><input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/span>
     <span class="su"><label class="su-l">Power sold to the grid <select data-soldsel aria-label="Share of the power sold to the grid">${SOLD.map(([v,l])=>`<option value="${v}">${l}<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-soldo hidden><input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label><span class="su-n" id="sold-note"><\/span><\/span>
-    <p class="overw" id="over-w" role="status" hidden><\/p>
    <\/div><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
+  <p class="overw" id="over-w" role="status" hidden><\/p>
  <\/section>
  <div id="bar-sent"><\/div>
  <div id="bar-t" class="bar bar-t" hidden><div class="bar-2" id="bar-2"><\/div><\/div>
@@ -2103,7 +2115,7 @@ function renderBar(){const bl=blankMine(selected),nl=noLand(selected),NL={suit:'
   qa('.lg-suit').forEach(e=>e.textContent=suitText());qa('.lu-note').forEach(e=>{const h=landNote();if(!e.hidden&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}});
   clearTimeout(S.ft);S.ft=setTimeout(()=>qa('.kpi.flash').forEach(e=>e.classList.remove('flash')),900);
   $('mine-title').value=selected;{const o=$('mine-title').selectedOptions[0],t=$('mine-title-txt');if(t)t.textContent=o?o.textContent:''}if(document.activeElement&&document.activeElement.id==='bar-mine')return;
-  const ch=changes();q('#bar-2').innerHTML=(S.page==='mine'&&!bl?TABS.map(([id,n])=>`<button type="button" class="tab t-${id}${id===S.tab?' on':''}" data-tab="${id}"><i><\/i>${n}<\/button>`).join(''):'')+`<span class="sp"><\/span><label class="minesel">Mine <select id="bar-mine" aria-label="Mine">${mineOpts()}<\/select><\/label><span class="chg" title="${E(ch.join(', '))}">${ch.length?ch.length+(ch.length===1?' change':' changes')+' from the starting values':'Starting values'}<\/span>${ch.length?'<button type="button" class="reset" id="reset-all">Reset everything<\/button>':''}`;
+  const ch=changes();q('#bar-2').innerHTML=(S.page==='mine'&&!bl?TABS.map(([id,n])=>`<button type="button" class="tab t-${id}${id===S.tab?' on':''}" data-tab="${id}"><i><\/i>${n}<\/button>`).join(''):'')+`<span class="sp"><\/span><label class="minesel">Mine <select id="bar-mine" aria-label="Mine">${mineOpts()}<\/select><\/label><span class="chg" title="${E(ch.join(', '))}">${ch.length?ch.length+(ch.length===1?' change':' changes')+' from the starting values':'Starting values'}<\/span>`;$('reset-all').disabled=!ch.length;
   $('bar-mine').value=selected;barSizes()}
 /* the result boxes stick to the top of the page and the tabs row sticks under them */
 function barSizes(){const k=q('#bar').offsetHeight,t=q('#bar-t').offsetHeight,st=document.documentElement.style;st.setProperty('--kpih',k+'px');st.setProperty('--barh',k+t+'px');return k}

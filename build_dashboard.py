@@ -99,6 +99,15 @@ def land_method(page, blocks):
     if page.count(old) != 1:
         sys.exit("The criterion score colours were not found")
     page = page.replace(old, "low:[245,216,128],medium:[205,143,208],high:[118,83,179],unc:[255,255,255],exc:[204,210,206]")
+    # north arrow: at the bottom left, where no button or label covers it (the map is drawn with north up)
+    old = " g.textAlign='left';g.font='700 12px system-ui,sans-serif';g.fillText('N ↑',W-40,22);}"
+    if page.count(old) != 1:
+        sys.exit("The north arrow was not found")
+    page = page.replace(old, """ northArrow(g,H);}
+function northArrow(g,H){const x=30,y=H-54;g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.roundRect(x-17,y-5,34,49,9);g.fill();
+ g.fillStyle='#193c34';g.font='700 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';g.fillText('N',x,y+9);
+ g.lineWidth=1.3;g.lineJoin='round';g.strokeStyle='#193c34';const half=d=>{g.beginPath();g.moveTo(x,y+13);g.lineTo(x+9*d,y+39);g.lineTo(x,y+33);g.closePath()};
+ half(-1);g.fill();g.stroke();half(1);g.fillStyle='#fff';g.fill();g.stroke();g.textAlign='left'}""")
     return page.replace("land cover / active mining", "land cover")
 
 
