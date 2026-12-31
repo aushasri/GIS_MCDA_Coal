@@ -94,6 +94,11 @@ def land_method(page, blocks):
     between("  <h3>Step 4: Criteria Weights</h3>", ' <details class="page-refs">', text["steps 5 and 6"] + "\n")
     # no separate active-mining layer: the land use classes already mark mined land
     page = re.sub(r'<template id="active-card">.*?</template>', '<template id="active-card"></template>', page, flags=re.S)
+    # criterion scores in colours that people with colour blindness can tell apart (yellow, pink, purple in place of red, yellow, green)
+    old = "low:[181,80,44],medium:[212,160,23],high:[35,125,88],unc:[190,198,208],exc:[111,123,117]"
+    if page.count(old) != 1:
+        sys.exit("The criterion score colours were not found")
+    page = page.replace(old, "low:[245,216,128],medium:[205,143,208],high:[118,83,179],unc:[255,255,255],exc:[204,210,206]")
     return page.replace("land cover / active mining", "land cover")
 
 
