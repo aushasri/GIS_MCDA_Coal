@@ -1456,7 +1456,7 @@ const canvas=$('map'),ctx=canvas.getContext('2d');let off,offCtx,img,needPixels=
 function setupMap(){const w=D.disp.w,h=D.disp.h;off=document.createElement('canvas');off.width=w;off.height=h;offCtx=off.getContext('2d');img=offCtx.createImageData(w,h);
  let n=0;for(let k=0;k<dispIds.length;k++)if(dispIds[k]>=0)n++;pixK=new Int32Array(n);pixI=new Int32Array(n);n=0;
  for(let k=0;k<dispIds.length;k++)if(dispIds[k]>=0){pixK[n]=k;pixI[n]=dispIds[k];n++}
- $('layer-sel').insertAdjacentHTML('beforeend',D.criteria.map((c,j)=>`<option value="${j}">${esc(c.label)} · criterion score</option>`).join(''));
+ $('layer-sel').insertAdjacentHTML('beforeend',D.criteria.map((c,j)=>`<option value="${j}">${esc(c.label.replace(/\b(?!to\b)[a-z]/g,x=>x.toUpperCase()))} Suitability Score</option>`).join(''));
  D.mines.forEach((m,i)=>$('mine-sel').insertAdjacentHTML('beforeend',`<option value="${i}">${esc(m.name)}</option>`));}
 function scoreColor(s){const t=Math.max(0,Math.min(1,(s-1)/2)),a=t<.5?COL.low:COL.medium,b=t<.5?COL.medium:COL.high,u=t<.5?t*2:(t-.5)*2;return a.map((v,k)=>Math.round(v+(b[k]-v)*u));}
 function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=selected>=0,only=L==='onlyS'?1:L==='onlyU'?0:-1;
@@ -1467,7 +1467,7 @@ function paint(){const L=$('layer-sel').value,d=img.data;d.fill(0);const dim=sel
   const p=pixK[n]*4;d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=a}
  offCtx.putImageData(img,0,0);needPixels=false;legend();}
 function legend(){const L=$('layer-sel').value;const sw=(c,t)=>`<span><span class="sw" style="background:rgb(${c})"></span>${t}</span>`;
- $('legend').innerHTML=L==='final'?sw(COL.suit,'Suitable')+sw(COL.unsuit,'Unsuitable'):L==='onlyS'?sw(COL.suit,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.unsuit,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Score 1')+sw(COL.medium,'Score 2')+sw(COL.high,'Score 3')+sw(COL.unc,'Unscored / missing')+(exclJ.includes(+L)?sw(COL.exc,'Unsuitable'):'');}
+ $('legend').innerHTML=L==='final'?sw(COL.suit,'Suitable')+sw(COL.unsuit,'Unsuitable'):L==='onlyS'?sw(COL.suit,'Suitable')+sw(BG,'Other cells in the boundaries'):L==='onlyU'?sw(COL.unsuit,'Unsuitable')+sw(BG,'Other cells in the boundaries'):sw(COL.low,'Low (1)')+sw(COL.medium,'Medium (2)')+sw(COL.high,'High (3)')+sw(COL.unc,'Unscored / missing')+(exclJ.includes(+L)?sw(COL.exc,'Unsuitable'):'');}
 let mapOverlay=null; // optional extra map layer, drawn under the outlines and names (used by the land-use version)
 function draw(){if(drawReq)return;drawReq=true;requestAnimationFrame(()=>{drawReq=false;render()})}
 function tagLabel(g,text,x,y,fs){g.save();g.font=`600 ${fs}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
