@@ -518,7 +518,6 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .mhead-l .su-l{min-width:0;flex-basis:auto;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 #story .mhead-l .su-l select{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 10px 6px 12px;font:600 14px var(--sans);color:var(--ink);cursor:pointer}
 #story .soldn[hidden]{display:none}#story .su-n:empty{display:none}
-#story .mhead-l .overw{flex-basis:100%}
 @media (min-width:861px){.mapw .mhead-r,.mapw .adj{height:calc(clamp(430px,calc(100vh - 236px),700px) + var(--key,0px))!important}}
 @media (max-width:860px){#story .mhead-l .setup{justify-content:flex-start;flex-basis:100%}}
 #story .mapw .title-sel{font-size:22px;line-height:1.25;padding-top:2px;padding-bottom:3px}
@@ -574,6 +573,7 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 @media (max-width:1200px){#story .mapw .wgrp:is(.sun,.leaf,.water,.oth){margin:5px 0}#story .mapw .wgrp:is(.sun,.leaf,.water,.oth)>summary{padding:6px 0}}
 @media (max-width:860px){#story .mapw .adj{max-height:520px}}
 .legend .lg-row .sw,.legend>span>.sw{box-shadow:inset 0 0 0 1px rgba(22,36,29,.22)}
+#story .mhead>.overw{grid-column:1/-1;margin:4px 0 0;max-width:none}
 </style>
 </head>
 <body>
@@ -1791,9 +1791,9 @@ function shell(){story.innerHTML=`<div class="wrap">
    <div class="setup">
     <span class="su"><label class="su-l">Suitable Land Used for Agri-PV <select data-lusel aria-label="Share of the suitable land used">${LU_OPT.map(v=>`<option value="${v}">${v}%<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-luo hidden><input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/span>
     <span class="su"><label class="su-l">Power sold to the grid <select data-soldsel aria-label="Share of the power sold to the grid">${SOLD.map(([v,l])=>`<option value="${v}">${l}<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-soldo hidden><input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label><span class="su-n" id="sold-note"><\/span><\/span>
-    <p class="overw" id="over-w" role="status" hidden><\/p>
    <\/div><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
+  <p class="overw" id="over-w" role="status" hidden><\/p>
  <\/section>
  <div id="bar-sent"><\/div>
  <div id="bar-t" class="bar bar-t" hidden><div class="bar-2" id="bar-2"><\/div><\/div>

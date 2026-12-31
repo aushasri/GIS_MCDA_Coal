@@ -202,9 +202,9 @@ function shell(){story.innerHTML=`<div class="wrap">
    <div class="setup">
     <span class="su"><label class="su-l">Suitable Land Used for Agri-PV <select data-lusel aria-label="Share of the suitable land used">${LU_OPT.map(v=>`<option value="${v}">${v}%<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-luo hidden><input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/span>
     <span class="su"><label class="su-l">Power sold to the grid <select data-soldsel aria-label="Share of the power sold to the grid">${SOLD.map(([v,l])=>`<option value="${v}">${l}<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-soldo hidden><input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label><span class="su-n" id="sold-note"><\/span><\/span>
-    <p class="overw" id="over-w" role="status" hidden><\/p>
    <\/div><\/div>
   <div class="mhead-r"><div id="map-mine"><\/div><\/div>${MAP_WEIGHTS?`<aside class="adj" aria-label="Criteria weights">${landInputs()}<\/aside>`:''}
+  <p class="overw" id="over-w" role="status" hidden><\/p>
  <\/section>
  <div id="bar-sent"><\/div>
  <div id="bar-t" class="bar bar-t" hidden><div class="bar-2" id="bar-2"><\/div><\/div>
