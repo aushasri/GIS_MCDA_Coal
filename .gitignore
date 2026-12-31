@@ -20,3 +20,4 @@ dashboard/data.json
 # Output of the georeferencing scripts
 georeferencing/georeferenced_*/
 georeferencing/boundaries_*/
+archive/
