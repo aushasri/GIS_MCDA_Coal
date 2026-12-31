@@ -598,5 +598,10 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .wset h4{margin:0 0 8px;font:600 15.5px var(--sans)}.wset .wrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 26px}
 .wset .f{border:0;padding:0;margin:0}#story .wset .wnote{margin:0 0 6px;font-size:14px}
 @media (max-width:860px){.wbox .w-scen{grid-template-columns:1fr 1fr}.wset .wrow{grid-template-columns:1fr}}
+/* six results boxes; the first holds the land used and the land total */
+#story .kpis{grid-template-columns:minmax(0,1.75fr) repeat(5,minmax(0,1fr))}
+.kpi strong i{font-style:normal;color:var(--ink3);margin:0 .22em}
+@media (max-width:1240px){#story .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){#story .kpis{grid-template-columns:1.25fr 1fr 1fr}#story .kpi strong{font-size:16px}}
 </style>
 </head>
