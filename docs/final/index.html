@@ -482,6 +482,7 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .scen-t[data-on="1"] tr>*:nth-child(2),#story .scen-t[data-on="2"] tr>*:nth-child(3),#story .scen-t[data-on="3"] tr>*:nth-child(4){background:var(--green-l);color:var(--ink);font-weight:600}
 #story #cur{margin-left:8px;flex:none;align-self:center}
 #story .wnote{font-size:13px;color:var(--ink3);margin:2px 0 6px;line-height:1.4}
+#story .w-warn .link{display:block;margin-top:6px;text-align:left;color:inherit;font-weight:600}
 #story .w-sum .link{display:block;margin-top:4px;text-align:left}
 #story ul.pay{margin:6px 0 12px;padding-left:20px;font-size:15px;line-height:1.5}
 #story .two.three{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
@@ -1735,13 +1736,20 @@ const L_NAME={'density':'Solar capacity per hectare','job-years':'Job-years per 
    Nothing is adjusted for the user: the results change only when the total is 100%, and keep the last weights that did until then. */
 /* Wind speed is left out of the score unless its box is ticked: every square is far below the rule's 20 m/s, so it scores the same everywhere. */
 const WIND=()=>D.criteria.findIndex(c=>c.key==='wind'),wOn=j=>S.windOn||j!==WIND(),wAct=()=>S.imp.map((x,j)=>j).filter(wOn);
-const wBlankAll=()=>D.criteria.map(()=>NaN),wEmpty=()=>S.imp.every((x,j)=>x!==x||!wOn(j));
+const wBlankAll=()=>{S.wset=[];return D.criteria.map(()=>NaN)},wEmpty=()=>S.imp.every((x,j)=>x!==x||!wOn(j));
 const shareTotal=()=>S.imp.reduce((a,b,j)=>a+(wOn(j)?b||0:0),0),sharesOk=()=>wEmpty()||Math.abs(shareTotal()-100)<.05;
 function shares(){const n=wAct().length;return wEmpty()?S.imp.map((x,j)=>wOn(j)?100/n:0):S.imp.map((x,j)=>wOn(j)?x||0:0)}
 /* the button under the list: what is left of the 100% goes in equal parts to the boxes still blank */
 const wBlank=()=>wAct().filter(j=>S.imp[j]!==S.imp[j]);
 function shareRest(){const a=wBlank(),left=100-shareTotal();if(!a.length||left<=0||wEmpty())return;beginEdit();a.forEach(j=>S.imp[j]=+(left/a.length).toFixed(4));applyWeights();touch()}
-function setShare(j,p){beginEdit();if(wEmpty())wAct().forEach(i=>S.imp[i]=Math.round(100/wAct().length/W_STEP)*W_STEP);S.imp[j]=isFinite(p)?Math.max(0,Math.min(100,Math.round(p/W_STEP)*W_STEP)):NaN;applyWeights();touch()}
+/* above 100%: keep the shares set by hand and split what is left equally over the other criteria. When the ones set by hand already
+   use up the 100%, only the last one is kept. */
+function splitPlan(){const at=a=>a.reduce((t,j)=>t+(S.imp[j]||0),0),act=wAct();let keep=S.wset.filter(j=>wOn(j)&&S.imp[j]===S.imp[j]),rest=act.filter(j=>!keep.includes(j));
+  if(!rest.length||at(keep)>=100){keep=keep.slice(-1);rest=act.filter(j=>!keep.includes(j)&&S.imp[j]>0)}
+  const left=100-at(keep);return keep.length&&rest.length&&left>0?{keep,rest,left,each:left/rest.length}:null}
+function splitRest(){const p=splitPlan();if(!p)return;beginEdit();p.rest.forEach(j=>S.imp[j]=+p.each.toFixed(4));S.wset=S.wset.filter(j=>!p.rest.includes(j));applyWeights();touch()}
+function splitText(){const p=splitPlan(),n=x=>+x.toFixed(2);return p?`<button type="button" class="link" data-wsplit="1">Keep ${p.keep.length===1?E(D.criteria[p.keep[0]].label)+' at '+n(S.imp[p.keep[0]])+'%':'the '+p.keep.length+' you changed'} and split the other ${n(p.left)}% equally over the other ${p.rest.length} criteria (${n(p.each)}% each)<\/button>`:''}
+function setShare(j,p){beginEdit();S.wset=S.wset.filter(i=>i!==j).concat(j);if(wEmpty())wAct().forEach(i=>S.imp[i]=Math.round(100/wAct().length/W_STEP)*W_STEP);S.imp[j]=isFinite(p)?Math.max(0,Math.min(100,Math.round(p/W_STEP)*W_STEP)):NaN;applyWeights();touch()}
 function applyWeights(){clearTimeout(S.wt);if(sharesOk())S.wt=setTimeout(()=>{const w=shares();if(w.every((x,i)=>Math.abs(x-weights[i])<1e-9))return;weights=w;wDraft=weights.slice();calculate()},70)}
 function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(S.labels[k]||k);
   for(const id in L_DEF){const e=$(id),v=e.type==='checkbox'?e.checked:+e.value;if(!same(v,L_DEF[id]))out.push(L_NAME[id])}
@@ -1914,8 +1922,8 @@ function sync(root){root=root||story;cropYieldKeys(root);
   {const eq=wEmpty()?String(+(100/wAct().length).toFixed(1)):'';qa('[data-wn]',root).forEach(el=>{const v=S.imp[+el.dataset.wn];if(el!==document.activeElement)el.value=v===v?+v.toFixed(2):eq;el.placeholder='0'});
    qa('[data-w]',root).forEach(el=>el.classList.toggle('off',!wOn(+el.dataset.w)));qa('#w-wind',root).forEach(el=>el.checked=S.windOn)}
   luSub(root);qa('[data-lug]',root).forEach(b=>{const t=luState(b.dataset.lug);b.className=t;b.setAttribute('aria-pressed',t==='some'?'mixed':String(t==='yes'));b.title={yes:'Suitable',no:'Unsuitable',some:'Partly suitable: set class by class on the method page'}[t]});
-  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement)el.value=wEmpty()?100/wAct().length:S.imp[+el.dataset.wr]||0});
-  {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.`:'';if(el.innerHTML!==m)el.innerHTML=m});
+  qa('[data-wr]',root).forEach(el=>{if(el!==document.activeElement){const v=wEmpty()?100/wAct().length:S.imp[+el.dataset.wr]||0;el.step=Math.abs(v/W_STEP-Math.round(v/W_STEP))<1e-6?W_STEP:'any';el.value=v}});
+  {const t=shareTotal(),over=!sharesOk()&&t>100,T=+t.toFixed(2);qa('.w-warn:not(#crop-warn)',root).forEach(el=>{el.hidden=!over;const m=over?`<b>Criteria above 100%<\/b> The total is ${T}%. Lower one or more; the results update at 100%.${splitText()}`:'';if(el.innerHTML!==m)el.innerHTML=m});
     qa('.w-sum',root).forEach(el=>{el.hidden=wEmpty()||over;const nb=wBlank().length,left=+(100-t).toFixed(2),m=`Total: <b>${T}%<\/b>${sharesOk()?'':'. The results update at 100%.'}${!sharesOk()&&t<100&&nb&&left/nb%W_STEP===0?` <button type="button" class="link" id="w-rest">Share the other ${left}% equally over the ${nb} blank ${nb===1?'box':'boxes'}<\/button>`:''}`;if(el.innerHTML!==m)el.innerHTML=m})}
   const md=sizeMode(),dcr=String(FM.raw('Inputs!B42'));qa('[data-when]',root).forEach(el=>el.classList.toggle('off',el.dataset.when!==md));qa('[data-dcr]',root).forEach(el=>el.classList.toggle('off',el.dataset.dcr!==dcr));
   {const u=luShown(),mw=g(DB+'C18'),o=S.oth.lu||!LU_OPT.includes(u);qa('[data-lusel]',root).forEach(el=>el.value=o?'x':String(u));qa('[data-luo]',root).forEach(el=>el.hidden=!o);qa('[data-lus]',root).forEach(el=>{if(el!==S.typ)el.value=u});qa('[data-mws]',root).forEach(el=>{el.max=capMax();if(el!==S.typ)el.value=+mw.toFixed(1)})}
@@ -2158,6 +2166,7 @@ function events(){
     else if(el.dataset.wn){setShare(+el.dataset.wn,parseFloat(el.value));sync(el.closest('.adj'))}
     else if(el.id==='asm-find'){const t=el.value.trim().toLowerCase();qa('#m-asm .f').forEach(f=>f.style.display=!t||f.textContent.toLowerCase().includes(t)?'':'none');
       qa('#m-asm .asm-g,#m-asm details.asm').forEach(gp=>{const hit=!t||qa('.f',gp).some(f=>f.style.display!=='none')||(gp.querySelector('table')&&gp.textContent.toLowerCase().includes(t));gp.style.display=hit?'':'none';if(gp.tagName==='DETAILS'&&t)gp.open=hit})}});
+  story.addEventListener('focusin',e=>{if(e.target.dataset.wr)e.target.step=W_STEP}); // a share off the 10% steps moves back to them when its slider is used
   story.addEventListener('change',e=>{const el=e.target;if(el.dataset.wr)return;
     if('lusel' in el.dataset||'soldsel' in el.dataset){const lu='lusel' in el.dataset,k=lu?'lu':'sold',row=el.closest('.su');S.oth[k]=el.value==='x';if(!S.oth[k]){if(lu)setSize('Full mine',LAND_K,+el.value/100);else setSold(+el.value)}sync(row);
       if(S.oth[k]){const b=q(lu?'[data-lus]':'[data-soldn]',row);b.focus();b.select()}return}
@@ -2185,6 +2194,7 @@ function events(){
     if(b.id==='reset-all'){resetAll();return}
     if(b.dataset.lug){setLandUse(b.dataset.lug);return}
     if(b.dataset.lum){S.lum=S.lum===b.dataset.lum?'':b.dataset.lum;luSub(document);return}
+    if(b.dataset.wsplit){splitRest();sync(b.closest('.adj'));return}
     if(b.id==='w-eq'){beginEdit();S.imp=wBlankAll();applyWeights();touch();sync(b.closest('.adj'));return}
     if(b.dataset.t&&b.closest('#m-tabs')){qa('#m-tabs button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));['study','score','asm'].forEach(n=>q('#m-'+n).hidden=n!==b.dataset.t);return}
     if(b.dataset.s){if(S.cmpSort===b.dataset.s)S.cmpDir=-S.cmpDir;else{S.cmpSort=b.dataset.s;S.cmpDir=-1}renderCompare();return}});

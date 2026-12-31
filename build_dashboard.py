@@ -7,9 +7,9 @@ Usage (from the repository folder):
     python build_dashboard.py path/to/data_folder     # an unzipped data folder
 
 The data must contain the mine boundary shapefile and the 12 criterion rasters
-(see README.md). Output: docs/mine-by-mine-landuse/index.html, a single self-contained dashboard
+(see README.md). Output: docs/final/index.html, a single self-contained dashboard
 file that opens in any web browser. Add --archive to also rebuild the earlier
-versions in docs/archive/.
+versions in archive/ (kept off the website).
 """
 import glob
 import os
@@ -26,8 +26,8 @@ from input_files import MINES_SHP  # noqa: E402  (file names live in scripts/inp
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SCRIPTS = os.path.join(ROOT, "scripts")
 BUILD = os.path.join(ROOT, "build")
-# The earlier versions are archived in docs/archive/ and stay as they are; "--archive" rebuilds them too.
-ARCHIVE = os.path.join(ROOT, "docs", "archive")
+# The earlier versions are no longer on the website; "--archive" builds them into archive/, outside docs/.
+ARCHIVE = os.path.join(ROOT, "archive")
 OUT = os.path.join(ARCHIVE, "first-dashboard", "index.html")
 OUT_PARAMS = os.path.join(ARCHIVE, "set-parameters", "index.html")
 OUT_SIDE = os.path.join(ARCHIVE, "side-panel", "index.html")
@@ -35,7 +35,7 @@ OUT_FIN = os.path.join(ARCHIVE, "set-parameters-financial", "index.html")
 OUT_MINE = os.path.join(ARCHIVE, "mine-by-mine", "index.html")
 OUT_MINE_HTML = os.path.join(ARCHIVE, "mine-by-mine-html", "index.html")
 OUT_MINE_MAP = os.path.join(ARCHIVE, "mine-by-mine-weights", "index.html")
-OUT_MINE_LAND = os.path.join(ROOT, "docs", "mine-by-mine-landuse", "index.html")
+OUT_MINE_LAND = os.path.join(ROOT, "docs", "final", "index.html")
 FIN_XLSX = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model.xlsx")
 FIN_XLSX2 = os.path.join(ROOT, "data", "NCL_AgriPV_Financial_Model5.xlsx")  # mine-by-mine version
 
