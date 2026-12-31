@@ -773,6 +773,7 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
   </div>
   <h3>Step 2: Land Use / Land Cover Exclusion</h3>
   <p>Our research team extracted land use data for 10 Singrauli mining sites from the Coal India 2025 – 2026 Report on Land Reclamation. The shapefiles and land use maps from this public report were processed using a georeferencing script. Active mining sites, water bodies, settlements and forests are automatically scored as unsuitable. These areas are excluded from Agri-PV consideration. The remaining geospatial criteria are evaluated after the exclusionary step.</p>
+  <div class="cat-cols" id="lu-rules"></div>
   <h3>Step 3: Data Processing</h3>
   <p>Each of the GIS layers were processed in ArcGIS Pro. The layers were projected into the UTM 44 N system and resampled to a raster cell size of 30 m, with a processing extent covering only the Singrauli mines region.</p>
   <p>Distance to reservoir and distance to substation were generated using the distance accumulation tool in ArcGIS Pro. Slope and Aspect were created using the surface parameters tools, with a digital elevation model as the input.</p>
@@ -1752,7 +1753,7 @@ function shell(){story.innerHTML=`<div class="wrap">
  <section id="mhead" class="mhead${MAP_WEIGHTS?' mapw':''}" hidden>
   <div class="mhead-l"><p class="crumb">Mine by mine<\/p><label class="title-wrap"><span class="title-sel" id="mine-title-txt" aria-hidden="true"><\/span><select id="mine-title" class="title-pick" aria-label="Mine">${mineOpts()}<\/select><\/label>
    <div class="setup">
-    <span class="su"><label class="su-l">Suitable Land Used <select data-lusel aria-label="Share of the suitable land used">${LU_OPT.map(v=>`<option value="${v}">${v}%<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-luo hidden><input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/span>
+    <span class="su"><label class="su-l">Suitable Land Used for Agri-PV <select data-lusel aria-label="Share of the suitable land used">${LU_OPT.map(v=>`<option value="${v}">${v}%<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-luo hidden><input type="number" min="1" max="100" step="1" data-lus aria-label="Share of the suitable land used, percent"> %<\/label><label class="soldn">or <input type="number" min="1" step="any" data-mws aria-label="Capacity in MW" style="width:76px"> MW<\/label><span class="su-n" id="su-note"><\/span><\/span>
     <span class="su"><label class="su-l">Power sold to the grid <select data-soldsel aria-label="Share of the power sold to the grid">${SOLD.map(([v,l])=>`<option value="${v}">${l}<\/option>`).join('')}<option value="x">Other %<\/option><\/select><\/label><label class="soldn" data-soldo hidden><input type="number" min="0" max="100" step="1" data-soldn aria-label="Share of the power sold to the grid, percent"> %<\/label><span class="su-n" id="sold-note"><\/span><\/span>
     <p class="overw" id="over-w" role="status" hidden><\/p>
    <\/div><\/div>
@@ -2037,7 +2038,9 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   qa('.fin-step6,.next-page',pg).forEach(e=>e.remove());qa('#m-score details.page-refs').forEach(e=>e.remove());
   {const p=q('#m-study-doc .panel');if(p){const h=p.querySelector('h2');if(h){const h3=document.createElement('h3');h3.textContent='Introduction';h.replaceWith(h3)}accWrap(p,/Introduction/)}
    const r=q('#m-study-doc details.page-refs');if(r){r.className='acc dacc';const s=r.querySelector('summary');s.innerHTML=`<span class="acc-t">References<\/span>${chev}`;const b=document.createElement('div');b.className='acc-b';[...r.childNodes].forEach(n=>{if(n!==s)b.appendChild(n)});r.appendChild(b);q('#m-refs .panel').appendChild(r)}
-   const m=q('#m-score .panel');if(m)accWrap(m,/Reclassify/)}
+   const m=q('#m-score .panel');if(m)accWrap(m,/Reclassify|Exclusion/)}
+  /* the land use scores stand under step 2; the page's own code draws them with the soil types, so they move after every redraw */
+  {const b0=buildRules,mv2=()=>{const t=q('#cat-rules .rule.grouped'),to=q('#lu-rules');if(t&&to)to.replaceChildren(t)};buildRules=function(){b0();mv2()};mv2()}
   q('#m-score').addEventListener('change',()=>{S.rules=true;beginEdit()},true);
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
