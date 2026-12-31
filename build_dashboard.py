@@ -58,20 +58,43 @@ REDDY = ('  <li>Reddy, A. A., Rani, Ch. R., &amp; Reddy, G. P. (2014). Labour sc
 NTPC = ('  <li>NTPC. (2021). <em>Technical specification for operation &amp; maintenance for 25 MW (AC) floating solar PV power plant at NTPC, Simhadri</em>. '
         '<a href="https://solarquarter.com/wp-content/uploads/2021/08/NIT_NTPC_SIMHADRI_25MW_OM-2021-08-07-11_37_29-29-42.pdf" target="_blank" rel="noopener">'
         'https://solarquarter.com/wp-content/uploads/2021/08/NIT_NTPC_SIMHADRI_25MW_OM-2021-08-07-11_37_29-29-42.pdf</a></li>\n')
-# Method text that differs in the version with NCL 2025 land use in place of LULC (LULC stays the snap raster only)
-LAND_USE_TEXT = [
-    ("land use / land cover, average wind speed", "land use, average wind speed"),
-    ("<li><b>Land Use Land Cover (LULC)</b>: Remotely sensed land cover categories, including land areas to exclude (such as water and forestry regions).</li>",
-     "<li><b>Land Use</b>: Land use classes read from the NCL 2025 land reclamation monitoring plates. Agriculture scores 3. Settlements, forest, plantation, scrubs, waste land, mining areas and water are unsuitable.</li>"),
-    ("This processed LULC layer was used as a snap raster for the remaining data.",
-     "This processed LULC layer was used only as a snap raster for the remaining data. Land use was read from the colours of the NCL plates onto the same 30 m cells."),
-    ("LULC is used as exclusionary criteria, where any land that has water, flooded vegetation, forest, or active mining is automatically scored as unsuitable and is excluded from the analysis.",
-     "Land use is used as exclusionary criteria, where any land that has forest, water, mining areas, settlements or waste land is automatically scored as unsuitable and is excluded from the analysis."),
-    ('<tr><td>Land Use / Land Cover</td><td class="src-tools">', '<tr><td>Land Use / Land Cover</td><td class="src-tools"><span class="tool">Georeferencing</span> '),
-    ('<span class="tool">Resample</span></td><td class="src-cite">ESRI. (2025).', '<span class="tool">Resample</span></td><td class="src-cite">' + CIL_REPORT_2025 + '<br><br>ESRI. (2025).'),
-    ("The mine boundaries were traced from the 2024 land use plates in the land reclamation report (Central Mine Planning &amp; Design Institute, 2025).",
-     "The mine boundaries were traced from the 2025 land use plates in the land reclamation report (Central Mine Planning &amp; Design Institute, 2026)."),
-]
+def land_method(page, blocks):
+    """Put the land-use version's own method text (dashboard/mine-by-mine-landuse/method.html) into the page."""
+    text = {n.strip(): t.strip("\n") for n, t in re.findall(r"<!-- block: (.*?) -->\n(.*?)(?=<!-- block:|\Z)", blocks, re.S)}
+
+    def between(start, stop, new):
+        nonlocal page
+        if page.count(start) != 1:
+            sys.exit(f"Method text of the land-use version: start not found once: {start}")
+        a = page.index(start)
+        page = page[:a] + new + page[page.index(stop, a):]
+
+    # the source table: the page's own rows, numbered and in the write-up's order
+    table = re.search(r'  <div class="scroll"><table class="left src-tbl">.*?</table></div>', page, re.S).group()
+    rows = re.findall(r"   <tr><td>.*?</tr>\n", table, re.S)
+    order = ["GHI", "Slope", "Aspect", "Distance to Substation", "Soil Type", "Annual PM 2.5", "Land Use / Land Cover",
+             "Distance to Reservoir", "Mine Water Availability", "Average Annual Precipitation", "Wind Speed"]
+    out = []
+    for k, name in enumerate(order):
+        row, = [r for r in rows if r.startswith("   <tr><td>" + name)]
+        row = row.replace("<td>" + name, "<td>" + ("(Optional) " if name == "Wind Speed" else f"{k + 1}. ") + name, 1)
+        if name == "Land Use / Land Cover":
+            row = ('   <tr><td>7. Land Use / Land Cover</td><td class="src-tools"><span class="tool">Georeferencing code</span></td>'
+                   f'<td class="src-cite">{CIL_REPORT_2025}</td></tr>\n')
+        if name == "Mine Water Availability":
+            row = row.replace('<span class="tool">NA</span>', '<span class="tool">Calculate Field in Attribute table</span>')
+        out.append(row)
+    if len(rows) != len(order):
+        sys.exit("The source table does not have the expected rows")
+    table = table[:table.index(rows[0])] + "".join(out) + table[table.index(rows[-1]) + len(rows[-1]):]
+    between('<div id="introduction-body">', '\n </div>\n <details class="page-refs">', '<div id="introduction-body">\n' + text["introduction"])
+    between("  <p>Multi-criteria decision analysis (MCDA) is a method", "  <h3>Step 3: Reclassify Criteria</h3>",
+            text["steps 1 to 3"].replace("  <!-- source table -->", table) + "\n")
+    page = page.replace("<h3>Step 3: Reclassify Criteria</h3>", "<h3>Step 4: Reclassify Criteria</h3>")
+    between("  <h3>Step 4: Criteria Weights</h3>", ' <details class="page-refs">', text["steps 5 and 6"] + "\n")
+    # no separate active-mining layer: the land use classes already mark mined land
+    page = re.sub(r'<template id="active-card">.*?</template>', '<template id="active-card"></template>', page, flags=re.S)
+    return page.replace("land cover / active mining", "land cover")
 
 
 def has_mines(folder):
@@ -218,10 +241,7 @@ def main():
     data_land = open(os.path.join(BUILD, "data_landuse.json"), encoding="utf-8").read().replace("</", "<\\/")
     out_land = html.replace(marker, '<script id="data" type="application/json">' + data_land + "</script>\n" + marker, 1)
     out_land = out_land.replace(CIL_REPORT, CIL_REPORT_2025)
-    for old, new in LAND_USE_TEXT:
-        if out_land.count(old) != 1:
-            sys.exit(f"Text to change for the land-use version not found once: {old}")
-        out_land = out_land.replace(old, new)
+    out_land = land_method(out_land, open(os.path.join(land, "method.html"), encoding="utf-8").read())
     # The mine-by-mine versions start with the land shared equally among the eight crops on the page
     start = "FM_START={"
     shares = "".join(f"'Dashboard!D{r}':0.125," for r in range(53, 61))

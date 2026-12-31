@@ -74,7 +74,7 @@ const washFields=()=>fld('Inputs!B96',{label:'Washes in a year',unit:'washes',hi
 const extraFields=()=>fld('Labour!B39',{label:'Security guards at each mine',unit:'guards'})+fld('Labour!B38',{label:'Farm supervisors for each hectare',unit:'per hectare',hint:'0.02 is one supervisor for every 50 hectares under crops.'});
 /* pay: a table of day wages with three columns (Government of India minimum wages, Coal India HPC wages, your own); Inputs!B147 picks the column */
 const WAGE=[[149,'Farm work (unskilled)'],[150,'Farm supervisor (semi-skilled)'],[151,'Security guard (watch and ward)'],[152,'Panel washing and low-skilled solar work'],[153,'Solar technician (skilled)'],[154,'Solar engineer (highly skilled)']],wageCol=()=>['B','C','D'][(+FM.raw('Inputs!B147')||1)-1]||'B';
-const wageFields=()=>fld('Inputs!B147',{label:'Wage table',opts:[1,2,3],select:1,names:['Government of India minimum wages','Coal India wages for contractors’ workers (HPC)','Your own figures'],hint:'Both orders apply from 1 October 2026. Government of India: Area C rates. Coal India: workers of contractors in mining work.'})+'<div class="wage-f"><\/div>'+fld('Inputs!B155',{label:'Paid days in a month',unit:'days',hint:'Turns a day wage into a monthly salary.'})+fld('Inputs!B91',{label:'Yearly rise in wages'});
+const wageFields=()=>fld('Inputs!B147',{label:'Wage table',opts:[1,2,3],select:1,names:['Government of India minimum wages','Coal India wages for contractors’ workers (HPC)','Your own figures']})+'<div class="wage-f"><\/div>'+fld('Inputs!B155',{label:'Paid days in a month',unit:'days',hint:'Turns a day wage into a monthly salary.'})+fld('Inputs!B91',{label:'Yearly rise in wages'});
 function buildWages(){const c=wageCol();qa('.wage-f').forEach(el=>{if(el.dataset.c===c)return;el.dataset.c=c;el.innerHTML=WAGE.map(([r,l])=>fld('Inputs!'+c+r,{label:l,unit:'₹ a day'})).join('');sync(el)})}
 
 /* ---------- reading the model ---------- */
@@ -124,8 +124,8 @@ function touch(){S.ver++;if(!S.raf)S.raf=requestAnimationFrame(()=>{S.raf=0;rend
 function setK(k,v){if(k===LAND_K)v=Math.min(Math.max(v,.01),1);if(k===FARM_K)v=Math.min(Math.max(v,FARM_R[0]),FARM_R[1]);if(k===DB+'C14'){S.capWant=v;v=Math.min(Math.max(v,1),capMax())}beginEdit();FM.set(k,v);S.touched.add(k);touch()}
 function setL(id,v){beginEdit();const e=$(id);if(e.type==='checkbox'){e.checked=!!v;e.dispatchEvent(new Event('change'))}else{if(id==='min-width')v=v>0?Math.max(2,Math.ceil(v/30-1e-6)):0;e.value=v;e.dispatchEvent(new Event('input'))}touch()}
 const lval=id=>{const e=$(id);return e.type==='checkbox'?e.checked:id==='min-width'?(+e.value>1?+e.value*30:0):+e.value};
-const L_DEF={'density':0.42,'job-years':5.5,'min-parcel':5,'min-width':3,'use-area':true,'use-width':false,'use-active':true};
-const L_NAME={'density':'Solar capacity per hectare','job-years':'Job-years per MW','min-parcel':'Smallest parcel','min-width':'Narrowest parcel','use-area':'Minimum parcel size','use-width':'Minimum parcel width','use-active':'Active mining excluded'};
+const L_DEF={'density':0.42,'job-years':5.5,'min-parcel':5,'min-width':3,'use-area':true,'use-width':false};
+const L_NAME={'density':'Solar capacity per hectare','job-years':'Job-years per MW','min-parcel':'Smallest parcel','min-width':'Narrowest parcel','use-area':'Minimum parcel size','use-width':'Minimum parcel width'};
 /* the criteria weights as typed, in %; NaN is a blank box. All blank means equal weights, and the boxes then show that equal number; the first change fills the others in with it.
    Nothing is adjusted for the user: the results change only when the total is 100%, and keep the last weights that did until then. */
 /* Wind speed is left out of the score unless its box is ticked: every square is far below the rule's 20 m/s, so it scores the same everywhere. */
@@ -143,7 +143,7 @@ function changes(){const out=[];for(const k of S.touched)if(changed(k))out.push(
   {const w=shares().filter((x,j)=>wOn(j));if(w.some(x=>Math.abs(x-w[0])>1e-6))out.push('Criteria weights')};if(S.windOn)out.push('Wind speed counted in the score');if(S.rules)out.push('Scoring rules');return out}
 function resetAll(){beginEdit();S.oth={};FM.reset();S.capWant=100;S.touched.clear();clearTimeout(S.wt);S.imp=wBlankAll();S.rules=false;S.windOn=false;S.model=2;
   for(const id of['density','job-years','min-parcel','min-width']){const e=$(id);e.value=L_DEF[id];e.dispatchEvent(new Event('input'))}
-  $('use-area').checked=true;$('use-width').checked=false;$('use-active').checked=true;useActive=true;
+  $('use-area').checked=true;$('use-width').checked=false;
   $('reset-r').click();weights=shares();wDraft=weights.slice();calculate();S.base=null;touch()}
 
 /* ---------- page shell ---------- */
@@ -154,14 +154,15 @@ const mineOpts=()=>`<option value="-1">All ${NM()} mines<\/option>`+D.mines.map(
 /* the criteria weights and what land to leave out: beside the map (MAP_WEIGHTS) or in the land section */
 const MAP_WEIGHTS=true; // build_dashboard.py sets this to true for the version with the weights beside the map
 /* the ten spatial criteria under the headings of the method page; wind speed sits by its own box */
-const W_STEP=10,W_GROUPS=[['Solar PV',['ghi','slope','aspect','substation']],['Land Availability and Soil Type',['soil','pm25','landuse']],['Current and Future Water Availability',['reservoir','rain','minewater']]];
+const W_STEP=10,W_GROUPS=[['Solar PV','sun',['ghi','slope','aspect','substation']],['Land Availability and Soil Type','leaf',['soil','pm25','landuse']],['Current and Future Water Availability','water',['reservoir','rain','minewater']]];
+/* a group in a side panel that opens and closes; cls gives it the colour of its box on the method page */
+const pgrp=(t,h,cls)=>`<details class="wgrp${cls?' '+cls:''}"><summary><span>${t}<\/span>${chev}<\/summary>${h}<\/details>`;
 function landInputs(){
   const row=j=>{const c=D.criteria[j];return `<div class="f" data-w="${j}"><span class="f-l">${E(c.label)}<\/span><span class="f-c"><input type="number" min="0" max="100" step="${W_STEP}" data-wn="${j}" aria-label="${E(c.label)}, share of the score"><span>%<\/span><\/span><input type="range" min="0" max="100" step="${W_STEP}" data-wr="${j}" aria-label="${E(c.label)}, share of the score"><\/div>`};
-  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,ks])=>`<details class="wgrp"><summary><span>${n}<\/span>${chev}<\/summary>${ks.map(k=>row(at(k))).join('')}<\/details>`).join('');
-  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
-    ${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
-    <h4>What land to leave out<\/h4>${lchk('use-active','Leave out land still being mined')}${lchk('use-area','Leave out parcels smaller than a minimum')}
-    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}
+  const at=k=>D.criteria.findIndex(c=>c.key===k),W=W_GROUPS.map(([n,cls,ks])=>pgrp(n,'<div class="wrow">'+ks.map(k=>row(at(k))).join('')+'<\/div>',cls)).join('');
+  return `<h3>Criteria weights <button class="link" type="button" id="w-eq">Equal weights<\/button><\/h3><p>Adjust the weights for spatial criteria based on importance of each criteria, and suitability results will update<\/p>${W}${pgrp('Other',`${WIND()<0?'':`<label class="chk"><input type="checkbox" id="w-wind"> Count wind speed in the score<\/label><p class="wnote">Wind is an optional land criteria<\/p>${row(WIND())}`}
+    <h4>What land to leave out<\/h4>${lchk('use-area','Leave out parcels smaller than a minimum')}
+    ${lfld('min-parcel','Smallest parcel kept',{unit:'ha',min:0,max:25,step:0.5})}`,'oth')}<p class="w-sum" hidden><\/p><p class="w-warn" role="alert" hidden><\/p>
     <p style="margin-top:10px"><a href="#/method">How each criterion is scored, and how to change the scoring<\/a><\/p>`}
 function shell(){story.innerHTML=`<div class="wrap">
  <header class="top"><a class="brand" href="#/"><i><\/i>Agri-PV on NCL mine land<\/a>
@@ -229,16 +230,16 @@ function buildMine(){
   tab('fin',o('fin'),
    `<h3>Funding<\/h3>${fld(DB+'C22',{label:'Share paid for with a bank loan',min:0,max:80,step:5,hint:'0% means Coal India pays for everything from its own funds.'})}${fld(DB+'C24',{label:'Loan interest rate',min:6,max:12,step:0.1})}${fld(DB+'C25',{label:'Loan tenure',unit:'years',min:5,max:25,step:1})}
     ${fld(DB+'C26',{label:'Return Coal India requires',min:6,max:14,step:0.5,hint:'Industry standard is 8%. It does not change the return (IRR). It is the bar the return is judged against, and the rate used for the value created (NPV).'})}
-    <h4>Who uses the power<\/h4>${model}<h4>Scenario<\/h4>${fld(DB+'C40',{label:'Scenario in use',opts:[1,2,3],names:['Base','Conservative','Optimistic']})}${scenTable()}<h4>Currency<\/h4>${fld('Inputs!B143',{label:'Rupees to one US dollar',unit:'₹',hint:'Used when the page is switched to $ USD.'})}
-    ${more('Tax, depreciation and construction',inputRows(116,122)+`<p class="wnote"><a href="${TAX_URL}" target="_blank" rel="noopener">Income Tax Department: depreciation rules<\/a><\/p>`)}${more('Running costs of the solar plant',inputRows(82,87))}`)
+    ${fld(DB+'C40',{label:'Scenario',opts:[1,2,3],names:['Base','Conservative','Optimistic']})}${pgrp('What each scenario changes',scenTable())}${pgrp('Who uses the power',model)}${pgrp('Currency',fld('Inputs!B143',{label:'Rupees to one US dollar',unit:'₹',hint:'Used when the page is switched to $ USD.'}))}
+    ${pgrp('Tax, depreciation and construction',inputRows(116,122)+`<p class="wnote"><a href="${TAX_URL}" target="_blank" rel="noopener">Income Tax Department: depreciation rules<\/a><\/p>`)}${pgrp('Running costs of the solar plant',inputRows(82,87))}`)
   +tab('jobs',o('jobs'),
    `<h3>Jobs created<\/h3>${farmField()}
-    <h4>Pay <small>day wages<\/small><\/h4>${wageFields()}
-    <h4>Extra staff on top of the published figures<\/h4>${extraFields()}`)
+    <h4>Extra staff on top of the published figures<\/h4>${extraFields()}
+    ${pgrp('Pay, day wages',wageFields())}`)
   +tab('crops',`<div class="card"><h3>Crop plan <small>tick a crop to grow it; the shares should add up to 100%<\/small><\/h3><p class="swipe">Swipe the table sideways to see yield, price and sales.<\/p><div class="f crop-sc"><span class="f-l">Yield scenario<\/span><span class="f-c"><span class="seg" data-k="Crops!B47" role="group" aria-label="Yield scenario"><button type="button" data-v="Low">Low<\/button><button type="button" data-v="Base">Base<\/button><button type="button" data-v="High">High<\/button><\/span><\/span><\/div><div class="scroll"><table class="t" id="crop-t"><\/table><\/div><p class="w-warn" id="crop-warn" role="alert" hidden><\/p><p class="note">Sales are area × harvests × yield × price, before losses from panel shade. Six crops were tested on NCL mine soil (BHU study), so their yields count in full from the first year. Turmeric and lemongrass were not, so their sales start lower and rise over three years.<\/p><\/div>`+o('crops'),
    `<h3>Farm and water<\/h3>${fld(DB+'C17',{label:'Share of the land kept under crops',min:50,max:95,step:1,hint:'88% of an Agri-PV site stays farmable (Singh et al., 2025).'})}${fld('Site_NCL!P'+siteRow(),{label:'Mine water available',unit:'lakh kL/yr',cls:'water-f'})}${fld('Inputs!B100',{label:'Irrigation water saved by panel shade'})}
     ${fld('Inputs!B110',{label:'First-year yield of untested crops',hint:'As a share of full yield.'})}${fld('Inputs!B111',{label:'Second-year yield of untested crops'})}${fld('Inputs!B108',{label:'Yearly rise in crop prices'})}${fld('Inputs!B122',{label:'Share of crop profit kept by NCL'})}
-    ${more('All water assumptions',inputRows(100,106))}${more('All crop assumptions',inputRows(108,114))}`)
+    ${pgrp('All water assumptions',inputRows(100,106))}${pgrp('All crop assumptions',inputRows(108,114))}`)
   +`<section class="tabp" id="t-others" hidden><div class="ch-h"><h2>The details behind the answer<\/h2><p>${MAP_WEIGHTS?'Power':'Land, power'}, building cost, who uses the electricity, and which numbers matter most. Open a heading to see it and change its numbers.<\/p><\/div>`
   +(MAP_WEIGHTS?'':acc('land',`<div class="mapcard mirror"><canvas id="map2" aria-label="Map of suitable and unsuitable land"><\/canvas><\/div>`+o('land'),
    landInputs()))
@@ -396,7 +397,7 @@ function renderMine(){const t=sel(),c=mc(),name=mineName(),suit=t.medium+t.high,
   set('h-land','How much of the land is suitable?');set('p-land',`${N(suit)} of ${N(t.total)} hectares (${P(suit/t.total,0)}) are suitable for panels and crops together`);
   set('o-land',`<div class="card"><h3>How the ${N(t.total)} hectares at ${E(name)} divide<\/h3><div class="stack" role="img" aria-label="Suitable and unsuitable land"><i style="flex:${suit};background:#0077BB" title="Suitable"><\/i><i style="flex:${uns};background:#F39A55" title="Unsuitable"><\/i><\/div>
     <div class="keys"><span><i class="sw" style="background:#0077BB"><\/i>Suitable <b>${N(suit)} ha<\/b><\/span><span><i class="sw" style="background:#F39A55"><\/i>Unsuitable <b>${N(uns)} ha<\/b><\/span><\/div>
-    <p class="note">Suitable land scores well across the ${D.criteria.length} criteria. Unsuitable land scores low, is still being mined, has the wrong land cover, or is a parcel too small to use. The picture follows the map at the top of the page.<\/p><\/div>`);
+    <p class="note">Suitable land scores well across the ${D.criteria.length} criteria. Unsuitable land scores low, has the wrong land cover, or is a parcel too small to use. The picture follows the map at the top of the page.<\/p><\/div>`);
   /* ----- others: power ----- */
   set('h-solar','How much power fits on that land?');set('p-solar',`${N(f.mw,1)} MW of panels, making about ${N(f.units,1)} crore units of electricity in the first year`);
   const en=[['Sunlight on flat ground',N(g('Energy!B4')),'kWh/m² a year'],['Sunlight on the tilted panels',N(g('Energy!B5')),'kWh/m² a year'],['Share left after dust, heat and wiring losses',P(g('Energy!B6')),''],['Electricity from each kW of panels',N(g('Energy!B7')),'units a year'],['Share of the year at full output',P(g('Energy!B8')),'']];
@@ -468,13 +469,13 @@ function buildMethod(){const pg=q('#pg-method');S.hints=true;
   S.ci={};S.cg=[];qa('#view-methods .crit-group').forEach(gp=>{const gn=(gp.querySelector('h4')||{}).textContent||'';S.cg.push(gn);qa('li',gp).forEach(li=>{const b=li.querySelector('b');if(!b)return;const c=D.criteria.find(c=>CRE[c.key]&&CRE[c.key].test(b.textContent));if(c)S.ci[c.key]={g:gn,t:li.textContent.replace(b.textContent,'').replace(/^\s*:\s*/,'')}})});
   pg.innerHTML=`<div class="pagehead"><h1>Method and assumptions<\/h1><p>How the land was scored, and every number behind the results. Change any of them and the results above follow at once.<\/p><\/div>
    <div class="tabs" id="m-tabs"><button type="button" class="mt-1" data-t="study" aria-pressed="true"><i><\/i>The study<\/button><button type="button" class="mt-2" data-t="score"><i><\/i>Agri-PV assumptions<\/button><button type="button" class="mt-3" data-t="asm"><i><\/i>Finance assumptions and labour<\/button><\/div>
-   <div id="m-study"><div class="doc" id="m-study-doc"><\/div><h2 class="mh">${D.criteria.length===12?'Twelve':'Eleven'} things decide whether land is suitable<\/h2><p class="mp">Each 30 metre square of mine land gets a score of 1, 2 or 3 on every one of these.<\/p><div id="m-crit"><\/div><div class="doc" id="m-refs"><div class="panel"><\/div><\/div><\/div>
+   <div id="m-study"><div class="doc" id="m-study-doc"><\/div><h2 class="mh">Ten things decide whether land is suitable<\/h2><p class="mp">Each 30 metre square of mine land gets a score of 1, 2 or 3 on every one of these.<\/p><div id="m-crit"><\/div><div class="doc" id="m-refs"><div class="panel"><\/div><\/div><\/div>
    <div class="doc" id="m-score" hidden><\/div><div id="m-asm" hidden><\/div>`;
   const iv=$('view-introduction'),mv=$('view-methods');if(iv)q('#m-study-doc').append(...iv.childNodes);if(mv)q('#m-score').append(...mv.childNodes);
   qa('.fin-step6,.next-page',pg).forEach(e=>e.remove());qa('#m-score details.page-refs').forEach(e=>e.remove());
   {const p=q('#m-study-doc .panel');if(p){const h=p.querySelector('h2');if(h){const h3=document.createElement('h3');h3.textContent='Introduction';h.replaceWith(h3)}accWrap(p,/Introduction/)}
    const r=q('#m-study-doc details.page-refs');if(r){r.className='acc dacc';const s=r.querySelector('summary');s.innerHTML=`<span class="acc-t">References<\/span>${chev}`;const b=document.createElement('div');b.className='acc-b';[...r.childNodes].forEach(n=>{if(n!==s)b.appendChild(n)});r.appendChild(b);q('#m-refs .panel').appendChild(r)}
-   const m=q('#m-score .panel');if(m)accWrap(m,/Step 3/)}
+   const m=q('#m-score .panel');if(m)accWrap(m,/Reclassify/)}
   q('#m-score').addEventListener('change',()=>{S.rules=true;beginEdit()},true);
   const dk=(r,o)=>fld(DB+'C'+r,{hint:clean(FM.raw(DB+'E'+r)),...o}),grp=(id,t,body)=>`<details class="acc asm"><summary><span class="acc-t">${E(t)}<\/span><span class="acc-s" data-sum="${id}"><\/span>${chev}<\/summary><div class="acc-b">${body}<\/div><\/details>`;
   const sc=['Capital cost','Energy generation','Electricity tariff','Crop yield','Crop price','Operating cost'],pc=v=>Math.abs(v-1)<1e-9?'as entered':(v>1?N((v-1)*100)+'% higher':N((1-v)*100)+'% lower');
