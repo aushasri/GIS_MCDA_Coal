@@ -586,5 +586,17 @@ details.acc.asm>summary:hover .acc-t{color:var(--green-d)}
 #story .doc,#m-study .mp,#story .doc p,#story .doc li{max-width:none}
 .cgrid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
 .doc .rule .crows{columns:3 270px;column-gap:34px}.doc .rule .crow{break-inside:avoid}
+/* ready-made sets of weights, and the sliders on the method page */
+.w-scen{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 9px}
+#story .w-scen button{border:1.5px solid var(--line);background:#F1F2EC;color:var(--ink);border-radius:9px;padding:8px 6px;font:600 13px/1.25 var(--sans);cursor:pointer}
+#story .w-scen .sun{background:#FBF3DC;border-color:#EBDDAF}#story .w-scen .leaf{background:#E6F0E7;border-color:#C4DAC8}#story .w-scen .water{background:#E4EEF5;border-color:#BFD5E3}
+#story .w-scen button:hover{border-color:var(--ink3)}#story .w-scen button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#story .w-scen button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+#story .w-scen button[aria-pressed=true]:before{content:"\2713\00a0"}
+.wbox .w-scen{grid-template-columns:repeat(4,1fr);margin:14px 0 6px}
+.wset{border-radius:12px;padding:12px 16px 14px;margin:10px 0}.wset.sun{background:#FBF3DC}.wset.leaf{background:#E6F0E7}.wset.water{background:#E4EEF5}.wset.oth{background:#F1F2EC}
+#story .wset h4{margin:0 0 8px;font:600 15.5px var(--sans)}.wset .wrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 26px}
+.wset .f{border:0;padding:0;margin:0}#story .wset .wnote{margin:0 0 6px;font-size:14px}
+@media (max-width:860px){.wbox .w-scen{grid-template-columns:1fr 1fr}.wset .wrow{grid-template-columns:1fr}}
 </style>
 </head>
